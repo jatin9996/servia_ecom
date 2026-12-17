@@ -1,14 +1,12 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
 
 export default async function AdminHome() {
-  const [orders, products, inquiries, customers] = await Promise.all([
-    prisma.order.findMany({ include: { items: true }, orderBy: { createdAt: "desc" } }),
-    prisma.product.findMany({ orderBy: { stock: "asc" } }),
-    prisma.inquiry.findMany({ orderBy: { createdAt: "desc" }, take: 4 }),
-    prisma.user.count({ where: { role: "CUSTOMER" } }),
-  ]);
+  const orders = [...store.orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const products = [...store.products].sort((a, b) => a.stock - b.stock);
+  const inquiries = [...store.inquiries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()).slice(0, 4);
+  const customers = store.users.filter((user) => user.role === "CUSTOMER").length;
 
   const live = orders.filter((order) => order.status !== "CANCELLED" && ["PAID", "COD"].includes(order.paymentStatus));
   const revenue = live.reduce((sum, order) => sum + order.total, 0);

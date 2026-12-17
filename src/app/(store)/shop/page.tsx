@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { CATEGORIES, CONCERNS, SKIN_TYPES } from "@/lib/catalog";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Shop" };
 
@@ -22,13 +24,12 @@ export default async function ShopPage({
   const skin = one(params.skin);
   const sort = one(params.sort) ?? "featured";
 
-  const products = await prisma.product.findMany({
-    where: {
-      active: true,
-      ...(category ? { category } : {}),
-      ...(concern ? { concerns: { has: concern } } : {}),
-      ...(skin ? { skinTypes: { has: skin } } : {}),
-    },
+  const products = store.products.filter((product) => {
+    if (!product.active) return false;
+    if (category && product.category !== category) return false;
+    if (concern && !product.concerns.includes(concern)) return false;
+    if (skin && !product.skinTypes.includes(skin)) return false;
+    return true;
   });
 
   const sorted = [...products].sort((a, b) => {

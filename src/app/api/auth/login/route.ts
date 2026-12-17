@@ -1,6 +1,6 @@
 import bcrypt from "bcryptjs";
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { jsonError, setSessionCookie, signSession } from "@/lib/auth";
 
 const schema = z.object({
@@ -12,7 +12,7 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Enter a valid email and password.");
   const email = parsed.data.email.toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email } });
+  const user = store.users.find((item) => item.email === email);
   if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
     return jsonError("Those details do not match an account.", 401);
   }

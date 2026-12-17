@@ -1,11 +1,12 @@
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { ReviewToggle } from "@/components/admin/review-toggle";
 
 export default async function ReviewsPage() {
-  const reviews = await prisma.review.findMany({
-    include: { product: true },
-    orderBy: { createdAt: "desc" },
-  });
+  const productById = new Map(store.products.map((product) => [product.id, product]));
+  const reviews = store.reviews
+    .filter((review) => productById.has(review.productId))
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .map((review) => ({ ...review, product: productById.get(review.productId)! }));
   return (
     <div>
       <p className="eyebrow">Notes</p>

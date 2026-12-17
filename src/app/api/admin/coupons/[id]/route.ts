@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { jsonError } from "@/lib/auth";
 import { requireAdmin } from "@/server/admin";
 
@@ -10,6 +10,8 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Missing status.");
-  await prisma.coupon.update({ where: { id }, data: { active: parsed.data.active } });
+  const coupon = store.coupons.find((item) => item.id === id);
+  if (!coupon) return jsonError("Coupon not found.", 404);
+  coupon.active = parsed.data.active;
   return Response.json({ ok: true });
 }

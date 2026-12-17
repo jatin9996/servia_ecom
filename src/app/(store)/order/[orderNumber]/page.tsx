@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
 import { razorpayConfigured } from "@/server/checkout";
 import { PayBalance } from "@/components/checkout/pay-balance";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Order" };
 
@@ -20,10 +22,7 @@ type Address = {
 
 export default async function OrderPage({ params }: { params: Promise<{ orderNumber: string }> }) {
   const { orderNumber } = await params;
-  const order = await prisma.order.findUnique({
-    where: { orderNumber },
-    include: { items: true },
-  });
+  const order = store.orders.find((item) => item.orderNumber === orderNumber);
   if (!order) notFound();
   const address = order.address as Address;
 

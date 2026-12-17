@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { concernBySlug } from "@/lib/catalog";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
+
+export const dynamic = "force-dynamic";
 
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
@@ -16,10 +18,9 @@ export default async function ConcernPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const concern = concernBySlug(slug);
   if (!concern) notFound();
-  const products = await prisma.product.findMany({
-    where: { active: true, concerns: { has: slug } },
-    orderBy: { featured: "asc" },
-  });
+  const products = store.products
+    .filter((product) => product.active && product.concerns.includes(slug))
+    .sort((a, b) => a.featured - b.featured);
 
   return (
     <div className="page py-12">

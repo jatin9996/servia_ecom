@@ -1,0 +1,20 @@
+[
+  {
+    "id": "inq_1",
+    "name": "Rohit Menon",
+    "email": "rohit@example.com",
+    "phone": "9900011122",
+    "topic": "Routine help",
+    "message": "I have pigmentation on my cheeks and I work outdoors. Can I use the tranexamic serum with the SPF fluid every day?",
+    "createdAt": "2026-12-16T09:30:00.000Z"
+  },
+  {
+    "id": "inq_2",
+    "name": "Clinic North",
+    "email": "hello@clinicnorth.example",
+    "phone": null,
+    "topic": "Wholesale",
+    "message": "We are a dermatology clinic in Pune and would like a wholesale conversation for the sunscreen and niacinamide serum.",
+    "createdAt": "2026-12-15T14:15:00.000Z"
+  }
+]

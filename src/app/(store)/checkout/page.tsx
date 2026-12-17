@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { readSession } from "@/lib/auth";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 
@@ -7,9 +7,9 @@ export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const session = await readSession();
-  const address = session
-    ? await prisma.address.findFirst({ where: { userId: session.sub }, orderBy: { isDefault: "desc" } })
-    : null;
+  const user = session ? store.users.find((item) => item.id === session.sub) : null;
+  const address =
+    user?.addresses.find((item) => item.isDefault) ?? user?.addresses[0] ?? null;
 
   return (
     <div className="page py-12">

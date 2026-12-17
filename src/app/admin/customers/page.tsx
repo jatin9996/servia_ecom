@@ -1,11 +1,15 @@
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 
 export default async function CustomersPage() {
-  const customers = await prisma.user.findMany({
-    where: { role: "CUSTOMER" },
-    include: { _count: { select: { orders: true } } },
-    orderBy: { createdAt: "desc" },
-  });
+  const customers = store.users
+    .filter((user) => user.role === "CUSTOMER")
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .map((customer) => ({
+      ...customer,
+      _count: {
+        orders: store.orders.filter((order) => order.userId === customer.id).length,
+      },
+    }));
   return (
     <div>
       <p className="eyebrow">People</p>

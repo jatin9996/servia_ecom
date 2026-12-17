@@ -1,4 +1,4 @@
-import type { Product } from "@prisma/client";
+import type { Product } from "@/lib/types";
 import type { CardProduct } from "@/components/product/card";
 
 export function toCard(product: Product): CardProduct {

@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { newId, recalculateProductRating, store } from "@/lib/store";
 import { jsonError, readSession } from "@/lib/auth";
 
 const schema = z.object({
@@ -18,37 +18,30 @@ export async function POST(request: Request) {
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError(parsed.error.issues[0]?.message ?? "Check the review.");
 
-  const existing = await prisma.review.findFirst({
-    where: { productId: parsed.data.productId, userId: session.sub },
-  });
+  const existing = store.reviews.find(
+    (item) => item.productId === parsed.data.productId && item.userId === session.sub
+  );
   if (existing) return jsonError("You have already reviewed this formula.");
 
-  const purchased = await prisma.orderItem.findFirst({
-    where: {
-      productId: parsed.data.productId,
-      order: { userId: session.sub, status: { not: "CANCELLED" }, paymentStatus: { in: ["PAID", "COD"] } },
-    },
+  const purchased = store.orders.some(
+    (order) =>
+      order.userId === session.sub &&
+      order.status !== "CANCELLED" &&
+      ["PAID", "COD"].includes(order.paymentStatus) &&
+      order.items.some((item) => item.productId === parsed.data.productId)
+  );
+
+  store.reviews.unshift({
+    id: newId("rev"),
+    ...parsed.data,
+    userId: session.sub,
+    author: session.name,
+    verified: purchased,
+    published: true,
+    createdAt: new Date(),
   });
 
-  await prisma.review.create({
-    data: {
-      ...parsed.data,
-      userId: session.sub,
-      author: session.name,
-      verified: Boolean(purchased),
-      published: true,
-    },
-  });
-
-  const stats = await prisma.review.aggregate({
-    where: { productId: parsed.data.productId, published: true },
-    _avg: { rating: true },
-    _count: true,
-  });
-  await prisma.product.update({
-    where: { id: parsed.data.productId },
-    data: { ratingAvg: stats._avg.rating ?? 0, ratingCount: stats._count },
-  });
+  recalculateProductRating(parsed.data.productId);
 
   return Response.json({ ok: true });
 }

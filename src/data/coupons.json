@@ -1,0 +1,32 @@
+[
+  {
+    "id": "cpn_welcome10",
+    "code": "WELCOME10",
+    "type": "PERCENT",
+    "value": 10,
+    "minOrder": 499,
+    "active": true,
+    "expiresAt": null,
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "id": "cpn_clinic200",
+    "code": "CLINIC200",
+    "type": "FLAT",
+    "value": 200,
+    "minOrder": 999,
+    "active": true,
+    "expiresAt": null,
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "id": "cpn_spf50",
+    "code": "SPF50",
+    "type": "FLAT",
+    "value": 50,
+    "minOrder": 549,
+    "active": true,
+    "expiresAt": null,
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  }
+]

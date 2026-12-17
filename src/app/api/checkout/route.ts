@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { newId, store } from "@/lib/store";
 import { jsonError, readSession } from "@/lib/auth";
 import { placeOrder } from "@/server/checkout";
 
@@ -42,25 +42,29 @@ export async function POST(request: Request) {
     });
 
     if (session) {
-      const address = parsed.data.address;
-      const existing = await prisma.address.findFirst({
-        where: { userId: session.sub, line1: address.line1, pincode: address.pincode },
-      });
-      if (!existing) {
-        await prisma.address.updateMany({ where: { userId: session.sub }, data: { isDefault: false } });
-        await prisma.address.create({
-          data: {
+      const user = store.users.find((item) => item.id === session.sub);
+      if (user) {
+        const address = parsed.data.address;
+        const existing = user.addresses.find(
+          (item) => item.line1 === address.line1 && item.pincode === address.pincode
+        );
+        if (!existing) {
+          for (const item of user.addresses) {
+            item.isDefault = false;
+          }
+          user.addresses.push({
+            id: newId("addr"),
             userId: session.sub,
             fullName: address.fullName,
             phone: address.phone,
             line1: address.line1,
-            line2: address.line2,
+            line2: address.line2 ?? null,
             city: address.city,
             state: address.state,
             pincode: address.pincode,
             isDefault: true,
-          },
-        });
+          });
+        }
       }
     }
 

@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
 import { OrderStatus } from "@/components/admin/order-status";
 
@@ -15,7 +15,7 @@ type Address = {
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = await prisma.order.findUnique({ where: { id }, include: { items: true } });
+  const order = store.orders.find((item) => item.id === id);
   if (!order) notFound();
   const address = order.address as Address;
   return (

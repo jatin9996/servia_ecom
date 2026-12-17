@@ -1,0 +1,37 @@
+[
+  {
+    "id": "usr_admin",
+    "email": "admin@seravia.life",
+    "name": "Seravia Desk",
+    "passwordHash": "$2b$10$koqpqjvnYFPokfrdD/WjL.nv0rQ0z5IHX.K69Zhd.HV8O1AteJcmG",
+    "role": "ADMIN",
+    "phone": "9810000000",
+    "points": 0,
+    "addresses": [],
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  },
+  {
+    "id": "usr_mira",
+    "email": "mira@seravia.life",
+    "name": "Mira Sen",
+    "passwordHash": "$2b$10$/fHQssD7ewtjzqd5mJUWg.1Tcze7ZJ6ZdxcxftSOQdp/lj33MOQLu",
+    "role": "CUSTOMER",
+    "phone": "9845011122",
+    "points": 180,
+    "addresses": [
+      {
+        "id": "addr_mira_1",
+        "userId": "usr_mira",
+        "fullName": "Mira Sen",
+        "phone": "9845011122",
+        "line1": "14, Lavelle Road",
+        "line2": "Near Cubbon Park",
+        "city": "Bengaluru",
+        "state": "Karnataka",
+        "pincode": "560001",
+        "isDefault": true
+      }
+    ],
+    "createdAt": "2026-12-01T10:00:00.000Z"
+  }
+]

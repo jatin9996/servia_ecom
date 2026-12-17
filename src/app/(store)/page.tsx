@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { CONCERNS } from "@/lib/catalog";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 import { Bottle } from "@/components/product/bottle";
 import { Stars } from "@/components/product/stars";
+
+export const dynamic = "force-dynamic";
 
 const principles = [
   { title: "Transparency", copy: "Every active is named with its concentration. No proprietary blends hiding the dose." },
@@ -14,15 +16,17 @@ const principles = [
 ];
 
 export default async function HomePage() {
-  const products = await prisma.product.findMany({ where: { active: true }, orderBy: { featured: "asc" } });
+  const products = store.products
+    .filter((product) => product.active)
+    .sort((a, b) => a.featured - b.featured);
   const bestsellers = products.filter((product) => product.badge === "Bestseller").slice(0, 4);
   const hero = products.filter((product) => ["vitamin-c-15", "spf-50-fluid", "niacinamide-10-zinc"].includes(product.slug));
-  const reviews = await prisma.review.findMany({
-    where: { published: true, rating: { gte: 4 } },
-    include: { product: true },
-    take: 3,
-    orderBy: { createdAt: "desc" },
-  });
+  const productById = new Map(store.products.map((product) => [product.id, product]));
+  const reviews = store.reviews
+    .filter((review) => review.published && review.rating >= 4 && productById.has(review.productId))
+    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+    .slice(0, 3)
+    .map((review) => ({ ...review, product: productById.get(review.productId)! }));
 
   return (
     <>

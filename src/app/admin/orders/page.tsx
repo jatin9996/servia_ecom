@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
 
 export default async function AdminOrders() {
-  const orders = await prisma.order.findMany({ orderBy: { createdAt: "desc" }, include: { items: true } });
+  const orders = [...store.orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return (
     <div>
       <p className="eyebrow">Fulfilment</p>

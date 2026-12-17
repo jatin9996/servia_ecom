@@ -1,9 +1,9 @@
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
 
 export default async function AdminProducts() {
-  const products = await prisma.product.findMany({ orderBy: { featured: "asc" } });
+  const products = [...store.products].sort((a, b) => a.featured - b.featured);
   return (
     <div>
       <div className="flex items-end justify-between gap-4">

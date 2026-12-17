@@ -1,14 +1,15 @@
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { ProductForm, type ProductFormValues } from "@/components/admin/product-form";
 
 export default async function EditProductPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const product = await prisma.product.findUnique({
-    where: { id },
-    include: { ingredients: { orderBy: { sort: "asc" } } },
-  });
-  if (!product) notFound();
+  const found = store.products.find((item) => item.id === id);
+  if (!found) notFound();
+  const product = {
+    ...found,
+    ingredients: [...found.ingredients].sort((a, b) => a.sort - b.sort),
+  };
   const initial: ProductFormValues = {
     name: product.name,
     slug: product.slug,

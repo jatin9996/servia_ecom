@@ -1,5 +1,5 @@
 import { z } from "zod";
-import { prisma } from "@/lib/prisma";
+import { recalculateProductRating, store } from "@/lib/store";
 import { jsonError } from "@/lib/auth";
 import { requireAdmin } from "@/server/admin";
 
@@ -10,15 +10,9 @@ export async function PATCH(request: Request, context: { params: Promise<{ id: s
   const { id } = await context.params;
   const parsed = schema.safeParse(await request.json().catch(() => null));
   if (!parsed.success) return jsonError("Missing status.");
-  const review = await prisma.review.update({ where: { id }, data: { published: parsed.data.published } });
-  const stats = await prisma.review.aggregate({
-    where: { productId: review.productId, published: true },
-    _avg: { rating: true },
-    _count: true,
-  });
-  await prisma.product.update({
-    where: { id: review.productId },
-    data: { ratingAvg: stats._avg.rating ?? 0, ratingCount: stats._count },
-  });
+  const review = store.reviews.find((item) => item.id === id);
+  if (!review) return jsonError("Review not found.", 404);
+  review.published = parsed.data.published;
+  recalculateProductRating(review.productId);
   return Response.json({ ok: true });
 }

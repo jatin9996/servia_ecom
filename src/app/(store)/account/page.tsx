@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { readSession } from "@/lib/auth";
 import { inr } from "@/lib/pricing";
 import { LogoutButton } from "@/components/auth/logout-button";
@@ -11,14 +11,15 @@ export const metadata: Metadata = { title: "Account" };
 export default async function AccountPage() {
   const session = await readSession();
   if (!session) redirect("/login?next=/account");
-  const user = await prisma.user.findUnique({
-    where: { id: session.sub },
-    include: {
-      addresses: true,
-      orders: { orderBy: { createdAt: "desc" }, take: 8, include: { items: true } },
-    },
-  });
-  if (!user) redirect("/login");
+  const found = store.users.find((item) => item.id === session.sub);
+  if (!found) redirect("/login");
+  const user = {
+    ...found,
+    orders: store.orders
+      .filter((order) => order.userId === found.id)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
+      .slice(0, 8),
+  };
 
   return (
     <div className="page py-12">

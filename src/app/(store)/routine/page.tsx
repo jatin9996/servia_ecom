@@ -1,12 +1,14 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { toCard } from "@/lib/dto";
 import { RoutineQuiz } from "@/components/routine/quiz";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Find your routine" };
 
 export default async function RoutinePage() {
-  const products = await prisma.product.findMany({ where: { active: true } });
+  const products = store.products.filter((product) => product.active);
   return (
     <div className="page max-w-3xl py-14">
       <p className="eyebrow">Routine builder</p>

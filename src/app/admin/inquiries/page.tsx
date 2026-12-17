@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 
 export default async function InquiriesPage() {
-  const inquiries = await prisma.inquiry.findMany({ orderBy: { createdAt: "desc" } });
+  const inquiries = [...store.inquiries].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return (
     <div>
       <p className="eyebrow">Desk</p>

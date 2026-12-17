@@ -1,14 +1,17 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Ingredients" };
 
 export default async function IngredientsPage() {
-  const ingredients = await prisma.ingredient.findMany({
-    include: { product: true },
-    orderBy: { name: "asc" },
-  });
+  const ingredients = store.products
+    .flatMap((product) =>
+      product.ingredients.map((item) => ({ ...item, product }))
+    )
+    .sort((a, b) => a.name.localeCompare(b.name));
   const groups = new Map<string, { concentration: string; benefit: string; products: { slug: string; name: string }[] }>();
   for (const item of ingredients) {
     const current = groups.get(item.name) ?? { concentration: item.concentration, benefit: item.benefit, products: [] };

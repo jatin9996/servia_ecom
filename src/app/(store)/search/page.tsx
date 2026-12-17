@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 
@@ -12,19 +12,20 @@ export default async function SearchPage({
 }) {
   const { q = "" } = await searchParams;
   const query = q.trim();
+  const qLower = query.toLowerCase();
   const products = query
-    ? await prisma.product.findMany({
-        where: {
-          active: true,
-          OR: [
-            { name: { contains: query, mode: "insensitive" } },
-            { concernLine: { contains: query, mode: "insensitive" } },
-            { description: { contains: query, mode: "insensitive" } },
-            { ingredients: { some: { name: { contains: query, mode: "insensitive" } } } },
-          ],
-        },
-        orderBy: { featured: "asc" },
-      })
+    ? store.products
+        .filter(
+          (product) =>
+            product.active &&
+            (product.name.toLowerCase().includes(qLower) ||
+              product.concernLine.toLowerCase().includes(qLower) ||
+              product.description.toLowerCase().includes(qLower) ||
+              product.ingredients.some((ing) =>
+                ing.name.toLowerCase().includes(qLower)
+              ))
+        )
+        .sort((a, b) => a.featured - b.featured)
     : [];
 
   return (

@@ -1,6 +1,6 @@
 import { z } from "zod";
-import type { OrderStatus } from "@prisma/client";
-import { prisma } from "@/lib/prisma";
+import type { OrderStatus } from "@/lib/types";
+import { newId, store } from "@/lib/store";
 import { readSession } from "@/lib/auth";
 import { restoreOrder } from "@/server/checkout";
 
@@ -32,46 +32,78 @@ export const productSchema = z.object({
   badge: z.string().optional().nullable(),
   featured: z.number().int().default(50),
   active: z.boolean().default(true),
-  ingredients: z.array(z.object({
-    name: z.string().min(2),
-    concentration: z.string().min(1),
-    benefit: z.string().min(4),
-  })).min(1),
+  ingredients: z
+    .array(
+      z.object({
+        name: z.string().min(2),
+        concentration: z.string().min(1),
+        benefit: z.string().min(4),
+      })
+    )
+    .min(1),
 });
 
-export async function saveProduct(input: z.infer<typeof productSchema>, id?: string) {
+export async function saveProduct(
+  input: z.infer<typeof productSchema>,
+  id?: string
+) {
   const { ingredients, badge, ...data } = input;
-  const payload = { ...data, badge: badge || null };
-  if (id) {
-    return prisma.product.update({
-      where: { id },
-      data: {
-        ...payload,
-        ingredients: {
-          deleteMany: {},
-          create: ingredients.map((ingredient, index) => ({ ...ingredient, sort: index })),
-        },
-      },
-    });
+  const duplicate = store.products.find(
+    (p) => p.id !== id && (p.slug === data.slug || p.sku === data.sku)
+  );
+  if (duplicate) {
+    throw new Error("Slug or SKU is already in use.");
   }
-  return prisma.product.create({
-    data: {
-      ...payload,
-      ingredients: { create: ingredients.map((ingredient, index) => ({ ...ingredient, sort: index })) },
-    },
-  });
+
+  const mappedIngredients = ingredients.map((ingredient, index) => ({
+    id: newId("ing"),
+    ...ingredient,
+    sort: index,
+  }));
+
+  if (id) {
+    const existing = store.products.find((p) => p.id === id);
+    if (!existing) throw new Error("Product not found.");
+    Object.assign(existing, data, {
+      badge: badge || null,
+      ingredients: mappedIngredients,
+    });
+    return existing;
+  }
+
+  const created = {
+    id: newId("prod"),
+    ...data,
+    badge: badge || null,
+    ratingAvg: 0,
+    ratingCount: 0,
+    ingredients: mappedIngredients,
+  };
+  store.products.push(created);
+  return created;
 }
 
-const statuses: OrderStatus[] = ["PENDING", "CONFIRMED", "PACKED", "SHIPPED", "DELIVERED", "CANCELLED"];
+const statuses: OrderStatus[] = [
+  "PENDING",
+  "CONFIRMED",
+  "PACKED",
+  "SHIPPED",
+  "DELIVERED",
+  "CANCELLED",
+];
 
 export async function setOrderStatus(id: string, status: string) {
-  if (!statuses.includes(status as OrderStatus)) throw new Error("Unknown status.");
-  const order = await prisma.order.findUnique({ where: { id } });
+  if (!statuses.includes(status as OrderStatus)) {
+    throw new Error("Unknown status.");
+  }
+  const order = store.orders.find((o) => o.id === id);
   if (!order) throw new Error("Order not found.");
   if (status === "CANCELLED") {
     await restoreOrder(order.id);
     return;
   }
-  if (order.status === "CANCELLED") throw new Error("A cancelled order cannot be reopened.");
-  await prisma.order.update({ where: { id }, data: { status: status as OrderStatus } });
+  if (order.status === "CANCELLED") {
+    throw new Error("A cancelled order cannot be reopened.");
+  }
+  order.status = status as OrderStatus;
 }

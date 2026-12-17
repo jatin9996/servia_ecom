@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { CouponForm, CouponToggle } from "@/components/admin/coupon-form";
 
 export default async function CouponsPage() {
-  const coupons = await prisma.coupon.findMany({ orderBy: { createdAt: "desc" } });
+  const coupons = [...store.coupons].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
   return (
     <div>
       <p className="eyebrow">Offers</p>

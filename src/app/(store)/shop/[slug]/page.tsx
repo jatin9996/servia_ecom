@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { prisma } from "@/lib/prisma";
+import { store } from "@/lib/store";
 import { categoryName, concernBySlug } from "@/lib/catalog";
 import { inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
@@ -12,27 +12,31 @@ import { ProductCard } from "@/components/product/card";
 import { ReviewForm } from "@/components/product/review-form";
 import { IngredientList } from "@/components/product/ingredients";
 
+export const dynamic = "force-dynamic";
+
 export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({ where: { slug } });
+  const product = store.products.find((item) => item.slug === slug);
   if (!product) return { title: "Formula" };
   return { title: product.name, description: product.concernLine };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const product = await prisma.product.findUnique({
-    where: { slug },
-    include: {
-      ingredients: { orderBy: { sort: "asc" } },
-      reviews: { where: { published: true }, orderBy: { createdAt: "desc" } },
-    },
-  });
-  if (!product || !product.active) notFound();
+  const found = store.products.find((item) => item.slug === slug);
+  if (!found || !found.active) notFound();
 
-  const pairs = await prisma.product.findMany({
-    where: { slug: { in: product.pairsWith }, active: true },
-  });
+  const product = {
+    ...found,
+    ingredients: [...found.ingredients].sort((a, b) => a.sort - b.sort),
+    reviews: store.reviews
+      .filter((review) => review.productId === found.id && review.published)
+      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+  };
+
+  const pairs = store.products.filter(
+    (item) => product.pairsWith.includes(item.slug) && item.active
+  );
 
   return (
     <div>
