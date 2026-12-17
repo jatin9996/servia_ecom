@@ -10,14 +10,20 @@ export function ReviewForm({ productId }: { productId: string }) {
   const { user } = useAuth();
   const router = useRouter();
   const [message, setMessage] = useState("");
+  const [isError, setIsError] = useState(false);
   const [pending, setPending] = useState(false);
 
   if (!user) {
     return (
-      <div className="border border-line p-5">
-        <h3 className="font-serif text-2xl">Write a note</h3>
-        <p className="mt-2 text-sm text-stone">Sign in to review a formula you have used.</p>
-        <Link href="/login?next=/shop" className="btn mt-4">Sign in</Link>
+      <div className="h-fit rounded-xl border border-line bg-paper p-6">
+        <p className="eyebrow">Share your experience</p>
+        <h3 className="mt-2 font-serif text-2xl text-ink">Write a review</h3>
+        <p className="mt-2 text-sm text-stone">
+          Sign in to review a formula you have used.
+        </p>
+        <Link href="/login?next=/shop" className="btn mt-5 w-full">
+          Sign in to review →
+        </Link>
       </div>
     );
   }
@@ -26,6 +32,7 @@ export function ReviewForm({ productId }: { productId: string }) {
     event.preventDefault();
     setPending(true);
     setMessage("");
+    setIsError(false);
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/reviews", {
       method: "POST",
@@ -43,38 +50,59 @@ export function ReviewForm({ productId }: { productId: string }) {
     const data = (await response.json()) as { error?: string };
     setPending(false);
     if (!response.ok) {
+      setIsError(true);
       setMessage(data.error ?? "Could not publish that note.");
       return;
     }
-    setMessage("Published. Thank you.");
+    setMessage("Published. Thank you for sharing your notes.");
+    event.currentTarget.reset();
     router.refresh();
   }
 
   return (
-    <form onSubmit={onSubmit} className="border border-line bg-ivory p-5">
-      <h3 className="font-serif text-2xl">Write a note</h3>
+    <form onSubmit={onSubmit} className="h-fit rounded-xl border border-line bg-paper p-6">
+      <p className="eyebrow">Share your experience</p>
+      <h3 className="mt-2 font-serif text-2xl text-ink">Write a review</h3>
       <label className="label mt-4">Rating</label>
       <select name="rating" className="field" defaultValue="5">
         {[5, 4, 3, 2, 1].map((value) => (
-          <option key={value} value={value}>{value} star{value > 1 ? "s" : ""}</option>
+          <option key={value} value={value}>
+            {value} star{value > 1 ? "s" : ""}
+          </option>
         ))}
       </select>
-      <label className="label mt-4">Title</label>
-      <input name="title" required className="field" maxLength={80} />
-      <label className="label mt-4">Your experience</label>
-      <textarea name="body" required className="field min-h-28" maxLength={800} />
-      <label className="label mt-4">Skin type</label>
-      <select name="skinType" className="field">
-        {SKIN_TYPES.map((type) => <option key={type}>{type}</option>)}
-      </select>
-      <label className="label mt-4">Age range</label>
-      <select name="ageRange" className="field">
-        {["18–24", "25–34", "35–44", "45+"].map((range) => <option key={range}>{range}</option>)}
-      </select>
+      <label className="label mt-4">Headline</label>
+      <input name="title" required className="field" maxLength={80} placeholder="Summarize your experience" />
+      <label className="label mt-4">Your review</label>
+      <textarea name="body" required className="field min-h-28" maxLength={800} placeholder="How did it feel in your routine?" />
+      <div className="mt-4 grid grid-cols-2 gap-3">
+        <div>
+          <label className="label">Skin type</label>
+          <select name="skinType" className="field">
+            {SKIN_TYPES.map((type) => (
+              <option key={type}>{type}</option>
+            ))}
+          </select>
+        </div>
+        <div>
+          <label className="label">Age range</label>
+          <select name="ageRange" className="field">
+            {["18–24", "25–34", "35–44", "45+"].map((range) => (
+              <option key={range}>{range}</option>
+            ))}
+          </select>
+        </div>
+      </div>
       <label className="label mt-4">Concern</label>
       <input name="concern" required className="field" placeholder="Pigmentation, acne, barrier…" />
-      {message ? <p className="mt-3 text-sm">{message}</p> : null}
-      <button className="btn mt-4" disabled={pending}>{pending ? "Publishing…" : "Publish note"}</button>
+      {message ? (
+        <p className={`mt-3 text-xs font-medium ${isError ? "text-clay" : "text-moss"}`}>
+          {message}
+        </p>
+      ) : null}
+      <button className="btn mt-5 w-full" disabled={pending}>
+        {pending ? "Publishing…" : "Publish review"}
+      </button>
     </form>
   );
 }

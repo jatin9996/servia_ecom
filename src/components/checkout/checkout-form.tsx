@@ -2,10 +2,12 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import Link from "next/link";
 import { STATES } from "@/lib/catalog";
 import { inr, quote, type CouponRule } from "@/lib/pricing";
 import { useAuth } from "@/components/auth/auth-context";
 import { useCart } from "@/components/cart/cart-context";
+import { Bottle } from "@/components/product/bottle";
 
 type Address = {
   fullName: string;
@@ -23,6 +25,12 @@ declare global {
   }
 }
 
+const promoSuggestions = [
+  { code: "WELCOME10", label: "10% off ₹499+" },
+  { code: "CLINIC200", label: "₹200 off ₹999+" },
+  { code: "SPF50", label: "₹50 off ₹549+" },
+];
+
 export function CheckoutForm({ saved }: { saved: Address | null }) {
   const { items, subtotal, clear, ready } = useCart();
   const { user, refresh } = useAuth();
@@ -30,8 +38,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   const [coupon, setCoupon] = useState<CouponRule | null>(null);
   const [couponInput, setCouponInput] = useState("");
   const [couponNote, setCouponNote] = useState("");
+  const [couponOk, setCouponOk] = useState(false);
   const [usePoints, setUsePoints] = useState(false);
   const [method, setMethod] = useState<"ONLINE" | "COD">("ONLINE");
+  const [pincode, setPincode] = useState(saved?.pincode ?? "");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
   const [demo, setDemo] = useState<{ orderNumber: string; total: number } | null>(null);
@@ -52,15 +62,20 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         pointsRequested: usePoints ? user?.points ?? 0 : 0,
         pointsAvailable: user?.points ?? 0,
       }),
-    [subtotal, coupon, usePoints, user?.points],
+    [subtotal, coupon, usePoints, user?.points]
   );
 
-  async function applyCoupon() {
+  async function applyCoupon(codeOverride?: string) {
+    const codeToTry = (codeOverride ?? couponInput).trim();
+    if (!codeToTry) return;
+    if (codeOverride) setCouponInput(codeOverride);
     setCouponNote("");
+    setCouponOk(false);
+
     const response = await fetch("/api/coupons/validate", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ code: couponInput, subtotal }),
+      body: JSON.stringify({ code: codeToTry, subtotal }),
     });
     const data = (await response.json()) as { error?: string; coupon?: CouponRule };
     if (!response.ok || !data.coupon) {
@@ -69,6 +84,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       return;
     }
     setCoupon(data.coupon);
+    setCouponOk(true);
     setCouponNote(`${data.coupon.code} applied.`);
   }
 
@@ -135,14 +151,20 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           contact: String(form.get("phone") ?? ""),
         },
         theme: { color: "#1B3F73" },
-        handler: async (payload: { razorpay_order_id: string; razorpay_payment_id: string; razorpay_signature: string }) => {
+        handler: async (payload: {
+          razorpay_order_id: string;
+          razorpay_payment_id: string;
+          razorpay_signature: string;
+        }) => {
           const verify = await fetch("/api/payments/verify", {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ orderNumber: data.orderNumber, ...payload }),
           });
           if (!verify.ok) {
-            setError("Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life.");
+            setError(
+              "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life."
+            );
             return;
           }
           clear();
@@ -177,99 +199,315 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   }
 
   if (!ready) return <p className="text-sm text-stone">Preparing checkout…</p>;
-  if (items.length === 0) return <p className="font-serif text-3xl">Your bag is empty.</p>;
+  if (items.length === 0) {
+    return (
+      <div className="rounded-xl border border-line bg-ivory p-8">
+        <p className="font-serif text-3xl text-ink">Your bag is empty.</p>
+        <p className="mt-2 text-sm text-stone">Add a formula before checking out.</p>
+        <Link href="/shop" className="btn mt-5">
+          Shop formulas →
+        </Link>
+      </div>
+    );
+  }
+
+  const validPin = /^\d{6}$/.test(pincode.trim());
 
   return (
     <>
-      <form onSubmit={place} className="grid gap-10 lg:grid-cols-[1.15fr_0.85fr]">
-        <div className="space-y-4">
-          <h2 className="font-serif text-2xl">Delivery</h2>
-          <label className="label">Email</label>
-          <input name="email" type="email" required defaultValue={user?.email ?? ""} className="field" />
-          <label className="label">Full name</label>
-          <input name="fullName" required defaultValue={saved?.fullName ?? user?.name ?? ""} className="field" />
-          <label className="label">Phone</label>
-          <input name="phone" required defaultValue={saved?.phone ?? ""} className="field" inputMode="numeric" />
-          <label className="label">Address</label>
-          <input name="line1" required defaultValue={saved?.line1 ?? ""} className="field" />
-          <input name="line2" defaultValue={saved?.line2 ?? ""} className="field mt-2" placeholder="Apartment, landmark" />
-          <div className="grid gap-3 sm:grid-cols-3">
-            <input name="city" required defaultValue={saved?.city ?? ""} className="field" placeholder="City" />
-            <select name="state" defaultValue={saved?.state ?? "Karnataka"} className="field">
-              {STATES.map((state) => <option key={state}>{state}</option>)}
-            </select>
-            <input name="pincode" required defaultValue={saved?.pincode ?? ""} className="field" placeholder="Pincode" inputMode="numeric" />
-          </div>
-          <label className="label">Note for the desk</label>
-          <input name="note" className="field" placeholder="Optional" />
+      <form onSubmit={place} className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
+        <div className="space-y-6">
+          {/* Step 1: Delivery */}
+          <div className="rounded-xl border border-line bg-paper p-6">
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-xs font-semibold text-ivory">
+                1
+              </span>
+              <div>
+                <h2 className="font-serif text-2xl text-ink">Contact & delivery</h2>
+                <p className="text-xs text-stone">Dispatch within 24 working hours across India</p>
+              </div>
+            </div>
 
-          <h2 className="pt-4 font-serif text-2xl">Pay</h2>
-          <label className="flex items-start gap-3 border border-line bg-ivory p-4">
-            <input type="radio" name="pay" checked={method === "ONLINE"} onChange={() => setMethod("ONLINE")} />
-            <span>
-              <span className="block text-sm">UPI, cards, netbanking, wallets</span>
-              <span className="block text-xs text-stone">Seravia Pay. Razorpay when live keys are set, otherwise a sandbox.</span>
-            </span>
-          </label>
-          <label className="flex items-start gap-3 border border-line bg-ivory p-4">
-            <input type="radio" name="pay" checked={method === "COD"} onChange={() => setMethod("COD")} />
-            <span>
-              <span className="block text-sm">Cash on delivery</span>
-              <span className="block text-xs text-stone">Pay the courier when the parcel arrives. No extra fee.</span>
-            </span>
-          </label>
-          {error ? <p className="text-sm text-clay">{error}</p> : null}
-          <button className="btn w-full" disabled={pending}>
-            {pending ? "Placing order…" : method === "COD" ? `Place COD order · ${inr(priced.total)}` : `Pay ${inr(priced.total)}`}
-          </button>
+            <div className="mt-5 grid gap-4 sm:grid-cols-2">
+              <div className="sm:col-span-2">
+                <label className="label">Email for order updates</label>
+                <input name="email" type="email" required defaultValue={user?.email ?? ""} className="field" />
+              </div>
+              <div>
+                <label className="label">Full name</label>
+                <input name="fullName" required defaultValue={saved?.fullName ?? user?.name ?? ""} className="field" />
+              </div>
+              <div>
+                <label className="label">10-digit mobile number</label>
+                <input name="phone" required defaultValue={saved?.phone ?? ""} className="field" inputMode="numeric" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label">Address line 1</label>
+                <input name="line1" required defaultValue={saved?.line1 ?? ""} className="field" placeholder="House / flat, street, area" />
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label">Address line 2 (optional)</label>
+                <input name="line2" defaultValue={saved?.line2 ?? ""} className="field" placeholder="Apartment, landmark" />
+              </div>
+              <div>
+                <label className="label">City</label>
+                <input name="city" required defaultValue={saved?.city ?? ""} className="field" />
+              </div>
+              <div>
+                <label className="label">State</label>
+                <select name="state" defaultValue={saved?.state ?? "Karnataka"} className="field">
+                  {STATES.map((state) => (
+                    <option key={state}>{state}</option>
+                  ))}
+                </select>
+              </div>
+              <div>
+                <label className="label">Pincode</label>
+                <input
+                  name="pincode"
+                  required
+                  value={pincode}
+                  onChange={(event) => setPincode(event.target.value)}
+                  className="field"
+                  placeholder="6-digit pincode"
+                  inputMode="numeric"
+                />
+              </div>
+              <div className="flex items-end">
+                {validPin ? (
+                  <p className="rounded-md bg-sand px-3 py-2.5 text-xs font-medium text-sage">
+                    ✓ Express delivery to {pincode} in 3–5 working days
+                  </p>
+                ) : (
+                  <p className="pb-2.5 text-xs text-stone">Enter 6-digit pincode to check delivery speed</p>
+                )}
+              </div>
+              <div className="sm:col-span-2">
+                <label className="label">Delivery note (optional)</label>
+                <input name="note" className="field" placeholder="Leave with security, call before delivery, etc." />
+              </div>
+            </div>
+          </div>
+
+          {/* Step 2: Payment */}
+          <div className="rounded-xl border border-line bg-paper p-6">
+            <div className="flex items-center gap-3 border-b border-line pb-4">
+              <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-xs font-semibold text-ivory">
+                2
+              </span>
+              <div>
+                <h2 className="font-serif text-2xl text-ink">Payment method</h2>
+                <p className="text-xs text-stone">Encrypted checkout · Zero extra COD fee</p>
+              </div>
+            </div>
+
+            <div className="mt-5 grid gap-3">
+              <label
+                className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                  method === "ONLINE"
+                    ? "border-clay bg-ivory"
+                    : "border-line bg-paper hover:border-ink/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="pay"
+                  className="mt-1"
+                  checked={method === "ONLINE"}
+                  onChange={() => setMethod("ONLINE")}
+                />
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium text-ink">UPI, cards, netbanking, wallets</span>
+                    <span className="rounded-full bg-sand px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-clay">
+                      Instant confirmation
+                    </span>
+                  </div>
+                  <span className="mt-1 block text-xs text-stone">
+                    Seravia Pay — Razorpay when live keys are set, or local sandbox checkout.
+                  </span>
+                </div>
+              </label>
+
+              <label
+                className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                  method === "COD"
+                    ? "border-clay bg-ivory"
+                    : "border-line bg-paper hover:border-ink/40"
+                }`}
+              >
+                <input
+                  type="radio"
+                  name="pay"
+                  className="mt-1"
+                  checked={method === "COD"}
+                  onChange={() => setMethod("COD")}
+                />
+                <div className="flex-1">
+                  <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-sm font-medium text-ink">Cash on delivery</span>
+                    <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone">
+                      No COD fee
+                    </span>
+                  </div>
+                  <span className="mt-1 block text-xs text-stone">
+                    Pay via cash or UPI to the courier when your parcel arrives.
+                  </span>
+                </div>
+              </label>
+            </div>
+
+            {error ? (
+              <p className="mt-4 rounded-md border border-clay/30 bg-sand px-3.5 py-2.5 text-sm text-clay">
+                {error}
+              </p>
+            ) : null}
+
+            <button className="btn mt-5 w-full py-3.5" disabled={pending}>
+              {pending
+                ? "Placing order…"
+                : method === "COD"
+                  ? `Place COD order · ${inr(priced.total)}`
+                  : `Continue to pay · ${inr(priced.total)}`}
+            </button>
+          </div>
         </div>
 
-        <aside className="h-fit border border-line bg-ivory p-5">
-          <h2 className="font-serif text-2xl">Summary</h2>
-          <ul className="mt-4 space-y-2 text-sm">
+        {/* Sticky Order Summary */}
+        <aside className="h-fit rounded-xl border border-line bg-ivory p-6 lg:sticky lg:top-28">
+          <h2 className="font-serif text-2xl text-ink">Order summary</h2>
+          <ul className="mt-4 divide-y divide-line border-y border-line">
             {items.map((item) => (
-              <li key={item.productId} className="flex justify-between gap-3">
-                <span>{item.name} × {item.qty}</span>
-                <span>{inr(item.price * item.qty)}</span>
+              <li key={item.productId} className="flex items-center gap-3 py-3 text-sm">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-sand">
+                  <Bottle accent={item.accent} mark={item.mark} size={40} category={item.category} />
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate font-medium text-ink">{item.name}</p>
+                  <p className="text-xs text-stone">
+                    Qty {item.qty} · {item.size}
+                  </p>
+                </div>
+                <span className="font-medium text-ink">{inr(item.price * item.qty)}</span>
               </li>
             ))}
           </ul>
-          <div className="mt-4 flex gap-2">
-            <input value={couponInput} onChange={(event) => setCouponInput(event.target.value)} placeholder="Code" className="field" />
-            <button type="button" className="btn-line" onClick={() => void applyCoupon()}>Apply</button>
+
+          {/* Coupon input + clickable suggestions */}
+          <div className="mt-5">
+            <label className="label">Promo code</label>
+            <div className="flex gap-2">
+              <input
+                value={couponInput}
+                onChange={(event) => setCouponInput(event.target.value)}
+                placeholder="Enter code"
+                className="field"
+              />
+              <button type="button" className="btn-line shrink-0" onClick={() => void applyCoupon()}>
+                Apply
+              </button>
+            </div>
+            <div className="mt-2.5 flex flex-wrap gap-1.5">
+              {promoSuggestions.map((promo) => (
+                <button
+                  key={promo.code}
+                  type="button"
+                  onClick={() => void applyCoupon(promo.code)}
+                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                    coupon?.code === promo.code
+                      ? "border-clay bg-clay font-medium text-ivory"
+                      : "border-line bg-paper text-ink hover:border-clay"
+                  }`}
+                >
+                  {promo.code} · <span className="opacity-75">{promo.label}</span>
+                </button>
+              ))}
+            </div>
+            {couponNote ? (
+              <p className={`mt-2 text-xs font-medium ${couponOk ? "text-moss" : "text-clay"}`}>
+                {couponNote}
+              </p>
+            ) : null}
           </div>
-          {couponNote ? <p className="mt-2 text-xs text-stone">{couponNote}</p> : null}
+
           {user && user.points > 0 ? (
-            <label className="mt-4 flex items-center gap-2 text-sm">
-              <input type="checkbox" checked={usePoints} onChange={(event) => setUsePoints(event.target.checked)} />
-              Use Seravia Points ({user.points} available, up to 30% of the order)
+            <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-paper p-3 text-xs text-ink">
+              <input
+                type="checkbox"
+                checked={usePoints}
+                onChange={(event) => setUsePoints(event.target.checked)}
+              />
+              <span>
+                Redeem <strong>{user.points} Seravia Points</strong> (up to 30% of order)
+              </span>
             </label>
           ) : (
-            <p className="mt-4 text-xs text-stone">Sign in to earn and spend Seravia Points. 1 point = ₹1.</p>
+            <p className="mt-4 text-xs text-stone">
+              <Link href="/login?next=/checkout" className="font-medium text-clay underline">
+                Sign in
+              </Link>{" "}
+              to earn & spend Seravia Points (1 point = ₹1).
+            </p>
           )}
-          <dl className="mt-4 space-y-2 border-t border-line pt-4 text-sm">
-            <div className="flex justify-between"><dt>Subtotal</dt><dd>{inr(subtotal)}</dd></div>
-            <div className="flex justify-between"><dt>Discount</dt><dd>{priced.discount ? `−${inr(priced.discount)}` : "—"}</dd></div>
-            <div className="flex justify-between"><dt>Points</dt><dd>{priced.pointsUsed ? `−${inr(priced.pointsUsed)}` : "—"}</dd></div>
-            <div className="flex justify-between"><dt>Shipping</dt><dd>{priced.shipping ? inr(priced.shipping) : "Free"}</dd></div>
-            <div className="flex justify-between"><dt>GST included</dt><dd>{inr(priced.gst)}</dd></div>
-            <div className="flex justify-between border-t border-line pt-2 font-medium"><dt>Total</dt><dd>{inr(priced.total)}</dd></div>
+
+          <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+            <div className="flex justify-between">
+              <dt className="text-stone">Subtotal</dt>
+              <dd className="font-medium">{inr(subtotal)}</dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-stone">Promo discount</dt>
+              <dd className={priced.discount ? "font-medium text-clay" : "text-stone"}>
+                {priced.discount ? `−${inr(priced.discount)}` : "—"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-stone">Seravia Points</dt>
+              <dd className={priced.pointsUsed ? "font-medium text-clay" : "text-stone"}>
+                {priced.pointsUsed ? `−${inr(priced.pointsUsed)}` : "—"}
+              </dd>
+            </div>
+            <div className="flex justify-between">
+              <dt className="text-stone">Shipping</dt>
+              <dd>{priced.shipping ? inr(priced.shipping) : "Free"}</dd>
+            </div>
+            <div className="flex justify-between text-xs text-stone">
+              <dt>GST included (18%)</dt>
+              <dd>{inr(priced.gst)}</dd>
+            </div>
+            <div className="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink">
+              <dt>Total payable</dt>
+              <dd>{inr(priced.total)}</dd>
+            </div>
           </dl>
-          <p className="mt-3 text-xs text-stone">You will earn {priced.pointsEarned} points on this order if you are signed in.</p>
+
+          <p className="mt-3 rounded-md bg-sand px-3 py-2 text-xs text-sage">
+            You&apos;ll earn <strong>{priced.pointsEarned} Seravia Points</strong> on this order when signed in.
+          </p>
         </aside>
       </form>
 
       {demo ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 px-4">
-          <div className="w-full max-w-md bg-paper p-6 shadow-sheet">
-            <p className="eyebrow">Seravia Pay · Sandbox</p>
-            <h3 className="mt-2 font-serif text-3xl">Pay {inr(demo.total)}</h3>
+        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 px-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-sheet">
+            <p className="eyebrow text-clay">Seravia Pay · Sandbox</p>
+            <h3 className="mt-2 font-serif text-3xl text-ink">Pay {inr(demo.total)}</h3>
             <p className="mt-2 text-sm text-stone">
-              No real charge. Add Razorpay keys to accept live UPI, cards, netbanking and wallets. This sandbox uses the same method list.
+              No real charge. Add Razorpay keys to accept live UPI, cards, netbanking, and wallets.
             </p>
             <div className="mt-4 flex gap-2 text-xs">
               {(["UPI", "Card", "Netbanking", "Wallet"] as const).map((tab) => (
-                <button key={tab} type="button" onClick={() => setPayTab(tab)} className={`border px-2 py-1 ${payTab === tab ? "border-ink bg-ink text-ivory" : "border-line"}`}>
+                <button
+                  key={tab}
+                  type="button"
+                  onClick={() => setPayTab(tab)}
+                  className={`rounded-md border px-3 py-1.5 font-medium transition ${
+                    payTab === tab
+                      ? "border-ink bg-ink text-ivory"
+                      : "border-line bg-ivory text-ink hover:border-ink"
+                  }`}
+                >
                   {tab}
                 </button>
               ))}
@@ -298,10 +536,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                 </select>
               ) : null}
             </div>
-            <button type="button" className="btn mt-4 w-full" disabled={pending} onClick={() => void confirmDemo()}>
+            <button type="button" className="btn mt-5 w-full" disabled={pending} onClick={() => void confirmDemo()}>
               {pending ? "Confirming…" : `Pay ${inr(demo.total)}`}
             </button>
-            <button type="button" className="mt-3 w-full text-xs text-stone" onClick={() => setDemo(null)}>
+            <button type="button" className="mt-3 w-full text-xs text-stone hover:text-ink" onClick={() => setDemo(null)}>
               Close and pay later from the order page
             </button>
           </div>

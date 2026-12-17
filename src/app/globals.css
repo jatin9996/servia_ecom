@@ -27,36 +27,34 @@ body {
   }
 
   .eyebrow {
-    @apply text-[11px] uppercase tracking-[0.18em] text-stone;
+    @apply text-[11px] font-medium uppercase tracking-[0.18em] text-stone;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 bg-clay px-5 py-3 text-[13px] font-medium tracking-wide text-ivory transition hover:bg-ink disabled:cursor-not-allowed disabled:bg-stone;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-clay px-5 py-3 text-[13px] font-medium tracking-wide text-ivory shadow-sm transition hover:bg-ink active:scale-[0.99] disabled:cursor-not-allowed disabled:bg-stone disabled:opacity-60;
   }
 
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 bg-ink px-5 py-3 text-[13px] font-medium tracking-wide text-ivory transition hover:bg-clay disabled:cursor-not-allowed disabled:opacity-50;
+    @apply inline-flex items-center justify-center gap-2 rounded-md bg-ink px-5 py-3 text-[13px] font-medium tracking-wide text-ivory shadow-sm transition hover:bg-clay active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 border border-ink/20 bg-transparent px-5 py-3 text-[13px] tracking-wide text-ink transition hover:border-ink;
+    @apply inline-flex items-center justify-center gap-2 rounded-md border border-ink/25 bg-paper px-5 py-3 text-[13px] font-medium tracking-wide text-ink transition hover:border-ink hover:bg-ivory;
   }
 
   .field {
-    @apply w-full border border-line bg-ivory px-3 py-3 text-sm text-ink outline-none transition placeholder:text-stone/80 focus:border-ink;
+    @apply w-full rounded-md border border-line bg-paper px-3.5 py-2.5 text-sm text-ink outline-none transition placeholder:text-stone/75 focus:border-clay focus:ring-2 focus:ring-clay/15;
   }
 
   .label {
-    @apply mb-1.5 block text-[11px] uppercase tracking-[0.16em] text-stone;
+    @apply mb-1.5 block text-[11px] font-medium uppercase tracking-[0.16em] text-stone;
   }
 
   .hairline {
     @apply border-line;
   }
-}
 
-input,
-select,
-textarea {
-  border-radius: 0;
+  .card {
+    @apply rounded-lg border border-line bg-ivory transition hover:border-clay/40 hover:shadow-sm;
+  }
 }

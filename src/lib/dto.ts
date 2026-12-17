@@ -17,5 +17,6 @@ export function toCard(product: Product): CardProduct {
     ratingAvg: product.ratingAvg,
     ratingCount: product.ratingCount,
     category: product.category,
+    whenToUse: product.whenToUse,
   };
 }

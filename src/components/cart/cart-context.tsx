@@ -14,6 +14,7 @@ export type BagItem = {
   mark: string;
   size: string;
   stock: number;
+  category?: string;
 };
 
 type CartContextValue = {

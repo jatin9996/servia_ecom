@@ -10,9 +10,6 @@ export default function LoginPage() {
       <Suspense>
         <AuthForm mode="login" />
       </Suspense>
-      <p className="mt-6 max-w-md text-xs text-stone">
-        Desk login: admin@seravia.life · Customer sample: mira@seravia.life
-      </p>
     </div>
   );
 }
