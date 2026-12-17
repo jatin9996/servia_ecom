@@ -19,19 +19,19 @@ export function Bottle({
       aria-label={title}
       aria-hidden={title ? undefined : true}
     >
-      <rect x="52" y="6" width="36" height="22" rx="3" fill="#161411" />
-      <rect x="58" y="26" width="24" height="12" fill="#161411" />
+      <rect x="52" y="6" width="36" height="22" rx="3" fill="#0A192F" />
+      <rect x="58" y="26" width="24" height="12" fill="#0A192F" />
       <path
         d="M34 46h72l10 18v150a16 16 0 0 1-16 16H40a16 16 0 0 1-16-16V64z"
         fill={accent}
       />
-      <path d="M40 64h60l6 12v8H34v-8z" fill="#161411" opacity="0.12" />
-      <rect x="42" y="118" width="56" height="62" fill="#F7F5F1" />
+      <path d="M40 64h60l6 12v8H34v-8z" fill="#0A192F" opacity="0.12" />
+      <rect x="42" y="118" width="56" height="62" fill="#FFFFFF" />
       <text
         x="70"
         y="146"
         textAnchor="middle"
-        fill="#161411"
+        fill="#0A192F"
         fontFamily="Georgia, serif"
         fontSize={mark.length > 5 ? 11 : 16}
       >
@@ -41,7 +41,7 @@ export function Bottle({
         x="70"
         y="166"
         textAnchor="middle"
-        fill="#7A736A"
+        fill="#5A6B82"
         fontFamily="system-ui, sans-serif"
         fontSize="8"
         letterSpacing="1.5"

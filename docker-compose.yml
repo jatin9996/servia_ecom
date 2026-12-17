@@ -8,7 +8,7 @@ services:
       POSTGRES_PASSWORD: seravia
       POSTGRES_DB: seravia
     ports:
-      - "5433:5432"
+      - "5436:5432"
     volumes:
       - seravia_pg:/var/lib/postgresql/data
     healthcheck:

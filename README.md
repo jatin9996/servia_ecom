@@ -19,7 +19,7 @@ npm run db:setup
 npm run dev
 ```
 
-Postgres is published on port **5433** so it does not clash with a local Postgres already using 5432.
+Postgres is published on port **5436** so it does not clash with other local databases on 5432 and 5433.
 
 Shop: http://localhost:3000  
 Admin: http://localhost:3000/admin

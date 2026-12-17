@@ -1,7 +1,7 @@
 import Link from "next/link";
 
 export function Logo({ tone = "ink" }: { tone?: "ink" | "ivory" }) {
-  const color = tone === "ivory" ? "#F7F5F1" : "#161411";
+  const color = tone === "ivory" ? "#F7F9FC" : "#0A192F";
   return (
     <Link href="/" className="flex items-center gap-2.5" aria-label="Seravia home">
       <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">

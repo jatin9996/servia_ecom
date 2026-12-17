@@ -7,8 +7,8 @@ export function Stars({ value, count }: { value: number; count?: number }) {
           <svg key={index} width="13" height="13" viewBox="0 0 20 20" aria-hidden="true">
             <path
               d="M10 1.6 12.5 7l5.9.5-4.5 3.9 1.4 5.8L10 14.6 4.7 17.2 6.1 11.4 1.6 7.5 7.5 7z"
-              fill={index < rounded ? "#9C4221" : "none"}
-              stroke="#9C4221"
+              fill={index < rounded ? "#1B3F73" : "none"}
+              stroke="#1B3F73"
               strokeWidth="1.2"
             />
           </svg>

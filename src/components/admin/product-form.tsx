@@ -46,7 +46,7 @@ const empty: ProductFormValues = {
   concerns: ["pigmentation"],
   skinTypes: ["Combination"],
   pairsWith: "",
-  accent: "#1E3A32",
+  accent: "#0F294D",
   mark: "10%",
   size: "30 ml",
   whenToUse: "AM + PM",
