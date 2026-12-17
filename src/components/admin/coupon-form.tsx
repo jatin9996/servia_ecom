@@ -31,7 +31,7 @@ export function CouponForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 border border-line bg-ivory p-4 sm:grid-cols-5">
+    <form onSubmit={onSubmit} className="grid gap-3 rounded-xl border border-line bg-paper p-5 sm:grid-cols-5">
       <input name="code" required placeholder="CODE" className="field" />
       <select name="type" className="field">
         <option value="PERCENT">Percent</option>
@@ -50,7 +50,7 @@ export function CouponToggle({ id, active }: { id: string; active: boolean }) {
   return (
     <button
       type="button"
-      className="text-xs underline"
+      className="rounded-md border border-line bg-ivory px-3 py-1.5 text-xs font-medium text-ink transition hover:border-clay"
       onClick={async () => {
         await fetch(`/api/admin/coupons/${id}`, {
           method: "PATCH",

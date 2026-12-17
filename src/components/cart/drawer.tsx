@@ -3,10 +3,13 @@
 import Link from "next/link";
 import { inr, shippingFor, FREE_SHIPPING_AT } from "@/lib/pricing";
 import { useCart } from "@/components/cart/cart-context";
+import { useToast } from "@/components/site/toast-context";
 import { Bottle } from "@/components/product/bottle";
+import type { CardProduct } from "@/components/product/card";
 
-export function CartDrawer() {
-  const { items, count, open, setOpen, setQty, remove, subtotal } = useCart();
+export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
+  const { items, count, open, setOpen, add, setQty, remove, subtotal } = useCart();
+  const { show } = useToast();
   const shipping = shippingFor(subtotal);
   const remaining = Math.max(0, FREE_SHIPPING_AT - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_AT) * 100));
@@ -14,6 +17,13 @@ export function CartDrawer() {
     (sum, item) => sum + Math.max(0, item.mrp - item.price) * item.qty,
     0
   );
+  const strongActives = items.filter((item) =>
+    ["retinol-0-3", "aha-bha-toner", "salicylic-acid-2"].includes(item.slug)
+  );
+  const hasConflict = strongActives.length >= 2;
+  const suggestions = upsells
+    .filter((u) => !items.some((item) => item.productId === u.productId) && u.stock > 0)
+    .slice(0, 2);
 
   if (!open) return null;
 
@@ -141,6 +151,60 @@ export function CartDrawer() {
               </div>
             ))
           )}
+
+          {hasConflict ? (
+            <div className="rounded-lg border border-clay/30 bg-sand p-3 text-xs leading-relaxed text-ink">
+              <p className="font-semibold text-clay">Dermatologist layering tip</p>
+              <p className="mt-1 text-ink/85">
+                You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Alternate strong actives on different nights and wear SPF 50 every morning.
+              </p>
+            </div>
+          ) : null}
+
+          {items.length > 0 && suggestions.length > 0 ? (
+            <div className="border-t border-line pt-4">
+              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+                Complete your routine
+              </p>
+              <div className="mt-2.5 space-y-2">
+                {suggestions.map((item) => (
+                  <div
+                    key={item.productId}
+                    className="flex items-center gap-3 rounded-lg border border-line bg-paper p-2.5"
+                  >
+                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-sand">
+                      <Bottle
+                        accent={item.accent}
+                        mark={item.mark}
+                        size={36}
+                        category={item.category}
+                      />
+                    </div>
+                    <div className="min-w-0 flex-1">
+                      <Link
+                        href={`/shop/${item.slug}`}
+                        onClick={() => setOpen(false)}
+                        className="block truncate text-xs font-medium text-ink hover:underline"
+                      >
+                        {item.name}
+                      </Link>
+                      <p className="text-[11px] text-stone">{inr(item.price)} · {item.size}</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        add(item, 1);
+                        show(`Added ${item.name} to bag`);
+                      }}
+                      className="rounded-md border border-clay px-2.5 py-1 text-xs font-medium text-clay transition hover:bg-clay hover:text-ivory"
+                    >
+                      + Add
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          ) : null}
         </div>
 
         {items.length > 0 ? (

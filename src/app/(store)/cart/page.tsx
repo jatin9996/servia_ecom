@@ -14,6 +14,9 @@ export default function CartPage() {
     (sum, item) => sum + Math.max(0, item.mrp - item.price) * item.qty,
     0
   );
+  const strongActives = items.filter((item) =>
+    ["retinol-0-3", "aha-bha-toner", "salicylic-acid-2"].includes(item.slug)
+  );
 
   if (!ready) return <div className="page py-16 text-sm text-stone">Opening your bag…</div>;
 
@@ -48,6 +51,15 @@ export default function CartPage() {
                 />
               </div>
             </div>
+
+            {strongActives.length >= 2 ? (
+              <div className="rounded-lg border border-clay/30 bg-sand p-4 text-xs leading-relaxed text-ink">
+                <p className="font-semibold text-clay">Dermatologist layering tip</p>
+                <p className="mt-1 text-ink/85">
+                  You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Use them on alternate evenings to protect your skin barrier, and wear SPF 50 each morning.
+                </p>
+              </div>
+            ) : null}
 
             {items.map((item) => (
               <div

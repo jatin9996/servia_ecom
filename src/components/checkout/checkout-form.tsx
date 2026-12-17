@@ -8,6 +8,7 @@ import { inr, quote, type CouponRule } from "@/lib/pricing";
 import { useAuth } from "@/components/auth/auth-context";
 import { useCart } from "@/components/cart/cart-context";
 import { Bottle } from "@/components/product/bottle";
+import { trackEvent } from "@/lib/analytics";
 
 type Address = {
   fullName: string;
@@ -92,6 +93,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     event.preventDefault();
     setError("");
     setPending(true);
+    trackEvent("begin_checkout", { total: priced.total, itemCount: items.length });
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/checkout", {
       method: "POST",
@@ -131,6 +133,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     }
 
     if (data.mode === "cod") {
+      trackEvent("purchase", { orderNumber: data.orderNumber, total: priced.total, method: "COD" });
       clear();
       await refresh();
       router.push(`/order/${data.orderNumber}`);
@@ -193,6 +196,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       setError(data.error ?? "Sandbox payment failed.");
       return;
     }
+    trackEvent("purchase", { orderNumber: demo.orderNumber, total: demo.total, method: "DEMO" });
     clear();
     await refresh();
     router.push(`/order/${demo.orderNumber}`);

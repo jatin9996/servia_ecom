@@ -3,6 +3,7 @@ import { Newsreader, Outfit } from "next/font/google";
 import { AuthProvider } from "@/components/auth/auth-context";
 import { CartProvider } from "@/components/cart/cart-context";
 import { WishlistProvider } from "@/components/product/wishlist-context";
+import { ToastProvider } from "@/components/site/toast-context";
 import "./globals.css";
 
 const serif = Newsreader({
@@ -32,9 +33,11 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body className={`${serif.variable} ${sans.variable} font-sans antialiased`}>
         <AuthProvider>
-          <CartProvider>
-            <WishlistProvider>{children}</WishlistProvider>
-          </CartProvider>
+          <ToastProvider>
+            <CartProvider>
+              <WishlistProvider>{children}</WishlistProvider>
+            </CartProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

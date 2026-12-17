@@ -1,6 +1,7 @@
 "use client";
 
 import { useWishlist } from "@/components/product/wishlist-context";
+import { useToast } from "@/components/site/toast-context";
 
 export function WishlistButton({
   productId,
@@ -10,6 +11,7 @@ export function WishlistButton({
   label?: boolean;
 }) {
   const { has, toggle } = useWishlist();
+  const { show } = useToast();
   const saved = has(productId);
 
   return (
@@ -19,6 +21,7 @@ export function WishlistButton({
         event.preventDefault();
         event.stopPropagation();
         toggle(productId);
+        show(saved ? "Removed from saved formulas" : "Saved to your formulas");
       }}
       aria-label={saved ? "Remove from saved formulas" : "Save formula"}
       aria-pressed={saved}

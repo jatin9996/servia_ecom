@@ -90,6 +90,7 @@ export function Header() {
 
         <nav className="hidden items-center gap-6 text-sm font-medium text-ink/85 lg:flex">
           <Link href="/shop" className="transition hover:text-clay">Shop</Link>
+          <Link href="/bundles" className="transition hover:text-clay">Kits</Link>
           <div className="group relative">
             <Link href="/shop" className="inline-flex items-center gap-1 py-2 transition hover:text-clay">
               <span>Concerns</span>
@@ -266,8 +267,10 @@ export function Header() {
               ))}
             </div>
             <div className="my-2 border-t border-line" />
+            <Link href="/bundles" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Routine Kits</Link>
             <Link href="/routine" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Routine Quiz</Link>
             <Link href="/ingredients" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Ingredient Index</Link>
+            <Link href="/track-order" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Track Order</Link>
             <Link href="/about" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Our Science</Link>
             <Link href={user ? "/account" : "/login"} onClick={() => setMenu(false)} className="rounded-md px-2 py-2 font-medium text-clay hover:bg-sand">
               {user ? `Account (${user.points} pts)` : "Sign in / Register"}

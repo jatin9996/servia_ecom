@@ -4,6 +4,7 @@ import { store } from "@/lib/store";
 import { CATEGORIES, CONCERNS, SKIN_TYPES, categoryName, concernBySlug } from "@/lib/catalog";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
+import { RecentlyViewed } from "@/components/product/recently-viewed";
 
 export const dynamic = "force-dynamic";
 
@@ -245,6 +246,12 @@ export default async function ShopPage({
           ))}
         </div>
       )}
+
+      <div className="mt-12">
+        <RecentlyViewed
+          products={store.products.filter((product) => product.active).map(toCard)}
+        />
+      </div>
     </div>
   );
 }

@@ -91,7 +91,7 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-3xl gap-4">
+    <form onSubmit={onSubmit} className="grid max-w-3xl gap-4 rounded-xl border border-line bg-paper p-6">
       <label className="label">Name</label>
       <input className="field" value={values.name} onChange={(event) => {
         const name = event.target.value;

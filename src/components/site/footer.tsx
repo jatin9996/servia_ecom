@@ -27,6 +27,7 @@ export function Footer() {
           <p className="eyebrow text-ivory/55">Shop by concern</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ivory/85">
             <li><Link href="/shop" className="transition hover:text-ivory hover:underline">All formulas</Link></li>
+            <li><Link href="/bundles" className="transition hover:text-ivory hover:underline">Routine kits</Link></li>
             {CONCERNS.map((concern) => (
               <li key={concern.slug}>
                 <Link href={`/concern/${concern.slug}`} className="transition hover:text-ivory hover:underline">
@@ -50,6 +51,7 @@ export function Footer() {
         <div>
           <p className="eyebrow text-ivory/55">Orders & help</p>
           <ul className="mt-4 space-y-2.5 text-sm text-ivory/85">
+            <li><Link href="/track-order" className="transition hover:text-ivory hover:underline">Track your order</Link></li>
             <li><Link href="/shipping" className="transition hover:text-ivory hover:underline">Shipping & COD</Link></li>
             <li><Link href="/returns" className="transition hover:text-ivory hover:underline">Returns & refunds</Link></li>
             <li><Link href="/privacy" className="transition hover:text-ivory hover:underline">Privacy policy</Link></li>

@@ -1,6 +1,7 @@
 "use client";
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
+import { trackEvent } from "@/lib/analytics";
 
 export type BagItem = {
   productId: string;
@@ -63,6 +64,12 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count,
       subtotal,
       add: (item, qty = 1) => {
+        trackEvent("add_to_cart", {
+          productId: item.productId,
+          name: item.name,
+          price: item.price,
+          qty,
+        });
         setItems((current) => {
           const existing = current.find((entry) => entry.productId === item.productId);
           if (!existing) return [...current, { ...item, qty: Math.min(qty, item.stock) }];

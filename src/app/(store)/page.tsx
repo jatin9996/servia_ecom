@@ -6,6 +6,7 @@ import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 import { Bottle } from "@/components/product/bottle";
 import { Stars } from "@/components/product/stars";
+import { LayeringGuide } from "@/components/routine/layering-guide";
 
 export const dynamic = "force-dynamic";
 
@@ -164,6 +165,12 @@ export default async function HomePage() {
                 {category.name}
               </Link>
             ))}
+            <Link
+              href="/bundles"
+              className="rounded-full border border-clay/40 bg-sand px-3.5 py-1.5 text-xs font-semibold text-clay transition hover:bg-clay hover:text-ivory"
+            >
+              Routine kits
+            </Link>
             <Link href="/shop" className="ml-2 text-sm font-medium text-clay underline underline-offset-4">
               View all →
             </Link>
@@ -290,6 +297,11 @@ export default async function HomePage() {
             </blockquote>
           ))}
         </div>
+      </section>
+
+      {/* Interactive AM / PM Layering Guide */}
+      <section className="page pb-12">
+        <LayeringGuide />
       </section>
 
       {/* Routine CTA Banner */}

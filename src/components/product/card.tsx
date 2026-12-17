@@ -5,6 +5,7 @@ import { Bottle } from "@/components/product/bottle";
 import { Stars } from "@/components/product/stars";
 import { AddToBag } from "@/components/product/add-to-bag";
 import { WishlistButton } from "@/components/product/wishlist-button";
+import { QuickViewButton } from "@/components/product/quick-view";
 import type { BagItem } from "@/components/cart/cart-context";
 
 export type CardProduct = Omit<BagItem, "qty"> & {
@@ -40,6 +41,9 @@ export function ProductCard({ product }: { product: CardProduct }) {
           </div>
           <div className="transition duration-300 group-hover:scale-[1.04]">
             <Bottle accent={product.accent} mark={product.mark} size={206} category={product.category} />
+          </div>
+          <div className="absolute bottom-9 left-1/2 z-10 -translate-x-1/2">
+            <QuickViewButton product={product} />
           </div>
           <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between text-[10px] font-medium uppercase tracking-[0.14em] text-stone">
             <span>{categoryName(product.category)}</span>

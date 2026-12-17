@@ -20,27 +20,48 @@ export function AdminShell({ name, children }: { name: string; children: React.R
   const pathname = usePathname();
   const [ready, setReady] = useState(false);
   useEffect(() => setReady(true), []);
+
   return (
-    <div className="min-h-screen bg-paper lg:grid lg:grid-cols-[230px_1fr]">
-      <aside className="border-b border-line bg-ivory lg:min-h-screen lg:border-b-0 lg:border-r">
-        <div className="px-5 py-5">
-          <Logo />
-          <p className="mt-2 text-[11px] uppercase tracking-[0.16em] text-stone">Formulation desk</p>
+    <div className="min-h-screen bg-ivory lg:grid lg:grid-cols-[248px_1fr]">
+      <aside className="flex flex-col justify-between border-b border-line bg-paper lg:min-h-screen lg:border-b-0 lg:border-r">
+        <div>
+          <div className="border-b border-line px-5 py-5">
+            <Logo />
+            <p className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-stone">
+              Formulation desk
+            </p>
+          </div>
+          <nav className="flex gap-1.5 overflow-auto px-3 py-3 lg:block lg:space-y-1 lg:px-3 lg:py-4">
+            {links.map(([href, label]) => {
+              const active =
+                ready &&
+                (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
+              return (
+                <Link
+                  key={href}
+                  href={href}
+                  className={`block whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
+                    active
+                      ? "bg-sage text-ivory shadow-sm"
+                      : "text-ink/80 hover:bg-sand hover:text-ink"
+                  }`}
+                >
+                  {label}
+                </Link>
+              );
+            })}
+          </nav>
         </div>
-        <nav className="flex gap-1 overflow-auto px-3 pb-4 lg:block lg:space-y-1 lg:px-3">
-          {links.map(([href, label]) => {
-            const active = ready && (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
-            return (
-              <Link key={href} href={href} className={`block whitespace-nowrap px-3 py-2 text-sm ${active ? "bg-ink text-ivory" : "hover:bg-sand"}`}>
-                {label}
-              </Link>
-            );
-          })}
-        </nav>
-        <div className="hidden px-5 py-6 lg:block">
-          <p className="text-sm">{name}</p>
-          <div className="mt-3"><LogoutButton /></div>
-          <Link href="/" className="mt-4 block text-xs text-stone underline">View the shop</Link>
+
+        <div className="hidden border-t border-line px-5 py-5 lg:block">
+          <p className="text-xs uppercase tracking-[0.14em] text-stone">Signed in</p>
+          <p className="mt-1 text-sm font-medium text-ink">{name}</p>
+          <div className="mt-3">
+            <LogoutButton />
+          </div>
+          <Link href="/" className="mt-4 block text-xs font-medium text-clay underline underline-offset-4">
+            ← View storefront
+          </Link>
         </div>
       </aside>
       <div className="px-5 py-8 lg:px-10">{children}</div>

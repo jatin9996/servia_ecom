@@ -5,7 +5,7 @@ import { store } from "@/lib/store";
 import { categoryName, concernBySlug } from "@/lib/catalog";
 import { FREE_SHIPPING_AT, inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
-import { Bottle } from "@/components/product/bottle";
+import { ProductGallery } from "@/components/product/gallery";
 import { Stars } from "@/components/product/stars";
 import { AddToBag } from "@/components/product/add-to-bag";
 import { ProductCard } from "@/components/product/card";
@@ -14,6 +14,7 @@ import { ReviewsList } from "@/components/product/reviews-list";
 import { IngredientList } from "@/components/product/ingredients";
 import { WishlistButton } from "@/components/product/wishlist-button";
 import { StickyBuyBar } from "@/components/product/sticky-buy";
+import { RecentlyViewed, RecordViewed } from "@/components/product/recently-viewed";
 
 export const dynamic = "force-dynamic";
 
@@ -40,13 +41,48 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const pairs = store.products.filter(
     (item) => product.pairsWith.includes(item.slug) && item.active
   );
+  const allActiveCards = store.products.filter((item) => item.active).map(toCard);
 
   const savings = Math.max(0, product.mrp - product.price);
   const discountPct =
     product.mrp > product.price ? Math.round((savings / product.mrp) * 100) : 0;
 
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+  const productLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: product.name,
+    description: product.description,
+    sku: product.sku,
+    brand: { "@type": "Brand", name: "Seravia Lifesciences" },
+    offers: {
+      "@type": "Offer",
+      url: `${baseUrl}/shop/${product.slug}`,
+      priceCurrency: "INR",
+      price: product.price,
+      availability:
+        product.stock > 0
+          ? "https://schema.org/InStock"
+          : "https://schema.org/OutOfStock",
+    },
+    ...(product.ratingCount > 0
+      ? {
+          aggregateRating: {
+            "@type": "AggregateRating",
+            ratingValue: product.ratingAvg.toFixed(1),
+            reviewCount: product.ratingCount,
+          },
+        }
+      : {}),
+  };
+
   return (
     <div>
+      <RecordViewed slug={product.slug} />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
+      />
       {/* Breadcrumb */}
       <div className="border-b border-line bg-ivory">
         <nav aria-label="Breadcrumb" className="page flex flex-wrap items-center gap-2 py-3 text-xs text-stone">
@@ -66,31 +102,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       <section className="page py-10 lg:py-14">
         <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
           {/* Gallery Stage */}
-          <div className="rounded-2xl border border-line bg-sand p-8 lg:sticky lg:top-28">
-            <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.16em] text-stone">
-              <span>{product.badge ?? categoryName(product.category)}</span>
-              <span>{product.whenToUse} · {product.size}</span>
-            </div>
-            <div className="grid min-h-[380px] place-items-center py-6">
-              <Bottle
-                accent={product.accent}
-                mark={product.mark}
-                size={320}
-                title={product.name}
-                category={product.category}
-              />
-            </div>
-            <div className="mt-4 flex flex-wrap justify-center gap-2 border-t border-line/70 pt-5">
-              {product.ingredients.map((item) => (
-                <span
-                  key={item.name}
-                  className="rounded-full border border-line bg-paper px-3 py-1 text-xs font-medium text-ink"
-                >
-                  {item.name} <span className="text-clay">{item.concentration}</span>
-                </span>
-              ))}
-            </div>
-          </div>
+          <ProductGallery
+            name={product.name}
+            accent={product.accent}
+            mark={product.mark}
+            size={product.size}
+            category={product.category}
+            categoryLabel={categoryName(product.category)}
+            badge={product.badge}
+            whenToUse={product.whenToUse}
+            skinTypes={product.skinTypes}
+            ingredients={product.ingredients.map((item) => ({
+              name: item.name,
+              concentration: item.concentration,
+              benefit: item.benefit,
+            }))}
+          />
 
           {/* Buy Box */}
           <div className="lg:pl-4">
@@ -256,7 +283,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {/* Pairs With */}
       {pairs.length > 0 ? (
-        <section className="page pb-24 pt-16 lg:pb-16">
+        <section className="page pb-16 pt-16">
           <p className="eyebrow">Complete the routine</p>
           <h2 className="mt-2 font-serif text-3xl text-ink">Pairs well with</h2>
           <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
@@ -266,6 +293,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </div>
         </section>
       ) : null}
+
+      <div className="pb-16 lg:pb-0">
+        <RecentlyViewed products={allActiveCards} excludeSlug={product.slug} />
+      </div>
 
       <StickyBuyBar product={toCard(product)} />
     </div>
