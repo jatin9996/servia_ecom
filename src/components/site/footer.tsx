@@ -26,7 +26,7 @@ export function Footer() {
           </p>
         </div>
 
-        <div className="flex flex-wrap items-center gap-gutter-lg">
+        <div className="grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-gutter-lg">
           {links.map((link) => (
             <Link
               key={link.href}

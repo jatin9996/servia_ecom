@@ -36,13 +36,13 @@ export function LandingDoctors() {
             UV.
           </p>
 
-          <div className="grid grid-cols-3 gap-gutter-md pt-gutter-sm">
+          <div className="grid grid-cols-1 gap-gutter-sm pt-gutter-sm sm:grid-cols-3 sm:gap-gutter-md">
             {metrics.map((metric) => (
               <div
                 key={metric.label}
-                className="rounded-lg border border-outline-variant bg-surface-low p-gutter-md"
+                className="rounded-lg border border-outline-variant bg-surface-low p-3 sm:p-gutter-md"
               >
-                <p className="font-headline text-headline-md tabular-nums text-primary">
+                <p className="font-headline text-title-lg tabular-nums text-primary sm:text-headline-md">
                   {metric.value}
                 </p>
                 <p className="mt-1 font-label text-label-sm text-on-surface-variant">

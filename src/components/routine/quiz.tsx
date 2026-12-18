@@ -122,7 +122,7 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
           {routine.map((product, index) => (
             <div
               key={product.slug}
-              className="grid grid-cols-[84px_1fr_auto] items-center gap-4 rounded-xl border border-outline-variant bg-surface-low p-3.5"
+              className="grid grid-cols-[64px_1fr] items-center gap-3 rounded-xl border border-outline-variant bg-surface-low p-3 sm:grid-cols-[84px_1fr_auto] sm:gap-4 sm:p-3.5"
             >
               <Link
                 href={`/shop/${product.slug}`}
@@ -135,21 +135,31 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
                   category={product.category}
                 />
               </Link>
-              <div>
+              <div className="min-w-0">
                 <p className="font-mono text-mono-sm text-secondary">
                   {stepLabels[index]} · {product.whenToUse ?? "Daily"} · {product.size}
                 </p>
                 <Link
                   href={`/shop/${product.slug}`}
-                  className="mt-0.5 block font-title text-title-lg text-on-surface hover:text-primary"
+                  className="mt-0.5 block font-title text-title-md text-on-surface hover:text-primary sm:text-title-lg"
                 >
                   {product.name}
                 </Link>
                 <p className="font-label text-label-sm text-on-surface-variant">
                   {product.concernLine}
                 </p>
+                <div className="mt-1 flex items-baseline gap-2 sm:hidden">
+                  <span className="font-mono text-mono-md tabular-nums text-on-surface">
+                    {inr(product.price)}
+                  </span>
+                  {product.mrp > product.price ? (
+                    <span className="font-mono text-mono-sm text-on-surface-variant line-through">
+                      {inr(product.mrp)}
+                    </span>
+                  ) : null}
+                </div>
               </div>
-              <div className="pr-2 text-right">
+              <div className="hidden pr-2 text-right sm:block">
                 <p className="font-mono text-mono-md tabular-nums text-on-surface">
                   {inr(product.price)}
                 </p>

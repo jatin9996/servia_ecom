@@ -229,8 +229,8 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       >
         <div className="flex flex-col gap-gutter-lg lg:col-span-7">
           {/* Step 1: Delivery */}
-          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
-            <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-xl">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
               <h2 className="font-title text-title-lg text-on-surface">
                 1. Contact &amp; Shipping Address
               </h2>
@@ -301,8 +301,8 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           </div>
 
           {/* Step 2: Payment */}
-          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
-            <div className="flex items-center justify-between gap-gutter-sm">
+          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-xl">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
               <h2 className="font-title text-title-lg text-on-surface">2. Payment Method</h2>
               <span className="font-mono text-mono-sm text-secondary">RAZORPAY · COD</span>
             </div>
@@ -382,7 +382,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         </div>
 
         {/* Sticky Order Summary */}
-        <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-gutter-xl lg:sticky lg:top-28 lg:col-span-5">
+        <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-xl lg:sticky lg:top-36 lg:col-span-5">
           <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
           <ul className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {items.map((item) => (
@@ -526,7 +526,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             <p className="mt-2 font-body text-body-md text-on-surface-variant">
               No real charge. Add Razorpay keys to accept live UPI, cards, netbanking, and wallets.
             </p>
-            <div className="mt-4 flex gap-2">
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
               {(["UPI", "Card", "Netbanking", "Wallet"] as const).map((tab) => (
                 <button
                   key={tab}

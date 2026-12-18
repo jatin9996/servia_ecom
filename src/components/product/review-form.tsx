@@ -90,7 +90,7 @@ export function ReviewForm({ productId }: { productId: string }) {
         maxLength={800}
         placeholder="How did it feel in your routine?"
       />
-      <div className="mt-4 grid grid-cols-2 gap-3">
+      <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2">
         <div>
           <label className="label">Skin type</label>
           <select name="skinType" className="field">

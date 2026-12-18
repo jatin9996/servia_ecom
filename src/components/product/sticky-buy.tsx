@@ -10,9 +10,9 @@ export function StickyBuyBar({ product }: { product: Omit<BagItem, "qty"> }) {
   const soldOut = product.stock < 1;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-lowest/95 px-4 py-3 shadow-sheet backdrop-blur-md lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-lowest/95 px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-sheet backdrop-blur-md lg:hidden">
       <div className="mx-auto flex max-w-page items-center justify-between gap-3">
-        <div className="min-w-0">
+        <div className="min-w-0 flex-1">
           <p className="truncate font-title text-title-md text-on-surface">{product.name}</p>
           <p className="font-mono text-mono-sm tabular-nums text-primary">
             {inr(product.price)}{" "}
@@ -24,7 +24,7 @@ export function StickyBuyBar({ product }: { product: Omit<BagItem, "qty"> }) {
         <button
           type="button"
           disabled={soldOut}
-          className={`shrink-0 px-5 py-2.5 text-xs ${added ? "btn-dark" : "btn"}`}
+          className={`shrink-0 px-4 py-2.5 text-xs sm:px-5 ${added ? "btn-dark" : "btn"}`}
           onClick={() => {
             add(product, 1);
             setAdded(true);

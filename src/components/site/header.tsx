@@ -58,18 +58,22 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-lowest">
-      <div className="bg-primary px-gutter-md py-2 text-center text-primary-on">
-        <p className="font-label text-label-sm tracking-wide">
-          Board-certified dermatologist formulations · Free clinical shipping above ₹499 · Code{" "}
+      <div className="bg-primary px-3 py-2 text-center text-primary-on sm:px-gutter-md">
+        <p className="font-label text-[11px] leading-snug tracking-wide text-balance sm:text-label-sm">
+          <span className="sm:hidden">Free shipping above ₹499 · </span>
+          <span className="hidden sm:inline">
+            Board-certified dermatologist formulations · Free clinical shipping above ₹499 ·{" "}
+          </span>
+          Code{" "}
           <span className="underline decoration-white/60 underline-offset-2">WELCOME10</span>
         </p>
       </div>
 
-      <div className="page grid h-[72px] grid-cols-3 items-center gap-gutter-md py-gutter-md">
-        <div className="flex items-center gap-gutter-sm">
+      <div className="page flex min-h-[64px] items-center justify-between gap-3 py-3 sm:min-h-[72px] sm:gap-gutter-md sm:py-gutter-md">
+        <div className="flex min-w-0 flex-1 items-center gap-gutter-sm">
           <button
             type="button"
-            className="inline-flex items-center justify-center rounded border border-outline-variant p-2 text-on-surface lg:hidden"
+            className="inline-flex shrink-0 items-center justify-center rounded border border-outline-variant p-2 text-on-surface lg:hidden"
             onClick={() => setMenu((value) => !value)}
             aria-label="Toggle menu"
             aria-expanded={menu}
@@ -104,11 +108,16 @@ export function Header() {
           </nav>
         </div>
 
-        <div className="flex justify-center">
-          <Logo />
+        <div className="flex shrink-0 justify-center">
+          <span className="sm:hidden">
+            <Logo compact />
+          </span>
+          <span className="hidden sm:inline">
+            <Logo />
+          </span>
         </div>
 
-        <div className="flex items-center justify-end gap-gutter-sm">
+        <div className="flex min-w-0 flex-1 items-center justify-end gap-1.5 sm:gap-gutter-sm">
           <form onSubmit={search} className="relative hidden xl:block">
             <input
               value={query}
@@ -207,13 +216,16 @@ export function Header() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-md py-2.5 text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
+            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-primary px-2.5 py-2 text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-gutter-sm sm:px-gutter-md sm:py-2.5"
             aria-label={`Open bag with ${count} items`}
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               shopping_bag
             </span>
-            <span className="font-label text-label-lg tabular-nums">Bag ({count})</span>
+            <span className="hidden font-label text-label-lg tabular-nums sm:inline">
+              Bag ({count})
+            </span>
+            <span className="font-label text-label-sm tabular-nums sm:hidden">{count}</span>
           </button>
         </div>
       </div>

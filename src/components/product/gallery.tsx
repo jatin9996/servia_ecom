@@ -42,7 +42,7 @@ export function ProductGallery({
   ];
 
   return (
-    <div className="flex flex-col gap-gutter-md lg:sticky lg:top-28">
+    <div className="flex flex-col gap-gutter-md lg:sticky lg:top-36">
       <div className="aspect-[4/3] overflow-hidden rounded-xl border border-outline-variant bg-surface-low">
         {tab === "bottle" ? (
           <div className="grid h-full place-items-center py-6">
@@ -121,7 +121,7 @@ export function ProductGallery({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-3 gap-gutter-md">
+      <div className="grid grid-cols-3 gap-2 sm:gap-gutter-md">
         {(
           [
             { id: "bottle", label: "Packaging" },
@@ -134,7 +134,7 @@ export function ProductGallery({
             type="button"
             aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`aspect-[4/3] rounded-lg border px-3 py-2 font-label text-label-sm transition-colors duration-state-change ${
+            className={`aspect-[4/3] rounded-lg border px-2 py-2 font-label text-[11px] transition-colors duration-state-change sm:px-3 sm:text-label-sm ${
               tab === item.id
                 ? "border-2 border-primary bg-surface-lowest text-primary"
                 : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"

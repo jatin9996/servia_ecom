@@ -43,16 +43,16 @@ export function ProductCard({ product }: { product: CardProduct }) {
             <Bottle
               accent={product.accent}
               mark={product.mark}
-              size={206}
+              size={168}
               category={product.category}
             />
           </div>
           <div className="absolute bottom-9 left-1/2 z-10 -translate-x-1/2">
             <QuickViewButton product={product} />
           </div>
-          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
-            <span>{categoryName(product.category)}</span>
-            <span>
+          <div className="absolute bottom-2.5 left-3 right-3 flex items-center justify-between gap-2 font-mono text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
+            <span className="min-w-0 truncate">{categoryName(product.category)}</span>
+            <span className="min-w-0 shrink-0 truncate text-right">
               {product.whenToUse ? `${product.whenToUse} · ` : ""}
               {product.size}
             </span>

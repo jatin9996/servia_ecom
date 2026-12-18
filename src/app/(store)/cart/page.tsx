@@ -53,8 +53,8 @@ export default function CartPage() {
         <div className="mt-8 grid gap-gutter-xl lg:grid-cols-12">
           <div className="flex flex-col gap-gutter-md lg:col-span-7">
             <div className="rounded-lg border border-outline-variant bg-surface-low p-gutter-md">
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <p className="font-label text-label-sm text-on-surface">
+              <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
+                <p className="min-w-0 flex-1 font-label text-label-sm text-on-surface">
                   {remaining > 0
                     ? `Add ${inr(remaining)} more to unlock free clinical shipping`
                     : "Free clinical shipping unlocked on your order"}
@@ -84,7 +84,7 @@ export default function CartPage() {
             {items.map((item) => (
               <div
                 key={item.productId}
-                className="grid grid-cols-[100px_1fr] gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4"
+                className="grid grid-cols-[72px_1fr] gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:grid-cols-[100px_1fr] sm:gap-4 sm:p-4"
               >
                 <Link
                   href={`/shop/${item.slug}`}
@@ -156,7 +156,7 @@ export default function CartPage() {
             ))}
           </div>
 
-          <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-gutter-xl lg:sticky lg:top-28 lg:col-span-5">
+          <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-xl lg:sticky lg:top-36 lg:col-span-5">
             <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
             <div className="mt-5 space-y-2.5 font-body text-body-md">
               <div className="flex justify-between">

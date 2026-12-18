@@ -60,10 +60,10 @@ export default async function ShopPage({
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-secondary">CLINICAL CATALOG</span>
-          <div className="flex flex-wrap items-end justify-between gap-4">
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
               <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
                 Shop all formulations
@@ -73,16 +73,20 @@ export default async function ShopPage({
                 skin and humidity.
               </p>
             </div>
-            <Link href="/routine" className="btn-line text-label-sm">
+            <Link href="/routine" className="btn-line w-full text-label-sm sm:w-auto">
               Not sure? Build your routine →
             </Link>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Product categories">
+        <div
+          className="-mx-1 flex flex-wrap items-center gap-2 overflow-x-auto px-1 pb-1 sm:gap-gutter-sm"
+          role="group"
+          aria-label="Product categories"
+        >
           <Link
             href={buildShopUrl({ concern, skin, sort })}
-            className={`rounded-full border px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+            className={`rounded-full border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
               !category
                 ? "border-primary bg-primary text-primary-on"
                 : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
@@ -102,7 +106,7 @@ export default async function ShopPage({
                   skin,
                   sort,
                 })}
-                className={`rounded-full border px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+                className={`rounded-full border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
                   active
                     ? "border-primary bg-primary text-primary-on"
                     : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"

@@ -60,26 +60,31 @@ export function AdminShell({ name, children }: { name: string; children: React.R
           })}
         </nav>
 
-        <div className="mt-auto hidden border-t border-outline-variant px-2 pt-gutter-md lg:block">
-          <p className="font-label text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
-            Signed in
-          </p>
-          <p className="mt-1 font-title text-title-md text-on-surface">{name}</p>
-          <div className="mt-3">
-            <LogoutButton />
+        <div className="flex items-center justify-between gap-3 border-t border-outline-variant px-2 pt-gutter-md lg:mt-auto lg:block">
+          <div className="min-w-0">
+            <p className="font-label text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+              Signed in
+            </p>
+            <p className="mt-1 truncate font-title text-title-md text-on-surface">{name}</p>
           </div>
-          <Link
-            href="/"
-            className="mt-4 inline-flex items-center gap-1 font-label text-label-sm text-primary underline underline-offset-4"
-          >
-            <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
-              storefront
-            </span>
-            View storefront
-          </Link>
+          <div className="flex shrink-0 items-center gap-3 lg:mt-3 lg:block">
+            <LogoutButton />
+            <Link
+              href="/"
+              className="inline-flex items-center gap-1 font-label text-label-sm text-primary underline underline-offset-4 lg:mt-4"
+            >
+              <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+                storefront
+              </span>
+              <span className="hidden sm:inline">View storefront</span>
+              <span className="sm:hidden">Store</span>
+            </Link>
+          </div>
         </div>
       </aside>
-      <div className="flex-1 px-gutter-md py-gutter-xl lg:px-page-margin">{children}</div>
+      <div className="min-w-0 flex-1 overflow-x-auto px-4 py-gutter-lg sm:px-gutter-md lg:overflow-visible lg:px-page-margin lg:py-gutter-xl">
+        {children}
+      </div>
     </div>
   );
 }

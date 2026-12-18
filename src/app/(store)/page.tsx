@@ -61,10 +61,10 @@ export default async function HomePage() {
     <>
       {/* Compact Editorial Hero — Stitch storefront */}
       <section className="page pb-section-md pt-gutter-xl">
-        <div className="grid grid-cols-1 items-center gap-gutter-xl rounded-xl border border-outline-variant bg-surface-low p-gutter-xl lg:grid-cols-12">
+        <div className="grid grid-cols-1 items-center gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:gap-gutter-xl sm:p-gutter-lg lg:grid-cols-12 lg:p-gutter-xl">
           <div className="flex flex-col gap-gutter-lg lg:col-span-6">
             <div className="flex flex-wrap items-center gap-gutter-sm">
-              <span className="rounded-full border border-outline-variant bg-surface-lowest px-3 py-1 font-mono text-mono-sm text-secondary">
+              <span className="max-w-full break-words rounded-full border border-outline-variant bg-surface-lowest px-3 py-1 font-mono text-[10px] leading-snug text-secondary sm:text-mono-sm">
                 FORMULATED BY BOARD-CERTIFIED DERMATOLOGISTS
               </span>
             </div>
@@ -79,11 +79,11 @@ export default async function HomePage() {
               fragrance, no hype.
             </p>
 
-            <div className="flex flex-wrap items-center gap-gutter-md pt-gutter-xs">
-              <Link href="#catalog" className="btn px-gutter-lg py-3">
+            <div className="flex flex-col gap-3 pt-gutter-xs sm:flex-row sm:flex-wrap sm:items-center sm:gap-gutter-md">
+              <Link href="#catalog" className="btn w-full sm:w-auto sm:px-gutter-lg">
                 Shop all formulations
               </Link>
-              <Link href="#regimen" className="btn-line px-gutter-lg py-3">
+              <Link href="#regimen" className="btn-line w-full sm:w-auto sm:px-gutter-lg">
                 Build 3-step routine
               </Link>
             </div>

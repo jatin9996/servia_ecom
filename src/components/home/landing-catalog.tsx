@@ -58,7 +58,7 @@ export function LandingCatalog({ products }: { products: LandingProduct[] }) {
                 type="button"
                 aria-pressed={active}
                 onClick={() => setFilter(chip.id)}
-                className={`inline-flex items-center rounded-full px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+                className={`inline-flex items-center rounded-full px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
                   active
                     ? "bg-primary text-primary-on"
                     : "border border-outline-variant bg-surface-lowest text-on-surface hover:bg-surface-low"
@@ -114,8 +114,8 @@ export function LandingCatalog({ products }: { products: LandingProduct[] }) {
               </p>
             </div>
 
-            <footer className="mt-gutter-md flex items-center justify-between gap-gutter-sm border-t border-outline-variant pt-gutter-md">
-              <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+            <footer className="mt-gutter-md flex flex-col items-stretch gap-2 border-t border-outline-variant pt-gutter-md sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
+              <span className="min-w-0 truncate font-mono text-mono-sm tabular-nums text-on-surface-variant">
                 {product.size} · {product.whenToUse}
               </span>
               <button
@@ -125,7 +125,7 @@ export function LandingCatalog({ products }: { products: LandingProduct[] }) {
                   add(product, 1);
                   show(`Added ${product.name} to bag`);
                 }}
-                className="inline-flex items-center justify-center rounded bg-primary px-gutter-md py-2.5 font-label text-label-lg text-primary-on transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:bg-on-surface-variant"
+                className="inline-flex w-full shrink-0 items-center justify-center rounded bg-primary px-gutter-md py-2.5 font-label text-label-sm text-primary-on transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:bg-on-surface-variant sm:w-auto sm:text-label-lg"
               >
                 {product.stock < 1 ? "Sold out" : "Add to bag"}
               </button>

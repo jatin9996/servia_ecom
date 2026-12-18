@@ -87,7 +87,7 @@ export function LandingRoutine({
 
   return (
     <section id="regimen" className="page py-section-md">
-      <div className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+      <div className="rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
         <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-lg md:flex-row md:items-center">
           <div className="flex flex-col gap-gutter-xs">
             <h2 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">

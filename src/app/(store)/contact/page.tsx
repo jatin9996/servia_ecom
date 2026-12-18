@@ -6,7 +6,7 @@ export const metadata: Metadata = { title: "Contact" };
 
 export default function ContactPage() {
   return (
-    <div className="page grid gap-gutter-xl py-gutter-xl lg:grid-cols-12 lg:items-start">
+    <div className="page grid gap-gutter-lg py-gutter-lg sm:gap-gutter-xl sm:py-gutter-xl lg:grid-cols-12 lg:items-start">
       <div className="flex flex-col gap-gutter-lg lg:col-span-5">
         <div>
           <span className="font-mono text-mono-sm text-secondary">CLINICAL CARE DESK</span>

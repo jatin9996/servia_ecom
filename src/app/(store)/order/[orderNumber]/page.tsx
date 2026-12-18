@@ -79,18 +79,18 @@ export default async function OrderPage({
         )}
 
         {!cancelled ? (
-          <div className="mt-8 grid grid-cols-4 gap-2 border-t border-outline-variant pt-6">
+          <div className="mt-8 grid grid-cols-2 gap-3 border-t border-outline-variant pt-6 sm:grid-cols-4 sm:gap-2">
             {timeline.map((step, index) => {
               const reached = currentStep >= index;
               return (
-                <div key={step.key} className="space-y-2">
+                <div key={step.key} className="min-w-0 space-y-2">
                   <div
                     className={`h-1.5 rounded-full ${
                       reached ? "bg-primary" : "bg-outline-variant"
                     }`}
                   />
                   <p
-                    className={`font-mono text-[11px] uppercase tracking-[0.12em] ${
+                    className={`font-mono text-[10px] uppercase tracking-[0.12em] sm:text-[11px] ${
                       reached
                         ? "font-semibold text-on-surface"
                         : "text-on-surface-variant"

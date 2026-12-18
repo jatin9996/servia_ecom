@@ -40,9 +40,12 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
         aria-labelledby="cart-drawer-title"
         className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant bg-surface-lowest text-on-surface shadow-sheet duration-surface-enter ease-surface-enter"
       >
-        <header className="flex items-center justify-between border-b border-outline-variant px-gutter-lg py-gutter-md">
-          <div className="flex items-center gap-gutter-sm">
-            <h2 id="cart-drawer-title" className="font-title text-title-lg text-on-surface">
+        <header className="flex items-start justify-between gap-3 border-b border-outline-variant px-4 py-gutter-md sm:items-center sm:px-gutter-lg">
+          <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-gutter-sm">
+            <h2
+              id="cart-drawer-title"
+              className="font-title text-title-md text-on-surface sm:text-title-lg"
+            >
               Your Formulation Bag
             </h2>
             <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 font-mono text-mono-sm tabular-nums text-primary">
@@ -53,7 +56,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
             type="button"
             onClick={() => setOpen(false)}
             aria-label="Close bag"
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-low text-on-surface transition-colors duration-state-change hover:bg-surface-container"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-low text-on-surface transition-colors duration-state-change hover:bg-surface-container"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
               close
@@ -63,8 +66,8 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
 
         {items.length > 0 ? (
           <div className="flex flex-col gap-gutter-xs border-b border-outline-variant bg-surface-low px-gutter-lg py-gutter-md">
-            <div className="flex items-center justify-between gap-gutter-sm">
-              <p className="font-label text-label-sm text-on-surface">
+            <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
+              <p className="min-w-0 flex-1 font-label text-label-sm text-on-surface">
                 {remaining > 0
                   ? `Add ${inr(remaining)} more for free clinical shipping`
                   : "Free clinical shipping unlocked"}
@@ -200,7 +203,10 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                 <span className="font-label text-label-sm text-on-surface-variant">Suggested</span>
               </div>
               {suggestions.map((item) => (
-                <div key={item.productId} className="flex items-center gap-gutter-md">
+                <div
+                  key={item.productId}
+                  className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-gutter-md"
+                >
                   <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
                     <Bottle
                       accent={item.accent}
@@ -209,7 +215,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                       category={item.category}
                     />
                   </div>
-                  <div className="min-w-0 flex-1">
+                  <div className="min-w-0 flex-1 basis-[min(100%,12rem)]">
                     <Link
                       href={`/shop/${item.slug}`}
                       onClick={() => setOpen(false)}
@@ -227,7 +233,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                       add(item, 1);
                       show(`Added ${item.name} to bag`);
                     }}
-                    className="inline-flex items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-lg text-primary transition-colors duration-state-change hover:border-primary"
+                    className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
                   >
                     + Add
                   </button>

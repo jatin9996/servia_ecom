@@ -30,7 +30,7 @@ export function ClinicalDossier({
   const [tab, setTab] = useState<TabId>("actives");
 
   return (
-    <div className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+    <div className="rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
       <div
         role="tablist"
         aria-label="Clinical formulation details"
@@ -45,7 +45,7 @@ export function ClinicalDossier({
               role="tab"
               aria-selected={active}
               onClick={() => setTab(item.id)}
-              className={`rounded-full px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+              className={`rounded-full px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
                 active
                   ? "bg-primary text-primary-on"
                   : "border border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"

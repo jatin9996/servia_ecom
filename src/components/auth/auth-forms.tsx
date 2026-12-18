@@ -48,7 +48,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <div className="mx-auto max-w-md">
       <form
         onSubmit={onSubmit}
-        className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl"
+        className="rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-xl"
       >
         <span className="font-mono text-mono-sm text-secondary">
           {mode === "login" ? "ACCOUNT ACCESS" : "JOIN SERAVIA"}

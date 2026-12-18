@@ -93,7 +93,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   };
 
   return (
-    <div>
+    <div className="pb-[calc(5.5rem+env(safe-area-inset-bottom))] lg:pb-0">
       <RecordViewed slug={product.slug} />
       <script
         type="application/ld+json"
@@ -155,20 +155,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             />
           </div>
 
-          <div className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl lg:col-span-6">
+          <div className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-lg lg:col-span-6 lg:p-gutter-xl">
             <div className="flex flex-col gap-gutter-sm">
-              <div className="flex items-center justify-between gap-gutter-sm">
-                <span className="font-mono text-mono-sm text-secondary">{activeLabel}</span>
+              <div className="flex items-start justify-between gap-gutter-sm">
+                <span className="min-w-0 flex-1 break-words font-mono text-[11px] leading-snug text-secondary sm:text-mono-sm">
+                  {activeLabel}
+                </span>
                 {product.ratingCount > 0 ? (
-                  <a href="#reviews" className="font-mono text-mono-sm tabular-nums text-on-surface-variant hover:text-primary">
+                  <a
+                    href="#reviews"
+                    className="shrink-0 font-mono text-mono-sm tabular-nums text-on-surface-variant hover:text-primary"
+                  >
                     {product.ratingAvg.toFixed(1)} ★ ({product.ratingCount})
                   </a>
                 ) : (
-                  <span className="font-mono text-mono-sm text-on-surface-variant">New formula</span>
+                  <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
+                    New formula
+                  </span>
                 )}
               </div>
 
-              <div className="flex flex-wrap items-start justify-between gap-gutter-md">
+              <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-gutter-md">
                 <h1 className="font-headline text-headline-lg-mobile text-balance text-on-surface lg:text-headline-lg">
                   {product.name}
                 </h1>
@@ -182,7 +189,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-4">
+            <div className="grid grid-cols-2 gap-gutter-sm md:grid-cols-4">
               {[
                 { label: "Volume", value: product.size },
                 { label: "Fragrance", value: "0.0%" },
@@ -191,10 +198,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               ].map((spec) => (
                 <div
                   key={spec.label}
-                  className="rounded-lg border border-outline-variant bg-surface-low p-3"
+                  className="rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:p-3"
                 >
                   <p className="font-label text-label-sm text-on-surface-variant">{spec.label}</p>
-                  <p className="mt-0.5 font-mono text-mono-md tabular-nums text-on-surface">
+                  <p className="mt-0.5 truncate font-mono text-mono-sm tabular-nums text-on-surface sm:text-mono-md">
                     {spec.value}
                   </p>
                 </div>
@@ -301,8 +308,8 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 key={item.id}
                 className="flex h-full flex-col justify-between rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg"
               >
-                <div className="flex items-center gap-gutter-lg">
-                  <div className="grid h-24 w-28 shrink-0 place-items-center rounded-lg bg-surface-low">
+                <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-gutter-lg">
+                  <div className="grid h-24 w-full shrink-0 place-items-center rounded-lg bg-surface-low sm:w-28">
                     <Bottle
                       accent={item.accent}
                       mark={item.mark}
@@ -322,8 +329,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     <p className="mt-1 font-body text-body-md text-on-surface-variant">
                       {item.concernLine} · {item.size}
                     </p>
+                    <p className="mt-1 font-mono text-mono-md tabular-nums text-on-surface sm:hidden">
+                      {inr(item.price)}
+                    </p>
                   </div>
-                  <span className="shrink-0 font-mono text-mono-md tabular-nums text-on-surface">
+                  <span className="hidden shrink-0 font-mono text-mono-md tabular-nums text-on-surface sm:inline">
                     {inr(item.price)}
                   </span>
                 </div>
@@ -374,9 +384,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </section>
       ) : null}
 
-      <div className="pb-16 lg:pb-0">
-        <RecentlyViewed products={allActiveCards} excludeSlug={product.slug} />
-      </div>
+      <RecentlyViewed products={allActiveCards} excludeSlug={product.slug} />
 
       <StickyBuyBar product={toCard(product)} />
     </div>

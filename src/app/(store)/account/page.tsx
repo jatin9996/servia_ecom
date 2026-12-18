@@ -29,7 +29,7 @@ export default async function AccountPage() {
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+      <div className="flex flex-col gap-4 rounded-xl border border-outline-variant bg-surface-low p-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between sm:p-gutter-xl">
         <div>
           <span className="font-mono text-mono-sm text-secondary">CUSTOMER DASHBOARD</span>
           <h1 className="mt-2 font-headline text-headline-lg-mobile tracking-tight text-on-surface lg:text-headline-lg">

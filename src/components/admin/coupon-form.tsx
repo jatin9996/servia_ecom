@@ -33,7 +33,7 @@ export function CouponForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="grid gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-5 sm:grid-cols-5"
+      className="grid gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:grid-cols-2 sm:p-5 lg:grid-cols-5"
     >
       <input name="code" required placeholder="CODE" className="field" />
       <select name="type" className="field">

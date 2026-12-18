@@ -38,7 +38,7 @@ export default async function SearchPage({
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-xl">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-secondary">
             CLINICAL CATALOG &amp; SEARCH

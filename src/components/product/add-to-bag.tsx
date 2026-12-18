@@ -70,16 +70,20 @@ export function AddToBag({
           className="space-y-2 rounded-lg border border-outline-variant bg-surface-lowest p-3.5"
         >
           <p className="font-label text-label-sm text-on-surface">Notify me when restocked</p>
-          <div className="flex gap-2">
+          <div className="flex flex-col gap-2 sm:flex-row">
             <input
               type="email"
               required
               value={restockEmail}
               onChange={(event) => setRestockEmail(event.target.value)}
               placeholder="you@example.com"
-              className="field"
+              className="field min-w-0 flex-1"
             />
-            <button type="submit" disabled={restockPending} className="btn-line shrink-0 text-xs">
+            <button
+              type="submit"
+              disabled={restockPending}
+              className="btn-line w-full shrink-0 text-xs sm:w-auto"
+            >
               {restockPending ? "Saving…" : "Notify me"}
             </button>
           </div>

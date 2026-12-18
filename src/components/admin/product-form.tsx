@@ -119,7 +119,7 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
       <textarea className="field min-h-24" value={values.howToUse} onChange={(event) => set("howToUse", event.target.value)} required />
       <label className="label">Doctor note</label>
       <textarea className="field min-h-24" value={values.doctorNote} onChange={(event) => set("doctorNote", event.target.value)} required />
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div><label className="label">Price</label><input type="number" className="field" value={values.price} onChange={(event) => set("price", Number(event.target.value))} /></div>
         <div><label className="label">MRP</label><input type="number" className="field" value={values.mrp} onChange={(event) => set("mrp", Number(event.target.value))} /></div>
         <div><label className="label">Stock</label><input type="number" className="field" value={values.stock} onChange={(event) => set("stock", Number(event.target.value))} /></div>
@@ -139,7 +139,7 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
           </select>
         </div>
       </div>
-      <div className="grid gap-3 sm:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
         <div><label className="label">Mark</label><input className="field" value={values.mark} onChange={(event) => set("mark", event.target.value)} /></div>
         <div><label className="label">Size</label><input className="field" value={values.size} onChange={(event) => set("size", event.target.value)} /></div>
         <div><label className="label">Accent</label><input className="field" value={values.accent} onChange={(event) => set("accent", event.target.value)} /></div>
