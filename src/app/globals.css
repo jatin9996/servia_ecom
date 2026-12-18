@@ -7,6 +7,11 @@
   --seravia-primary: #002555;
   --seravia-accent: #b5651d;
   --seravia-surface: #faf9fe;
+  /* Loaded via stylesheet links in layout (avoids next/font Google URL flake on Vercel) */
+  --font-display: "Syne", system-ui, sans-serif;
+  --font-sans: "Commissioner", system-ui, sans-serif;
+  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
+  --font-serif: "Syne", Georgia, serif;
 }
 
 html {
