@@ -21,7 +21,7 @@ export function PayBalance({
     setPending(true);
     setError("");
     if (mode === "demo") {
-      const response = await fetch("/api/payments/demo", {
+      const response = await fetch("/api/payments/simulate-capture", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ orderNumber }),

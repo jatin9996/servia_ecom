@@ -1,27 +1,22 @@
-import bcrypt from "bcryptjs";
-import { z } from "zod";
-import { store } from "@/lib/store";
-import { jsonError, setSessionCookie, signSession } from "@/lib/auth";
-
-const schema = z.object({
-  email: z.string().email(),
-  password: z.string().min(8),
-});
+import { nestFetch, jsonError, setAuthCookies } from "@/lib/nest";
 
 export async function POST(request: Request) {
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError("Enter a valid email and password.");
-  const email = parsed.data.email.toLowerCase();
-  const user = store.users.find((item) => item.email === email);
-  if (!user || !(await bcrypt.compare(parsed.data.password, user.passwordHash))) {
-    return jsonError("Those details do not match an account.", 401);
-  }
-  const token = await signSession({
-    sub: user.id,
-    email: user.email,
-    name: user.name,
-    role: user.role,
+  const body = await request.json().catch(() => null);
+  const result = await nestFetch<{
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: "ADMIN" | "CUSTOMER";
+      points: number;
+    };
+    accessToken: string;
+    refreshToken: string;
+  }>("/auth/login", {
+    method: "POST",
+    body: JSON.stringify(body),
   });
-  await setSessionCookie(token);
-  return Response.json({ user: { id: user.id, email: user.email, name: user.name, role: user.role, points: user.points } });
+  if (!result.ok) return jsonError(result.error, result.status);
+  await setAuthCookies(result.data.accessToken, result.data.refreshToken);
+  return Response.json({ user: result.data.user });
 }

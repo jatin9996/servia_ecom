@@ -6,6 +6,8 @@ export type OrderStatus =
   | "PACKED"
   | "SHIPPED"
   | "DELIVERED"
+  | "RETURN_REQUESTED"
+  | "RETURNED"
   | "CANCELLED";
 
 export type Address = {
@@ -53,6 +55,8 @@ export type Product = {
   mrp: number;
   sku: string;
   stock: number;
+  imageUrl?: string | null;
+  hsn?: string;
   category: string;
   concerns: string[];
   skinTypes: string[];
@@ -80,9 +84,18 @@ export type Review = {
   skinType: string;
   ageRange: string;
   concern: string;
+  photos: string[];
   verified: boolean;
   published: boolean;
   createdAt: Date;
+};
+
+export type RatingBreakdown = {
+  5: number;
+  4: number;
+  3: number;
+  2: number;
+  1: number;
 };
 
 export type Coupon = {
@@ -93,6 +106,9 @@ export type Coupon = {
   minOrder: number;
   active: boolean;
   expiresAt: Date | null;
+  maxUses?: number | null;
+  maxDiscount?: number | null;
+  usedCount?: number;
   createdAt: Date;
 };
 
@@ -112,6 +128,23 @@ export type OrderItem = {
   name: string;
   price: number;
   qty: number;
+};
+
+export type OrderShipment = {
+  id: string;
+  orderId: string;
+  awb: string | null;
+  courierName: string | null;
+  status: string;
+  trackingUrl?: string | null;
+  freightCharge?: number;
+  events?: {
+    id: string;
+    status: string;
+    location?: string | null;
+    message?: string | null;
+    occurredAt: string;
+  }[];
 };
 
 export type Order = {
@@ -135,6 +168,7 @@ export type Order = {
   note: string | null;
   address: OrderAddress;
   items: OrderItem[];
+  shipments?: OrderShipment[];
   createdAt: Date;
 };
 

@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { CATEGORIES, CONCERNS, SKIN_TYPES, categoryName, concernBySlug } from "@/lib/catalog";
+import { listProducts } from "@/server/data";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
@@ -40,23 +40,12 @@ export default async function ShopPage({
   const skin = one(params.skin);
   const sort = one(params.sort) ?? "featured";
 
-  const products = store.products.filter((product) => {
-    if (!product.active) return false;
-    if (category && product.category !== category) return false;
-    if (concern && !product.concerns.includes(concern)) return false;
-    if (skin && !product.skinTypes.includes(skin)) return false;
-    return true;
-  });
-
-  const sorted = [...products].sort((a, b) => {
-    if (sort === "price-asc") return a.price - b.price;
-    if (sort === "price-desc") return b.price - a.price;
-    if (sort === "rating") return b.ratingAvg - a.ratingAvg;
-    return a.featured - b.featured;
-  });
+  const [allActive, sorted] = await Promise.all([
+    listProducts(),
+    listProducts({ category, concern, skin, sort }),
+  ]);
 
   const hasFilters = Boolean(category || concern || skin);
-  const allActive = store.products.filter((product) => product.active);
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">

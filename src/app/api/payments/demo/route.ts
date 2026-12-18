@@ -1,17 +1,11 @@
-import { z } from "zod";
-import { store } from "@/lib/store";
-import { jsonError } from "@/lib/auth";
-import { markPaid, razorpayConfigured } from "@/server/checkout";
-
-const schema = z.object({ orderNumber: z.string() });
+import { nestFetch, jsonError } from "@/lib/nest";
 
 export async function POST(request: Request) {
-  if (razorpayConfigured()) return jsonError("Live Razorpay is configured. Sandbox pay is off.", 400);
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError("Missing order.");
-  const order = store.orders.find((item) => item.orderNumber === parsed.data.orderNumber);
-  if (!order) return jsonError("Order not found.", 404);
-  if (order.paymentMethod !== "RAZORPAY") return jsonError("This order is not a prepaid order.");
-  await markPaid(order.orderNumber, `pay_demo_${order.orderNumber}`);
-  return Response.json({ ok: true });
+  const body = await request.json().catch(() => null);
+  const result = await nestFetch<{ ok: boolean }>("/payments/simulate-capture", {
+    method: "POST",
+    body: JSON.stringify(body),
+  });
+  if (!result.ok) return jsonError(result.error, result.status);
+  return Response.json(result.data);
 }

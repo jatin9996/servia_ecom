@@ -1,13 +1,14 @@
 # Seravia
 
-Doctor-owned skincare commerce for Indian skin. Next.js frontend with JSON data store, admin desk, and Razorpay-style checkout.
+Doctor-owned skincare commerce for Indian skin. Next.js storefront and admin desk, backed by the Nest API.
 
 ## Stack
 
 - **Next.js** storefront and admin (App Router)
-- **JSON data store** (`src/data/*.json` loaded via `src/lib/store.ts`) ready to be swapped for a separate backend/database later
-- **Razorpay** for live UPI, cards, netbanking and wallets
-- **Seravia Pay sandbox** when Razorpay keys are empty, so the full order flow still runs
+- **Nest API** at `API_URL` (default `http://localhost:4000/api/v1`)
+- Payments, shipping, OTP, and notifications are **simulated on the Nest backend**. This app does not use live Shiprocket or MSG91 keys.
+- **Razorpay** for live UPI, cards, netbanking and wallets when keys are set on the API
+- **Seravia Pay sandbox** (`/payments/simulate-capture`) when payments are simulated, so checkout still completes
 
 ## Run
 
@@ -17,7 +18,9 @@ npm run dev
 ```
 
 Shop: http://localhost:3000  
-Admin: http://localhost:3000/admin
+Admin: http://localhost:3000/admin  
+
+Optional: set `NEXT_PUBLIC_SITE_URL` for canonical / Open Graph URLs (defaults to `https://seravia.life`).
 
 | Role | Email | Password |
 | --- | --- | --- |
@@ -36,4 +39,4 @@ RAZORPAY_KEY_SECRET=
 NEXT_PUBLIC_RAZORPAY_KEY_ID=
 ```
 
-Use Razorpay test keys first. Checkout opens Razorpay Checkout (UPI, cards, netbanking, wallets). Without keys, Seravia Pay sandbox confirms the order locally and never charges a card.
+Use Razorpay test keys on the Nest API first. Checkout opens Razorpay Checkout when the API is in live mode. Without live keys, confirming payment calls Nest `POST /payments/simulate-capture` and never charges a card.

@@ -4,6 +4,8 @@ const tabs = [
   { href: "/shipping", label: "Shipping" },
   { href: "/returns", label: "Returns" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/faq", label: "FAQ" },
 ] as const;
 
 export function PolicyLayout({
@@ -11,7 +13,7 @@ export function PolicyLayout({
   title,
   children,
 }: {
-  active: "shipping" | "returns" | "privacy";
+  active: "shipping" | "returns" | "privacy" | "terms" | "faq";
   title: string;
   children: React.ReactNode;
 }) {

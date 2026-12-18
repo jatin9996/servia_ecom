@@ -1,15 +1,10 @@
-import { store } from "@/lib/store";
+import { adminCustomers } from "@/server/data";
 
 export default async function CustomersPage() {
-  const customers = store.users
-    .filter((user) => user.role === "CUSTOMER")
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map((customer) => ({
-      ...customer,
-      _count: {
-        orders: store.orders.filter((order) => order.userId === customer.id).length,
-      },
-    }));
+  const customers = (await adminCustomers()).map((customer) => ({
+    ...customer,
+    _count: { orders: customer.orderCount },
+  }));
 
   return (
     <div className="flex flex-col gap-gutter-lg">

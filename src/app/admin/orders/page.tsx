@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
+import { adminOrders } from "@/server/data";
 
 const statusStyle: Record<string, string> = {
   DELIVERED: "bg-success text-white",
@@ -12,7 +12,7 @@ const statusStyle: Record<string, string> = {
 };
 
 export default async function AdminOrders() {
-  const orders = [...store.orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const orders = await adminOrders();
   const razorpayCount = orders.filter((order) => order.paymentMethod === "ONLINE").length;
   const codCount = orders.filter((order) => order.paymentMethod === "COD").length;
 

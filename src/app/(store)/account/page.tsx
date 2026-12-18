@@ -1,31 +1,32 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { store } from "@/lib/store";
 import { readSession } from "@/lib/auth";
+import { listProducts, meProfile, myOrders } from "@/server/data";
 import { inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
 import { LogoutButton } from "@/components/auth/logout-button";
 import { SavedFormulas } from "@/components/account/saved-formulas";
+import { AddressBook } from "@/components/account/address-book";
+import { CustomerOrderActions } from "@/components/account/order-actions";
 
 export const metadata: Metadata = { title: "Account" };
 
 export default async function AccountPage() {
   const session = await readSession();
   if (!session) redirect("/login?next=/account");
-  const found = store.users.find((item) => item.id === session.sub);
-  if (!found) redirect("/login");
+  const profile = await meProfile();
+  if (!profile) redirect("/login");
+  const [orders, products] = await Promise.all([myOrders(), listProducts()]);
   const user = {
-    ...found,
-    orders: store.orders
-      .filter((order) => order.userId === found.id)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-      .slice(0, 8),
+    ...profile.user,
+    addresses: profile.addresses,
+    orders: orders.slice(0, 8),
   };
 
-  const activeProducts = store.products
-    .filter((product) => product.active)
-    .map(toCard);
+  const activeProducts = products.map(toCard);
+  const defaultAddress =
+    user.addresses.find((address) => address.isDefault) ?? user.addresses[0];
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
@@ -69,14 +70,16 @@ export default async function AccountPage() {
         <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
           <p className="font-mono text-mono-sm text-on-surface-variant">Default address</p>
           <p className="mt-2 font-body text-body-md leading-relaxed text-on-surface/85">
-            {user.addresses[0]
-              ? `${user.addresses[0].line1}, ${user.addresses[0].city} ${user.addresses[0].pincode}`
-              : "Add an address at checkout — it will be saved here for next time."}
+            {defaultAddress
+              ? `${defaultAddress.line1}, ${defaultAddress.city} ${defaultAddress.pincode}`
+              : "Add an address below and it will be offered at checkout."}
           </p>
         </div>
       </div>
 
       <SavedFormulas products={activeProducts} />
+
+      <AddressBook initial={user.addresses} />
 
       <section>
         <h2 className="font-headline text-headline-md text-on-surface">Recent orders</h2>
@@ -90,26 +93,30 @@ export default async function AccountPage() {
             </div>
           ) : null}
           {user.orders.map((order) => (
-            <Link
+            <div
               key={order.id}
-              href={`/order/${order.orderNumber}`}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 transition-colors duration-state-change hover:border-primary hover:bg-surface-low"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4"
             >
-              <div>
+              <Link href={`/order/${order.orderNumber}`} className="min-w-0 flex-1">
                 <p className="font-title text-title-md text-on-surface">{order.orderNumber}</p>
                 <p className="mt-0.5 font-body text-body-md text-on-surface-variant">
                   {order.items.map((item) => item.name).join(", ")}
                 </p>
-              </div>
-              <div className="text-right">
-                <p className="font-mono text-mono-md tabular-nums text-on-surface">
-                  {inr(order.total)}
+                <p className="mt-1 font-mono text-mono-md tabular-nums text-on-surface">
+                  {inr(order.total)}{" "}
+                  <span className="ml-2 rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
+                    {order.status}
+                  </span>
                 </p>
-                <span className="mt-1 inline-block rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
-                  {order.status}
-                </span>
-              </div>
-            </Link>
+              </Link>
+              <CustomerOrderActions
+                orderId={order.id}
+                orderNumber={order.orderNumber}
+                status={order.status}
+                paymentStatus={order.paymentStatus}
+                email={order.email}
+              />
+            </div>
           ))}
         </div>
       </section>

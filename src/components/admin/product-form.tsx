@@ -17,6 +17,8 @@ export type ProductFormValues = {
   mrp: number;
   sku: string;
   stock: number;
+  imageUrl: string;
+  hsn: string;
   category: string;
   concerns: string[];
   skinTypes: string[];
@@ -42,6 +44,8 @@ const empty: ProductFormValues = {
   mrp: 599,
   sku: "",
   stock: 40,
+  imageUrl: "",
+  hsn: "3304",
   category: "serum",
   concerns: ["pigmentation"],
   skinTypes: ["Combination"],
@@ -76,6 +80,8 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
       body: JSON.stringify({
         ...values,
         badge: values.badge || null,
+        imageUrl: values.imageUrl.trim() || null,
+        hsn: values.hsn.trim() || "3304",
         pairsWith: values.pairsWith.split(",").map((item) => item.trim()).filter(Boolean),
         ingredients: values.ingredients.filter((item) => item.name && item.benefit),
       }),
@@ -109,6 +115,14 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
         <div>
           <label className="label">SKU</label>
           <input className="field" value={values.sku} onChange={(event) => set("sku", event.target.value)} required />
+        </div>
+        <div>
+          <label className="label">Image URL</label>
+          <input className="field" value={values.imageUrl} onChange={(event) => set("imageUrl", event.target.value)} placeholder="https://…" />
+        </div>
+        <div>
+          <label className="label">HSN</label>
+          <input className="field" value={values.hsn} maxLength={12} onChange={(event) => set("hsn", event.target.value)} placeholder="3304" />
         </div>
       </div>
       <label className="label">Concern line</label>

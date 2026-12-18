@@ -50,7 +50,9 @@ export function AddToBag({
     return (
       <button
         type="button"
-        className={`w-full ${added ? "btn-dark" : "btn"}`}
+        className={`w-full transition-transform duration-state-change ${
+          added ? "btn-dark scale-[0.98]" : "btn active:scale-[0.98]"
+        }`}
         disabled={soldOut}
         onClick={() => triggerAdd(1)}
       >
@@ -121,7 +123,9 @@ export function AddToBag({
         </div>
         <button
           type="button"
-          className={`flex-1 ${added ? "btn-dark" : "btn"}`}
+          className={`flex-1 transition-transform duration-state-change ${
+            added ? "btn-dark scale-[0.98]" : "btn active:scale-[0.98]"
+          }`}
           onClick={() => triggerAdd(qty)}
         >
           {added ? "Added to bag ✓" : "Add to bag"}

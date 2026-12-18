@@ -1,13 +1,14 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { store } from "@/lib/store";
+import { listProducts } from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Ingredients" };
 
 export default async function IngredientsPage() {
-  const ingredients = store.products
+  const catalog = await listProducts();
+  const ingredients = catalog
     .flatMap((product) =>
       product.ingredients.map((item) => ({ ...item, product }))
     )

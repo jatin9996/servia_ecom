@@ -1,10 +1,10 @@
 import type { MetadataRoute } from "next";
-import { store } from "@/lib/store";
 import { CONCERNS } from "@/lib/catalog";
+import { listProducts } from "@/server/data";
 
 const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [
     "",
     "/shop",
@@ -17,6 +17,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/shipping",
     "/returns",
     "/privacy",
+    "/terms",
+    "/faq",
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     changeFrequency: "weekly" as const,
@@ -29,9 +31,8 @@ export default function sitemap(): MetadataRoute.Sitemap {
     priority: 0.7,
   }));
 
-  const productRoutes = store.products
-    .filter((product) => product.active)
-    .map((product) => ({
+  const products = await listProducts();
+  const productRoutes = products.map((product) => ({
       url: `${baseUrl}/shop/${product.slug}`,
       changeFrequency: "weekly" as const,
       priority: 0.9,

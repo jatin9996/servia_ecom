@@ -1,8 +1,9 @@
 import { notFound } from "next/navigation";
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
+import { adminOrder } from "@/server/data";
 import { OrderStatus } from "@/components/admin/order-status";
+import { CreateShipment } from "@/components/admin/shipping-actions";
 
 type Address = {
   fullName?: string;
@@ -16,9 +17,12 @@ type Address = {
 
 export default async function AdminOrderPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
-  const order = store.orders.find((item) => item.id === id);
+  const order = await adminOrder(id);
   if (!order) notFound();
   const address = order.address as Address;
+  const shipment =
+    order.shipments?.find((item) => item.status !== "CANCELLED") ?? order.shipments?.[0];
+  const canShip = ["CONFIRMED", "PACKED", "SHIPPED"].includes(order.status);
 
   return (
     <div className="flex max-w-3xl flex-col gap-gutter-lg">
@@ -47,6 +51,23 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
 
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
         <OrderStatus id={order.id} status={order.status} />
+      </div>
+
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+        <h2 className="font-title text-title-lg text-on-surface">Shipment</h2>
+        {shipment ? (
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            {shipment.awb ?? "AWB pending"} · {shipment.courierName ?? "Courier"} · {shipment.status}
+          </p>
+        ) : canShip ? (
+          <div className="mt-3">
+            <CreateShipment orderId={order.id} />
+          </div>
+        ) : (
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            Confirm the order before creating a shipment.
+          </p>
+        )}
       </div>
 
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">

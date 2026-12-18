@@ -1,42 +1,21 @@
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
+import { adminDashboard } from "@/server/data";
 
 export default async function AdminHome() {
-  const orders = [...store.orders].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
-  const products = [...store.products].sort((a, b) => a.stock - b.stock);
-  const inquiries = [...store.inquiries]
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .slice(0, 4);
-  const customers = store.users.filter((user) => user.role === "CUSTOMER").length;
-
-  const live = orders.filter(
-    (order) => order.status !== "CANCELLED" && ["PAID", "COD"].includes(order.paymentStatus)
-  );
-  const revenue = live.reduce((sum, order) => sum + order.total, 0);
-  const low = products.filter((product) => product.stock < 12);
-  const openOrders = orders.filter(
-    (order) => !["DELIVERED", "CANCELLED"].includes(order.status)
-  ).length;
-
-  const days = Array.from({ length: 7 }).map((_, index) => {
-    const day = new Date();
-    day.setHours(0, 0, 0, 0);
-    day.setDate(day.getDate() - (6 - index));
-    const next = new Date(day);
-    next.setDate(day.getDate() + 1);
-    const total = live
-      .filter((order) => order.createdAt >= day && order.createdAt < next)
-      .reduce((sum, order) => sum + order.total, 0);
-    return { label: day.toLocaleDateString("en-IN", { weekday: "short" }), total };
-  });
+  const dash = await adminDashboard();
+  const summary = dash.ok ? dash.data : null;
+  const orders = summary?.recentOrders ?? [];
+  const low = summary?.lowStockProducts ?? [];
+  const inquiries = summary?.recentInquiries ?? [];
+  const days = summary?.revenueByDay ?? [];
   const max = Math.max(...days.map((day) => day.total), 1);
 
   const kpis = [
-    { label: "Revenue", value: inr(revenue), icon: "payments" },
-    { label: "Open orders", value: String(openOrders), icon: "receipt_long" },
-    { label: "Customers", value: String(customers), icon: "group" },
-    { label: "Low stock", value: String(low.length), icon: "inventory_2" },
+    { label: "Revenue", value: inr(summary?.kpis.revenue ?? 0), icon: "payments" },
+    { label: "Open orders", value: String(summary?.kpis.openOrders ?? 0), icon: "receipt_long" },
+    { label: "Customers", value: String(summary?.kpis.customers ?? 0), icon: "group" },
+    { label: "Low stock", value: String(summary?.kpis.lowStock ?? 0), icon: "inventory_2" },
   ] as const;
 
   return (

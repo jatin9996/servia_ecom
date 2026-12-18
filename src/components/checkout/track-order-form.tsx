@@ -32,7 +32,9 @@ export function TrackOrderForm() {
       return;
     }
 
-    router.push(`/order/${data.orderNumber}`);
+    router.push(
+      `/order/${data.orderNumber}?email=${encodeURIComponent(email.trim())}`,
+    );
   }
 
   return (

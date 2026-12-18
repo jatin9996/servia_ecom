@@ -1,8 +1,8 @@
-import { store } from "@/lib/store";
 import { CouponForm, CouponToggle } from "@/components/admin/coupon-form";
+import { adminCoupons } from "@/server/data";
 
 export default async function CouponsPage() {
-  const coupons = [...store.coupons].sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime());
+  const coupons = await adminCoupons();
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div>
@@ -35,6 +35,9 @@ export default async function CouponsPage() {
               <p className="mt-1 font-label text-label-sm text-on-surface-variant">
                 {coupon.type === "PERCENT" ? `${coupon.value}%` : `₹${coupon.value}`} off · min order
                 ₹{coupon.minOrder}
+                {coupon.maxDiscount ? ` · cap ₹${coupon.maxDiscount}` : ""}
+                {coupon.maxUses ? ` · ${coupon.usedCount ?? 0}/${coupon.maxUses} uses` : ""}
+                {coupon.expiresAt ? ` · until ${coupon.expiresAt.toLocaleDateString("en-IN")}` : ""}
               </p>
             </div>
             <CouponToggle id={coupon.id} active={coupon.active} />

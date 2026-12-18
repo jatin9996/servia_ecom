@@ -1,9 +1,7 @@
-import { store } from "@/lib/store";
+import { adminInquiries } from "@/server/data";
 
 export default async function InquiriesPage() {
-  const inquiries = [...store.inquiries].sort(
-    (a, b) => b.createdAt.getTime() - a.createdAt.getTime()
-  );
+  const inquiries = await adminInquiries();
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div>

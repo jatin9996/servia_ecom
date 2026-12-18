@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { STATES } from "@/lib/catalog";
@@ -43,10 +43,67 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   const [usePoints, setUsePoints] = useState(false);
   const [method, setMethod] = useState<"ONLINE" | "COD">("ONLINE");
   const [pincode, setPincode] = useState(saved?.pincode ?? "");
+  const [service, setService] = useState<{
+    serviceable: boolean;
+    courier: string;
+    etaDays: string;
+    freight: number;
+  } | null>(null);
+  const [serviceState, setServiceState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
+  const idempotencyKey = useRef<string | null>(null);
   const [pending, setPending] = useState(false);
-  const [demo, setDemo] = useState<{ orderNumber: string; total: number } | null>(null);
+  const [demo, setDemo] = useState<{
+    orderNumber: string;
+    total: number;
+    email: string;
+  } | null>(null);
   const [payTab, setPayTab] = useState<"UPI" | "Card" | "Netbanking" | "Wallet">("UPI");
+
+  useEffect(() => {
+    const pin = pincode.trim();
+    if (!/^\d{6}$/.test(pin)) {
+      setService(null);
+      setServiceState("idle");
+      return;
+    }
+    setServiceState("loading");
+    let cancelled = false;
+    const handle = window.setTimeout(() => {
+      void fetch(`/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}`)
+        .then(async (response) => {
+          if (cancelled) return;
+          const data = (await response.json()) as {
+            error?: string;
+            serviceable?: boolean;
+            courier?: string;
+            etaDays?: string;
+            freight?: number;
+          };
+          if (!response.ok || typeof data.serviceable !== "boolean") {
+            setService(null);
+            setServiceState("error");
+            return;
+          }
+          setService({
+            serviceable: data.serviceable,
+            courier: data.courier ?? "",
+            etaDays: data.etaDays ?? "",
+            freight: data.freight ?? 0,
+          });
+          setServiceState("idle");
+        })
+        .catch(() => {
+          if (cancelled) return;
+          setService(null);
+          setServiceState("error");
+        });
+    }, 300);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(handle);
+    };
+  }, [pincode]);
 
   useEffect(() => {
     const script = document.createElement("script");
@@ -93,6 +150,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     event.preventDefault();
     setError("");
     setPending(true);
+    if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     trackEvent("begin_checkout", { total: priced.total, itemCount: items.length });
     const form = new FormData(event.currentTarget);
     const response = await fetch("/api/checkout", {
@@ -105,6 +163,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         couponCode: coupon?.code,
         pointsToUse: usePoints ? user?.points ?? 0 : 0,
         paymentMethod: method,
+        idempotencyKey: idempotencyKey.current,
         address: {
           fullName: form.get("fullName"),
           phone: form.get("phone"),
@@ -136,7 +195,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       trackEvent("purchase", { orderNumber: data.orderNumber, total: priced.total, method: "COD" });
       clear();
       await refresh();
-      router.push(`/order/${data.orderNumber}`);
+      const checkoutEmail = String(form.get("email") ?? "");
+      router.push(
+        `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
+      );
       return;
     }
 
@@ -172,20 +234,27 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           }
           clear();
           await refresh();
-          router.push(`/order/${data.orderNumber}`);
+          const checkoutEmail = String(form.get("email") ?? "");
+          router.push(
+            `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
+          );
         },
       });
       checkout.open();
       return;
     }
 
-    setDemo({ orderNumber: data.orderNumber, total: data.total ?? priced.total });
+    setDemo({
+      orderNumber: data.orderNumber,
+      total: data.total ?? priced.total,
+      email: String(form.get("email") ?? ""),
+    });
   }
 
   async function confirmDemo() {
     if (!demo) return;
     setPending(true);
-    const response = await fetch("/api/payments/demo", {
+    const response = await fetch("/api/payments/simulate-capture", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({ orderNumber: demo.orderNumber }),
@@ -197,9 +266,12 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       return;
     }
     trackEvent("purchase", { orderNumber: demo.orderNumber, total: demo.total, method: "DEMO" });
+    idempotencyKey.current = null;
     clear();
     await refresh();
-    router.push(`/order/${demo.orderNumber}`);
+    router.push(
+      `/order/${demo.orderNumber}?email=${encodeURIComponent(demo.email)}`,
+    );
   }
 
   if (!ready) {
@@ -283,13 +355,25 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                 />
               </div>
               <div className="flex items-end">
-                {validPin ? (
+                {serviceState === "loading" ? (
+                  <p className="pb-2.5 font-label text-label-sm text-on-surface-variant">
+                    Checking {pincode}…
+                  </p>
+                ) : service?.serviceable ? (
                   <p className="rounded-md border border-outline-variant bg-surface-low px-3 py-2.5 font-label text-label-sm text-success">
-                    Shiprocket Surface to {pincode} · 3–5 working days
+                    {service.courier} · {service.etaDays} days · freight {inr(service.freight)}
+                  </p>
+                ) : validPin && service && !service.serviceable ? (
+                  <p className="rounded-md border border-error/30 bg-error/5 px-3 py-2.5 font-label text-label-sm text-error">
+                    This pincode is not serviceable yet.
+                  </p>
+                ) : serviceState === "error" ? (
+                  <p className="pb-2.5 font-label text-label-sm text-error">
+                    Could not check this pincode.
                   </p>
                 ) : (
                   <p className="pb-2.5 font-label text-label-sm text-on-surface-variant">
-                    Enter 6-digit pincode to check delivery speed
+                    Enter a 6-digit pincode to check courier, ETA, and freight
                   </p>
                 )}
               </div>
@@ -572,7 +656,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             <button
               type="button"
               className="mt-3 w-full font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
-              onClick={() => setDemo(null)}
+              onClick={() => {
+                idempotencyKey.current = null;
+                setDemo(null);
+              }}
             >
               Close and pay later from the order page
             </button>

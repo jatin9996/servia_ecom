@@ -5,13 +5,40 @@ import { WishlistProvider } from "@/components/product/wishlist-context";
 import { ToastProvider } from "@/components/site/toast-context";
 import "./globals.css";
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
   title: {
     default: "Seravia — Doctor-Developed Clinical Skincare",
     template: "%s · Seravia",
   },
   description:
     "Seravia Lifesciences is doctor-owned clinical skincare formulated for Indian skin and climate. Named actives, stated concentrations, and routines for pigmentation, acne, tanning and barrier stress.",
+  openGraph: {
+    type: "website",
+    locale: "en_IN",
+    url: siteUrl,
+    siteName: "Seravia",
+    title: "Seravia — Doctor-Developed Clinical Skincare",
+    description:
+      "Doctor-owned clinical skincare for Indian skin and climate. Named actives, stated concentrations, routines that hold.",
+    images: [
+      {
+        url: "/stitch/storefront/image_1.png",
+        width: 1200,
+        height: 630,
+        alt: "Seravia clinical skincare",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "Seravia — Doctor-Developed Clinical Skincare",
+    description:
+      "Doctor-owned clinical skincare for Indian skin and climate.",
+    images: ["/stitch/storefront/image_1.png"],
+  },
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

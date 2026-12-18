@@ -8,6 +8,8 @@ const links = [
   { href: "/shipping", label: "Shipping" },
   { href: "/returns", label: "Returns" },
   { href: "/privacy", label: "Privacy" },
+  { href: "/terms", label: "Terms" },
+  { href: "/faq", label: "FAQ" },
 ] as const;
 
 export function Footer() {

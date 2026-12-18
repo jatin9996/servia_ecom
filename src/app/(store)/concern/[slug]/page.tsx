@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { store } from "@/lib/store";
 import { CONCERNS, concernBySlug } from "@/lib/catalog";
+import { listProducts } from "@/server/data";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 
@@ -22,9 +22,7 @@ export default async function ConcernPage({ params }: { params: Promise<{ slug: 
   const { slug } = await params;
   const concern = concernBySlug(slug);
   if (!concern) notFound();
-  const products = store.products
-    .filter((product) => product.active && product.concerns.includes(slug))
-    .sort((a, b) => a.featured - b.featured);
+  const products = await listProducts({ concern: slug });
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">

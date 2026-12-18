@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
-import { razorpayConfigured } from "@/server/checkout";
+import { getInvoice, getOrderByNumber } from "@/server/data";
+import { readSession } from "@/lib/auth";
+import { razorpayConfigured } from "@/lib/payments";
 import { PayBalance } from "@/components/checkout/pay-balance";
+import { CustomerOrderActions } from "@/components/account/order-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -29,13 +31,24 @@ const timeline = [
 
 export default async function OrderPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ email?: string }>;
 }) {
   const { orderNumber } = await params;
-  const order = store.orders.find((item) => item.orderNumber === orderNumber);
+  const { email } = await searchParams;
+  const [order, invoice, session] = await Promise.all([
+    getOrderByNumber(orderNumber, email),
+    getInvoice(orderNumber, email),
+    readSession(),
+  ]);
   if (!order) notFound();
   const address = order.address as Address;
+  const shipment = order.shipments?.find((item) => item.status !== "CANCELLED") ?? order.shipments?.[0];
+  const allowManage = Boolean(
+    session && order.userId && (session.sub === order.userId || session.role === "ADMIN"),
+  );
 
   const cancelled = order.status === "CANCELLED";
   const currentStep = timeline.findIndex((step) => step.key === order.status);
@@ -103,7 +116,67 @@ export default async function OrderPage({
             })}
           </div>
         ) : null}
+
+        <div className="mt-6">
+          <CustomerOrderActions
+            orderId={order.id}
+            orderNumber={order.orderNumber}
+            status={order.status}
+            paymentStatus={order.paymentStatus}
+            email={email ?? order.email}
+            allowManage={allowManage}
+          />
+        </div>
       </div>
+
+      {shipment ? (
+        <div className="mt-6 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <span className="font-mono text-mono-sm text-secondary">SHIPMENT</span>
+          <p className="mt-2 font-title text-title-md text-on-surface">
+            {shipment.courierName ?? "Courier"} · {shipment.status}
+          </p>
+          {shipment.awb ? (
+            <p className="mt-1 font-body text-body-md text-on-surface-variant">
+              AWB{" "}
+              <Link href={`/track-order?awb=${encodeURIComponent(shipment.awb)}`} className="text-primary underline">
+                {shipment.awb}
+              </Link>
+            </p>
+          ) : null}
+          {shipment.events && shipment.events.length > 0 ? (
+            <ul className="mt-3 space-y-1 font-label text-label-sm text-on-surface-variant">
+              {shipment.events.map((event) => (
+                <li key={event.id}>
+                  {event.status}
+                  {event.location ? ` · ${event.location}` : ""}
+                  {event.message ? ` — ${event.message}` : ""}
+                </li>
+              ))}
+            </ul>
+          ) : null}
+        </div>
+      ) : null}
+
+      {invoice ? (
+        <div className="mt-6 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <span className="font-mono text-mono-sm text-secondary">INVOICE</span>
+          <p className="mt-2 font-title text-title-md text-on-surface">{invoice.invoiceNumber}</p>
+          <p className="mt-1 font-body text-body-md text-on-surface-variant">
+            {inr(invoice.total)} · GST {inr(invoice.gstAmount)} · HSN {invoice.hsn}
+          </p>
+          <a
+            className="btn-line mt-3 inline-flex"
+            href={`/api/orders/${encodeURIComponent(order.orderNumber)}/invoice?${new URLSearchParams({
+              format: "html",
+              ...(email ? { email } : {}),
+            }).toString()}`}
+            target="_blank"
+            rel="noreferrer"
+          >
+            Download invoice
+          </a>
+        </div>
+      ) : null}
 
       <div className="mt-6 grid gap-gutter-lg md:grid-cols-[1.3fr_0.9fr]">
         <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">

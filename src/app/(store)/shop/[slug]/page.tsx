@@ -1,8 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { store } from "@/lib/store";
 import { categoryName, concernBySlug } from "@/lib/catalog";
+import { getProductBySlug, listProducts, listReviewsForSlug } from "@/server/data";
 import { FREE_SHIPPING_AT, inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
 import { ProductGallery } from "@/components/product/gallery";
@@ -26,28 +26,48 @@ export async function generateMetadata({
   params: Promise<{ slug: string }>;
 }): Promise<Metadata> {
   const { slug } = await params;
-  const product = store.products.find((item) => item.slug === slug);
+  const product = await getProductBySlug(slug);
   if (!product) return { title: "Formula" };
-  return { title: product.name, description: product.concernLine };
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+  const url = `${baseUrl}/shop/${product.slug}`;
+  const image = product.imageUrl || "/stitch/storefront/image_1.png";
+  return {
+    title: product.name,
+    description: product.concernLine,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "website",
+      url,
+      title: product.name,
+      description: product.concernLine,
+      images: [{ url: image, alt: product.name }],
+    },
+    twitter: {
+      card: "summary_large_image",
+      title: product.name,
+      description: product.concernLine,
+      images: [image],
+    },
+  };
 }
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const found = store.products.find((item) => item.slug === slug);
-  if (!found || !found.active) notFound();
+  const [found, reviewPayload, catalog] = await Promise.all([
+    getProductBySlug(slug),
+    listReviewsForSlug(slug),
+    listProducts(),
+  ]);
+  if (!found) notFound();
 
   const product = {
     ...found,
     ingredients: [...found.ingredients].sort((a, b) => a.sort - b.sort),
-    reviews: store.reviews
-      .filter((review) => review.productId === found.id && review.published)
-      .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime()),
+    reviews: reviewPayload.reviews,
   };
 
-  const pairs = store.products.filter(
-    (item) => product.pairsWith.includes(item.slug) && item.active
-  );
-  const allActiveCards = store.products.filter((item) => item.active).map(toCard);
+  const pairs = catalog.filter((item) => product.pairsWith.includes(item.slug));
+  const allActiveCards = catalog.map(toCard);
 
   const savings = Math.max(0, product.mrp - product.price);
   const discountPct =
@@ -70,6 +90,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     name: product.name,
     description: product.description,
     sku: product.sku,
+    image: product.imageUrl || `${baseUrl}/stitch/storefront/image_1.png`,
     brand: { "@type": "Brand", name: "Seravia Lifesciences" },
     offers: {
       "@type": "Offer",
@@ -350,11 +371,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         <div className="page">
           <span className="font-mono text-mono-sm text-secondary">WEAR NOTES</span>
           <h2 className="mt-2 font-headline text-headline-md text-on-surface">
-            Customer reviews ({product.reviews.length})
+            Customer reviews ({reviewPayload.ratingCount || product.reviews.length})
           </h2>
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <ReviewsList
-              ratingAvg={product.ratingAvg}
+              ratingAvg={
+                reviewPayload.ratingAvg || product.ratingAvg
+              }
+              ratingCount={reviewPayload.ratingCount}
+              ratingBreakdown={reviewPayload.ratingBreakdown}
               reviews={product.reviews.map((review) => ({
                 id: review.id,
                 author: review.author,
@@ -365,6 +390,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 ageRange: review.ageRange,
                 concern: review.concern,
                 verified: review.verified,
+                photos: review.photos ?? [],
               }))}
             />
             <ReviewForm productId={product.id} />

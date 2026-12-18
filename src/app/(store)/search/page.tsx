@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { CATEGORIES } from "@/lib/catalog";
+import { listProducts } from "@/server/data";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 
@@ -16,25 +16,13 @@ export default async function SearchPage({
 }) {
   const { q = "", category } = await searchParams;
   const query = q.trim();
-  const qLower = query.toLowerCase();
-  const allActive = store.products.filter((product) => product.active);
-
-  let products = query
-    ? allActive.filter(
-        (product) =>
-          product.name.toLowerCase().includes(qLower) ||
-          product.concernLine.toLowerCase().includes(qLower) ||
-          product.description.toLowerCase().includes(qLower) ||
-          product.category.toLowerCase().includes(qLower) ||
-          product.ingredients.some((ing) => ing.name.toLowerCase().includes(qLower))
-      )
-    : allActive;
-
-  if (category) {
-    products = products.filter((product) => product.category === category);
-  }
-
-  products = [...products].sort((a, b) => a.featured - b.featured);
+  const [allActive, products] = await Promise.all([
+    listProducts(),
+    listProducts({
+      q: query || undefined,
+      category,
+    }),
+  ]);
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">

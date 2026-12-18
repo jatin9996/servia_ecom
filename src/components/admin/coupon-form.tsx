@@ -18,6 +18,11 @@ export function CouponForm() {
         type: form.get("type"),
         value: Number(form.get("value")),
         minOrder: Number(form.get("minOrder")),
+        ...(String(form.get("expiresAt") || "")
+          ? { expiresAt: new Date(String(form.get("expiresAt"))).toISOString() }
+          : {}),
+        ...(form.get("maxUses") ? { maxUses: Number(form.get("maxUses")) } : {}),
+        ...(form.get("maxDiscount") ? { maxDiscount: Number(form.get("maxDiscount")) } : {}),
       }),
     });
     const data = (await response.json()) as { error?: string };
@@ -48,6 +53,15 @@ export function CouponForm() {
         placeholder="Min order"
         className="field"
         defaultValue={0}
+      />
+      <input name="expiresAt" type="datetime-local" className="field" aria-label="Expires at" />
+      <input name="maxUses" type="number" min={1} placeholder="Max uses" className="field" />
+      <input
+        name="maxDiscount"
+        type="number"
+        min={1}
+        placeholder="Max discount ₹"
+        className="field"
       />
       <button className="btn">Add code</button>
       {error ? (

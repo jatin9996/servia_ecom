@@ -1,10 +1,10 @@
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { inr } from "@/lib/pricing";
+import { listProducts } from "@/server/data";
 import { Bottle } from "@/components/product/bottle";
 
 export default async function AdminProducts() {
-  const products = [...store.products].sort((a, b) => a.featured - b.featured);
+  const products = await listProducts({ admin: true });
 
   return (
     <div className="flex flex-col gap-gutter-lg">

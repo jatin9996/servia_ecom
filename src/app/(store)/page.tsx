@@ -1,14 +1,22 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import Image from "next/image";
-import { store } from "@/lib/store";
 import { LandingCatalog, type LandingProduct } from "@/components/home/landing-catalog";
 import { LandingRoutine } from "@/components/home/landing-routine";
 import { LandingDoctors } from "@/components/home/landing-doctors";
 import type { BagItem } from "@/components/cart/cart-context";
+import type { Product } from "@/lib/types";
+import { listProducts } from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
-function toLanding(product: (typeof store.products)[number]): LandingProduct {
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+
+export const metadata: Metadata = {
+  alternates: { canonical: siteUrl },
+};
+
+function toLanding(product: Product): LandingProduct {
   const topActive = product.ingredients[0];
   return {
     productId: product.id,
@@ -31,7 +39,7 @@ function toLanding(product: (typeof store.products)[number]): LandingProduct {
   };
 }
 
-function toBagBase(product: (typeof store.products)[number]): Omit<BagItem, "qty"> {
+function toBagBase(product: Product): Omit<BagItem, "qty"> {
   return {
     productId: product.id,
     slug: product.slug,
@@ -48,17 +56,44 @@ function toBagBase(product: (typeof store.products)[number]): Omit<BagItem, "qty
 }
 
 export default async function HomePage() {
-  const products = store.products
-    .filter((product) => product.active)
-    .sort((a, b) => a.featured - b.featured);
+  const products = await listProducts();
 
   const landingProducts = products.map(toLanding);
   const productsBySlug = Object.fromEntries(
     products.map((product) => [product.slug, toBagBase(product)])
   );
 
+  const orgLd = {
+    "@context": "https://schema.org",
+    "@type": "Organization",
+    name: "Seravia Lifesciences",
+    url: siteUrl,
+    logo: `${siteUrl}/stitch/storefront/image_1.png`,
+    description:
+      "Doctor-owned clinical skincare formulated for Indian skin and climate.",
+  };
+  const websiteLd = {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    name: "Seravia",
+    url: siteUrl,
+    potentialAction: {
+      "@type": "SearchAction",
+      target: `${siteUrl}/search?q={search_term_string}`,
+      "query-input": "required name=search_term_string",
+    },
+  };
+
   return (
     <>
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(orgLd) }}
+      />
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
+      />
       {/* Compact Editorial Hero — Stitch storefront */}
       <section className="page pb-section-md pt-gutter-xl">
         <div className="grid grid-cols-1 items-center gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:gap-gutter-xl sm:p-gutter-lg lg:grid-cols-12 lg:p-gutter-xl">

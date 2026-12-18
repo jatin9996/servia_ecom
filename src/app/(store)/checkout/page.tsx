@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { readSession } from "@/lib/auth";
+import { meProfile } from "@/server/data";
 import { CheckoutForm } from "@/components/checkout/checkout-form";
 import { Logo } from "@/components/site/logo";
 
@@ -9,9 +9,9 @@ export const metadata: Metadata = { title: "Checkout" };
 
 export default async function CheckoutPage() {
   const session = await readSession();
-  const user = session ? store.users.find((item) => item.id === session.sub) : null;
-  const address =
-    user?.addresses.find((item) => item.isDefault) ?? user?.addresses[0] ?? null;
+  const profile = session ? await meProfile() : null;
+  const addresses = profile?.addresses ?? [];
+  const address = addresses.find((item) => item.isDefault) ?? addresses[0] ?? null;
 
   return (
     <div className="min-h-[70vh]">

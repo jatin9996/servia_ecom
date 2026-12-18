@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { store } from "@/lib/store";
 import { toCard } from "@/lib/dto";
+import { listProducts } from "@/server/data";
 import { RoutineQuiz } from "@/components/routine/quiz";
 import { LayeringGuide } from "@/components/routine/layering-guide";
 
@@ -9,7 +9,7 @@ export const dynamic = "force-dynamic";
 export const metadata: Metadata = { title: "Find your routine" };
 
 export default async function RoutinePage() {
-  const products = store.products.filter((product) => product.active);
+  const products = await listProducts();
   return (
     <div className="page py-gutter-xl">
       <div className="mx-auto max-w-3xl">

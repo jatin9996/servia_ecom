@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { inr, shippingFor, FREE_SHIPPING_AT } from "@/lib/pricing";
 import { useCart } from "@/components/cart/cart-context";
@@ -10,6 +11,8 @@ import type { CardProduct } from "@/components/product/card";
 export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
   const { items, count, open, setOpen, add, setQty, remove, subtotal } = useCart();
   const { show } = useToast();
+  const [mounted, setMounted] = useState(open);
+  const [entered, setEntered] = useState(false);
   const shipping = shippingFor(subtotal);
   const remaining = Math.max(0, FREE_SHIPPING_AT - subtotal);
   const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_AT) * 100));
@@ -25,12 +28,25 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
     .filter((u) => !items.some((item) => item.productId === u.productId) && u.stock > 0)
     .slice(0, 2);
 
-  if (!open) return null;
+  useEffect(() => {
+    if (open) {
+      setMounted(true);
+      const id = window.requestAnimationFrame(() => setEntered(true));
+      return () => window.cancelAnimationFrame(id);
+    }
+    setEntered(false);
+    const timer = window.setTimeout(() => setMounted(false), 260);
+    return () => window.clearTimeout(timer);
+  }, [open]);
+
+  if (!mounted) return null;
 
   return (
     <div className="fixed inset-0 z-50">
       <button
-        className="absolute inset-0 bg-on-surface/40 backdrop-blur-[1px] transition-opacity duration-surface-enter"
+        className={`absolute inset-0 bg-on-surface/40 backdrop-blur-[1px] transition-opacity duration-surface-enter ease-surface-enter ${
+          entered ? "opacity-100" : "opacity-0"
+        }`}
         aria-label="Close bag"
         onClick={() => setOpen(false)}
       />
@@ -38,7 +54,9 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
         role="dialog"
         aria-modal="true"
         aria-labelledby="cart-drawer-title"
-        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant bg-surface-lowest text-on-surface shadow-sheet duration-surface-enter ease-surface-enter"
+        className={`absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant bg-surface-lowest text-on-surface shadow-sheet transition-transform duration-surface-enter ease-surface-enter ${
+          entered ? "translate-x-0" : "translate-x-full"
+        }`}
       >
         <header className="flex items-start justify-between gap-3 border-b border-outline-variant px-4 py-gutter-md sm:items-center sm:px-gutter-lg">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2 sm:gap-gutter-sm">

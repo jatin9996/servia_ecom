@@ -1,55 +1,67 @@
-import { cookies } from "next/headers";
-import { SignJWT, jwtVerify } from "jose";
+import {
+  clearAuthCookies,
+  getAccessToken,
+  nestFetch,
+  setAuthCookies,
+} from "@/lib/nest";
 
 export type SessionUser = {
   sub: string;
   email: string;
   name: string;
   role: "ADMIN" | "CUSTOMER";
+  points?: number;
 };
 
-function secret() {
-  return new TextEncoder().encode(process.env.JWT_SECRET || "seravia-dev-secret-change-before-production");
-}
-
-export async function signSession(user: SessionUser) {
-  return new SignJWT(user)
-    .setProtectedHeader({ alg: "HS256" })
-    .setSubject(user.sub)
-    .setIssuedAt()
-    .setExpirationTime("7d")
-    .sign(secret());
-}
-
 export async function readSession(): Promise<SessionUser | null> {
-  const token = (await cookies()).get("seravia_session")?.value;
+  const token = await getAccessToken();
   if (!token) return null;
-  try {
-    const { payload } = await jwtVerify(token, secret());
-    if (!payload.sub || typeof payload.email !== "string" || typeof payload.name !== "string") return null;
-    const role = payload.role === "ADMIN" ? "ADMIN" : "CUSTOMER";
-    return { sub: payload.sub, email: payload.email, name: payload.name, role };
-  } catch {
-    return null;
-  }
+  const result = await nestFetch<{
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: "ADMIN" | "CUSTOMER";
+      points: number;
+    };
+  }>("/auth/me", { auth: true });
+  if (!result.ok) return null;
+  return {
+    sub: result.data.user.id,
+    email: result.data.user.email,
+    name: result.data.user.name,
+    role: result.data.user.role,
+    points: result.data.user.points,
+  };
 }
 
-export async function setSessionCookie(token: string) {
-  const jar = await cookies();
-  jar.set("seravia_session", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    path: "/",
-    maxAge: 60 * 60 * 24 * 7,
-    secure: process.env.NODE_ENV === "production",
-  });
+export async function setSessionFromTokens(
+  accessToken: string,
+  refreshToken: string,
+) {
+  await setAuthCookies(accessToken, refreshToken);
 }
 
 export async function clearSessionCookie() {
-  const jar = await cookies();
-  jar.set("seravia_session", "", { httpOnly: true, sameSite: "lax", path: "/", maxAge: 0 });
+  const refresh = await (await import("@/lib/nest")).getRefreshToken();
+  if (refresh) {
+    await nestFetch("/auth/logout", {
+      method: "POST",
+      body: JSON.stringify({ refreshToken: refresh }),
+    }).catch(() => null);
+  }
+  await clearAuthCookies();
 }
 
 export function jsonError(message: string, status = 400) {
   return Response.json({ error: message }, { status });
+}
+
+/** @deprecated kept for compatibility — prefer Nest tokens */
+export async function signSession(_user: SessionUser) {
+  return "";
+}
+
+export async function setSessionCookie(_token: string) {
+  // no-op: Nest tokens are set via setSessionFromTokens
 }

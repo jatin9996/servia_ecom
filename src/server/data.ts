@@ -1,0 +1,418 @@
+import type {
+  Address,
+  Coupon,
+  Inquiry,
+  Order,
+  Product,
+  Review,
+  User,
+} from "@/lib/types";
+import { asDates, nestFetch } from "@/lib/nest";
+
+function mapProduct(raw: Product & { createdAt?: string | Date }): Product {
+  const p = asDates(raw);
+  return {
+    ...p,
+    ingredients: (raw.ingredients ?? []).map((ing) => ({ ...ing })),
+  };
+}
+
+function mapOrder(raw: Order & { createdAt?: string | Date }): Order {
+  return {
+    ...asDates(raw),
+    items: raw.items ?? [],
+    address: raw.address,
+  };
+}
+
+export async function listProducts(query: {
+  category?: string;
+  concern?: string;
+  skin?: string;
+  sort?: string;
+  q?: string;
+  limit?: number;
+  page?: number;
+  admin?: boolean;
+} = {}) {
+  const params = new URLSearchParams();
+  if (query.category) params.set("category", query.category);
+  if (query.concern) params.set("concern", query.concern);
+  if (query.skin) params.set("skin", query.skin);
+  if (query.sort) params.set("sort", query.sort);
+  if (query.q) params.set("q", query.q);
+  params.set("limit", String(query.limit ?? 100));
+  params.set("page", String(query.page ?? 1));
+  const path = query.admin
+    ? `/admin/products?${params}`
+    : `/products?${params}`;
+  const result = await nestFetch<Product[]>(path, {
+    auth: Boolean(query.admin),
+  });
+  if (!result.ok) return [] as Product[];
+  return result.data.map(mapProduct);
+}
+
+export async function getProductBySlug(slug: string) {
+  const result = await nestFetch<Product>(`/products/${slug}`);
+  if (!result.ok) return null;
+  return mapProduct(result.data);
+}
+
+export async function getProductById(id: string) {
+  const result = await nestFetch<Product>(`/admin/products/${id}`, {
+    auth: true,
+  });
+  if (!result.ok) return null;
+  return mapProduct(result.data);
+}
+
+export async function listReviewsForSlug(slug: string) {
+  const result = await nestFetch<Review[]>(
+    `/products/${slug}/reviews?limit=50`,
+  );
+  if (!result.ok) {
+    return {
+      reviews: [] as Review[],
+      ratingBreakdown: { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+      ratingCount: 0,
+      ratingAvg: 0,
+    };
+  }
+  const meta = result.meta ?? {};
+  return {
+    reviews: result.data.map((r) => ({
+      ...asDates(r),
+      photos: r.photos ?? [],
+    })),
+    ratingBreakdown: (meta.ratingBreakdown as {
+      5: number;
+      4: number;
+      3: number;
+      2: number;
+      1: number;
+    }) ?? { 5: 0, 4: 0, 3: 0, 2: 0, 1: 0 },
+    ratingCount: Number(meta.ratingCount ?? result.data.length),
+    ratingAvg: Number(meta.ratingAvg ?? 0),
+  };
+}
+
+export async function getOrderByNumber(orderNumber: string, email?: string) {
+  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+  const result = await nestFetch<Order>(`/orders/${orderNumber}${qs}`, {
+    optionalAuth: true,
+  });
+  if (!result.ok) return null;
+  return mapOrder(result.data);
+}
+
+export async function myOrders() {
+  const result = await nestFetch<Order[]>("/account/orders?limit=20", {
+    auth: true,
+  });
+  if (!result.ok) return [] as Order[];
+  return result.data.map(mapOrder);
+}
+
+export async function meProfile() {
+  const result = await nestFetch<{
+    user: {
+      id: string;
+      email: string;
+      name: string;
+      role: "ADMIN" | "CUSTOMER";
+      points: number;
+    };
+    addresses: User["addresses"];
+  }>("/auth/me", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function adminDashboard() {
+  return nestFetch<{
+    kpis: {
+      revenue: number;
+      openOrders: number;
+      customers: number;
+      lowStock: number;
+    };
+    revenueByDay: { label: string; date: string; total: number }[];
+    recentOrders: Order[];
+    lowStockProducts: {
+      id: string;
+      name: string;
+      sku: string;
+      stock: number;
+    }[];
+    recentInquiries: Inquiry[];
+  }>("/admin/dashboard/summary", { auth: true });
+}
+
+export async function adminOrders() {
+  const result = await nestFetch<Order[]>("/admin/orders?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) return [] as Order[];
+  return result.data.map(mapOrder);
+}
+
+export async function adminOrder(id: string) {
+  const result = await nestFetch<Order>(`/admin/orders/${id}`, { auth: true });
+  if (!result.ok) return null;
+  return mapOrder(result.data);
+}
+
+export async function adminCustomers() {
+  const result = await nestFetch<
+    {
+      id: string;
+      name: string;
+      email: string;
+      phone: string | null;
+      points: number;
+      orderCount: number;
+      createdAt: string;
+    }[]
+  >("/admin/customers?limit=100", { auth: true });
+  if (!result.ok) return [];
+  return result.data;
+}
+
+export async function adminCoupons() {
+  const result = await nestFetch<Coupon[]>("/admin/coupons?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) return [] as Coupon[];
+  return result.data.map((c) => ({
+    ...c,
+    expiresAt: c.expiresAt ? new Date(c.expiresAt) : null,
+    createdAt: new Date(c.createdAt),
+  }));
+}
+
+export async function adminReviews() {
+  const result = await nestFetch<
+    (Review & { product: { id: string; name: string; slug: string } })[]
+  >("/admin/reviews?limit=100", { auth: true });
+  if (!result.ok) return [];
+  return result.data.map((r) => ({ ...asDates(r), product: r.product }));
+}
+
+export async function adminInquiries() {
+  const result = await nestFetch<Inquiry[]>("/admin/inquiries?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) return [] as Inquiry[];
+  return result.data.map((i) => asDates(i));
+}
+
+export async function listAddresses() {
+  const result = await nestFetch<Address[]>("/account/addresses", { auth: true });
+  if (!result.ok) return [] as Address[];
+  return result.data;
+}
+
+export type InvoiceDocument = {
+  invoiceNumber: string;
+  issuedAt: string;
+  pdfUrl: string | null;
+  orderNumber: string;
+  email: string;
+  hsn: string;
+  subtotal: number;
+  discount: number;
+  shipping: number;
+  gstAmount: number;
+  total: number;
+  billTo: {
+    fullName: string;
+    phone: string;
+    line1: string;
+    line2?: string | null;
+    city: string;
+    state: string;
+    pincode: string;
+  } | null;
+  items: { name: string; qty: number; price: number; hsn: string; lineTotal: number }[];
+};
+
+export async function getInvoice(orderNumber: string, email?: string) {
+  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+  const result = await nestFetch<InvoiceDocument>(
+    `/orders/${encodeURIComponent(orderNumber)}/invoice${qs}`,
+    { optionalAuth: true },
+  );
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export type Serviceability = {
+  serviceable: boolean;
+  courier: string;
+  etaDays: string;
+  freight: number;
+};
+
+export async function checkServiceability(pincode: string) {
+  const result = await nestFetch<Serviceability>(
+    `/shipping/serviceability?pincode=${encodeURIComponent(pincode)}`,
+  );
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export type ShipmentRow = {
+  id: string;
+  orderId: string;
+  awb: string | null;
+  courierName: string | null;
+  status: string;
+  trackingUrl?: string | null;
+  freightCharge?: number;
+  createdAt?: string;
+  order?: { orderNumber: string; email: string; status: string };
+  events?: { id: string; status: string; message?: string | null; occurredAt: string }[];
+};
+
+export async function listShipments() {
+  const result = await nestFetch<ShipmentRow[]>(
+    "/admin/shipping/shipments?limit=100",
+    { auth: true },
+  );
+  if (!result.ok) return [] as ShipmentRow[];
+  return result.data;
+}
+
+export type TrackingView = {
+  awb: string;
+  status: string;
+  courierName: string | null;
+  trackingUrl: string | null;
+  freightCharge: number;
+  orderNumber: string;
+  orderStatus: string;
+  destination: { city: string; pincode: string } | null;
+  events: {
+    id: string;
+    status: string;
+    location?: string | null;
+    message?: string | null;
+    occurredAt: string;
+  }[];
+};
+
+export async function trackShipment(awb: string) {
+  const result = await nestFetch<TrackingView>(
+    `/shipping/track/${encodeURIComponent(awb)}`,
+  );
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export type ReturnRow = {
+  id: string;
+  orderId: string;
+  reason: string;
+  status: string;
+  adminNote: string | null;
+  createdAt: string | Date;
+  order: {
+    id: string;
+    orderNumber: string;
+    email: string;
+    total: number;
+    status: string;
+    paymentStatus: string;
+  };
+  user: { id: string; name: string; email: string } | null;
+};
+
+export async function listReturns() {
+  const result = await nestFetch<ReturnRow[]>("/admin/returns?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) return [] as ReturnRow[];
+  return result.data.map((row) => ({
+    ...row,
+    createdAt: new Date(row.createdAt),
+  }));
+}
+
+export type CmsPage = {
+  slug: string;
+  title: string;
+  body: string;
+  published: boolean;
+  updatedAt?: string;
+};
+
+export async function getCmsPage(slug: string) {
+  const result = await nestFetch<CmsPage>(`/pages/${encodeURIComponent(slug)}`);
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export type NotificationRow = {
+  id: string;
+  channel: string;
+  template: string;
+  to: string;
+  subject: string | null;
+  body: string;
+  status: string;
+  createdAt: Date;
+};
+
+export async function listNotifications() {
+  const result = await nestFetch<
+    (Omit<NotificationRow, "createdAt"> & { createdAt: string })[]
+  >("/admin/notifications?limit=50", { auth: true });
+  if (!result.ok) return [] as NotificationRow[];
+  return result.data.map((row) => ({
+    ...row,
+    createdAt: new Date(row.createdAt),
+  }));
+}
+
+export type LedgerView = {
+  productId: string;
+  sku: string;
+  name: string;
+  stock: number;
+  reservedStock: number;
+  entries: {
+    id: string;
+    type: string;
+    qty: number;
+    balance: number;
+    reason: string | null;
+    createdAt: Date;
+  }[];
+};
+
+export async function inventoryLedger(productId: string) {
+  const result = await nestFetch<{
+    productId: string;
+    sku: string;
+    name: string;
+    stock: number;
+    reservedStock: number;
+    entries: {
+      id: string;
+      type: string;
+      qty: number;
+      balance: number;
+      reason: string | null;
+      createdAt: string;
+    }[];
+  }>(`/admin/inventory/${productId}/ledger`, { auth: true });
+  if (!result.ok) return null;
+  return {
+    ...result.data,
+    entries: result.data.entries.map((entry) => ({
+      ...entry,
+      createdAt: new Date(entry.createdAt),
+    })),
+  } satisfies LedgerView;
+}

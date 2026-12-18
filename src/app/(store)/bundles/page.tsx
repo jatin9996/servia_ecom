@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { store } from "@/lib/store";
 import { BUNDLES } from "@/lib/bundles";
+import { listProducts } from "@/server/data";
 import { toCard } from "@/lib/dto";
 import { BundleCard } from "@/components/product/bundle-card";
 
@@ -13,12 +13,9 @@ export const metadata: Metadata = {
     "Dermatologist-paired skincare bundles for pigmentation, acne, and barrier repair.",
 };
 
-export default function BundlesPage() {
-  const bySlug = new Map(
-    store.products
-      .filter((product) => product.active)
-      .map((product) => [product.slug, toCard(product)])
-  );
+export default async function BundlesPage() {
+  const products = await listProducts();
+  const bySlug = new Map(products.map((product) => [product.slug, toCard(product)]));
 
   const kits = BUNDLES.map((bundle) => ({
     ...bundle,

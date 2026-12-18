@@ -20,7 +20,15 @@ export function Header() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<CardProduct[]>([]);
   const [searchFocused, setSearchFocused] = useState(false);
+  const [bagPulse, setBagPulse] = useState(false);
   const router = useRouter();
+
+  useEffect(() => {
+    if (count < 1) return;
+    setBagPulse(true);
+    const timer = window.setTimeout(() => setBagPulse(false), 420);
+    return () => window.clearTimeout(timer);
+  }, [count]);
 
   useEffect(() => {
     const trimmed = query.trim();
@@ -216,10 +224,17 @@ export function Header() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-primary px-2.5 py-2 text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-gutter-sm sm:px-gutter-md sm:py-2.5"
+            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-primary px-2.5 py-2 text-primary-on transition-all duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-gutter-sm sm:px-gutter-md sm:py-2.5 ${
+              bagPulse ? "scale-105 shadow-sheet" : "scale-100"
+            }`}
             aria-label={`Open bag with ${count} items`}
           >
-            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+            <span
+              className={`material-symbols-outlined text-title-md transition-transform duration-state-change ${
+                bagPulse ? "scale-110" : "scale-100"
+              }`}
+              aria-hidden="true"
+            >
               shopping_bag
             </span>
             <span className="hidden font-label text-label-lg tabular-nums sm:inline">

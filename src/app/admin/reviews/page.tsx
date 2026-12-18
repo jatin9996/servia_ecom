@@ -1,12 +1,8 @@
-import { store } from "@/lib/store";
 import { ReviewToggle } from "@/components/admin/review-toggle";
+import { adminReviews } from "@/server/data";
 
 export default async function ReviewsPage() {
-  const productById = new Map(store.products.map((product) => [product.id, product]));
-  const reviews = store.reviews
-    .filter((review) => productById.has(review.productId))
-    .sort((a, b) => b.createdAt.getTime() - a.createdAt.getTime())
-    .map((review) => ({ ...review, product: productById.get(review.productId)! }));
+  const reviews = await adminReviews();
 
   return (
     <div className="flex flex-col gap-gutter-lg">

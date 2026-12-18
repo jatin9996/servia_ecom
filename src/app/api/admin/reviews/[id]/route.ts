@@ -1,18 +1,16 @@
-import { z } from "zod";
-import { recalculateProductRating, store } from "@/lib/store";
-import { jsonError } from "@/lib/auth";
-import { requireAdmin } from "@/server/admin";
+import { nestFetch, jsonError } from "@/lib/nest";
 
-const schema = z.object({ published: z.boolean() });
-
-export async function PATCH(request: Request, context: { params: Promise<{ id: string }> }) {
-  if (!(await requireAdmin())) return jsonError("Admin only.", 401);
+export async function PATCH(
+  request: Request,
+  context: { params: Promise<{ id: string }> },
+) {
   const { id } = await context.params;
-  const parsed = schema.safeParse(await request.json().catch(() => null));
-  if (!parsed.success) return jsonError("Missing status.");
-  const review = store.reviews.find((item) => item.id === id);
-  if (!review) return jsonError("Review not found.", 404);
-  review.published = parsed.data.published;
-  recalculateProductRating(review.productId);
-  return Response.json({ ok: true });
+  const body = await request.json().catch(() => null);
+  const result = await nestFetch<{ ok: boolean }>(`/admin/reviews/${id}`, {
+    method: "PATCH",
+    body: JSON.stringify(body),
+    auth: true,
+  });
+  if (!result.ok) return jsonError(result.error, result.status);
+  return Response.json(result.data);
 }
