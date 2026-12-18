@@ -1,43 +1,133 @@
 import Link from "next/link";
+import { LandingNewsletter } from "@/components/home/landing-newsletter";
+import { BRAND } from "@/lib/brand";
 
-const links = [
-  { href: "/shop", label: "Formulations" },
-  { href: "/routine", label: "Routine Builder" },
-  { href: "/#doctors", label: "Clinical Advisory" },
-  { href: "/contact", label: "Contact" },
-  { href: "/shipping", label: "Shipping" },
-  { href: "/returns", label: "Returns" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/faq", label: "FAQ" },
+const quickLinks = [
+  { href: "/", label: "Home" },
+  { href: "/shop", label: "Shop" },
+  { href: "/about", label: "About Us" },
+  { href: "/why-seravia", label: "Why Seravia" },
+  { href: "/guide", label: "Skincare Guide" },
+  { href: "/contact", label: "Contact Us" },
+] as const;
+
+const supportLinks = [
+  { href: "/faq", label: "FAQs" },
+  { href: "/track-order", label: "Track Order" },
+  { href: "/shipping", label: "Shipping & Delivery" },
+  { href: "/returns", label: "Returns & Refunds" },
+  { href: "/contact", label: "Contact Support" },
+] as const;
+
+const legalLinks = [
+  { href: "/privacy", label: "Privacy Policy" },
+  { href: "/terms", label: "Terms & Conditions" },
+  { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
 export function Footer() {
   return (
     <footer className="mt-section-md border-t border-outline-variant bg-surface-low">
-      <div className="page flex flex-col items-start justify-between gap-gutter-lg py-gutter-xl md:flex-row md:items-center">
-        <div className="flex flex-col gap-gutter-xs">
-          <span className="font-title text-title-md text-primary">SERAVIA</span>
-          <p className="font-label text-label-sm text-on-surface-variant">
-            Physician-developed clinical skincare · Made for Indian skin · Dermatologist tested
-            &amp; fragrance-free.
+      <div className="page grid gap-gutter-xl py-gutter-xl md:grid-cols-2 lg:grid-cols-12">
+        <div className="flex flex-col gap-3 lg:col-span-4">
+          <span className="font-title text-title-md text-primary">{BRAND.name.toUpperCase()}</span>
+          <p className="font-label text-label-sm text-secondary">{BRAND.tagline}</p>
+          <p className="max-w-sm font-body text-sm text-pretty text-on-surface-variant">
+            Thoughtful skincare. Everyday confidence. Discover a considered approach to skincare
+            with Seravia Lifesciences — products designed to complement your everyday skincare
+            journey.
           </p>
           <p className="font-label text-label-sm text-on-surface-variant/80">
             Seravia products are cosmetics and are not intended to diagnose, treat or cure any
             disease.
           </p>
+          <a
+            href={`mailto:${BRAND.supportEmail}`}
+            className="font-label text-label-sm text-primary underline underline-offset-4"
+          >
+            {BRAND.supportEmail}
+          </a>
         </div>
 
-        <div className="grid w-full grid-cols-2 gap-x-4 gap-y-3 sm:flex sm:w-auto sm:flex-wrap sm:items-center sm:gap-gutter-lg">
-          {links.map((link) => (
-            <Link
-              key={link.href}
-              href={link.href}
-              className="font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
-            >
-              {link.label}
-            </Link>
-          ))}
+        <div className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:col-span-5">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+              Quick links
+            </p>
+            <ul className="mt-3 space-y-2">
+              {quickLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+              Support
+            </p>
+            <ul className="mt-3 space-y-2">
+              {supportLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+              Legal
+            </p>
+            <ul className="mt-3 space-y-2">
+              {legalLinks.map((link) => (
+                <li key={link.href}>
+                  <Link
+                    href={link.href}
+                    className="font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+                  >
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </div>
+
+        <div className="lg:col-span-3">
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+            Newsletter
+          </p>
+          <h2 className="mt-2 font-title text-title-md text-on-surface">
+            Stay connected with Seravia.
+          </h2>
+          <p className="mt-2 font-body text-sm text-pretty text-on-surface-variant">
+            Get the latest product updates, skincare insights and exclusive news delivered to your
+            inbox.
+          </p>
+          <div className="mt-3 [&_button]:w-full [&_form]:max-w-none [&_form]:flex-col">
+            <LandingNewsletter />
+          </div>
+        </div>
+      </div>
+
+      <div className="border-t border-outline-variant">
+        <div className="page flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
+          <p className="font-label text-label-sm text-on-surface-variant">
+            © {BRAND.copyrightYear} {BRAND.name}. All Rights Reserved.
+          </p>
+          <p className="font-label text-label-sm text-on-surface-variant/80">
+            Follow Seravia on social when profiles go live.
+          </p>
         </div>
       </div>
     </footer>

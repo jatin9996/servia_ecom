@@ -9,9 +9,9 @@ type Ingredient = {
 };
 
 const tabs = [
-  { id: "actives", label: "Active Ingredients" },
-  { id: "layering", label: "How to Layer" },
-  { id: "doctor", label: "Clinical Note" },
+  { id: "actives", label: "What's Inside" },
+  { id: "layering", label: "How to Use" },
+  { id: "doctor", label: "Care Note" },
 ] as const;
 
 type TabId = (typeof tabs)[number]["id"];
@@ -33,7 +33,7 @@ export function ClinicalDossier({
     <div className="rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
       <div
         role="tablist"
-        aria-label="Clinical formulation details"
+        aria-label="Product details"
         className="flex flex-wrap items-center gap-gutter-sm border-b border-outline-variant pb-gutter-lg"
       >
         {tabs.map((item) => {
@@ -59,6 +59,10 @@ export function ClinicalDossier({
 
       {tab === "actives" ? (
         <div role="tabpanel" className="flex flex-col gap-gutter-md pt-gutter-lg">
+          <p className="font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
+            Discover the ingredients that make up this product and their role in your skincare
+            routine.
+          </p>
           {ingredients.map((item) => (
             <div
               key={item.name}
@@ -80,10 +84,13 @@ export function ClinicalDossier({
         <div role="tabpanel" className="pt-gutter-lg">
           <div className="rounded-lg border border-outline-variant bg-surface-lowest p-gutter-md">
             <span className="font-mono text-mono-sm text-secondary">
-              APPLICATION · {whenToUse.toUpperCase()}
+              MAKE IT PART OF YOUR ROUTINE · {whenToUse.toUpperCase()}
             </span>
-            <p className="mt-1 font-body text-body-md text-pretty text-on-surface-variant">
+            <p className="mt-2 font-body text-body-md text-pretty text-on-surface-variant">
               {howToUse}
+            </p>
+            <p className="mt-3 font-label text-label-sm text-on-surface-variant">
+              Always follow the directions on the product packaging.
             </p>
           </div>
         </div>
@@ -92,7 +99,7 @@ export function ClinicalDossier({
       {tab === "doctor" ? (
         <div role="tabpanel" className="pt-gutter-lg">
           <div className="rounded-lg border border-outline-variant bg-surface-lowest p-gutter-md">
-            <span className="font-mono text-mono-sm text-secondary">FORMULATOR&apos;S NOTE</span>
+            <span className="font-mono text-mono-sm text-secondary">THOUGHTFUL GUIDANCE</span>
             <p className="mt-2 font-body text-body-md text-pretty text-on-surface-variant">
               “{doctorNote}”
             </p>

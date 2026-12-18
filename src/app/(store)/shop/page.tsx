@@ -8,7 +8,11 @@ import { RecentlyViewed } from "@/components/product/recently-viewed";
 
 export const dynamic = "force-dynamic";
 
-export const metadata: Metadata = { title: "Shop" };
+export const metadata: Metadata = {
+  title: "Shop",
+  description:
+    "Discover Seravia Lifesciences skincare essentials. Explore products that complement your everyday routine.",
+};
 
 function one(value: string | string[] | undefined) {
   return Array.isArray(value) ? value[0] : value;
@@ -51,19 +55,20 @@ export default async function ShopPage({
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
       <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
         <div className="flex flex-col gap-1">
-          <span className="font-mono text-mono-sm text-secondary">CLINICAL CATALOG</span>
+          <span className="font-mono text-mono-sm text-secondary">SHOP</span>
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
               <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
-                Shop all formulations
+                Discover skincare that fits your everyday.
               </h1>
               <p className="mt-2 max-w-xl font-body text-body-md text-on-surface-variant">
-                Named actives, disclosed concentrations, fragrance-free vehicles built for Indian
-                skin and humidity.
+                Explore our collection of skincare essentials and find products that complement your
+                personal routine. Every skincare journey begins with understanding what your skin
+                needs.
               </p>
             </div>
             <Link href="/routine" className="btn-line w-full text-label-sm sm:w-auto">
-              Not sure? Build your routine →
+              Build your skincare routine →
             </Link>
           </div>
         </div>
@@ -112,7 +117,7 @@ export default async function ShopPage({
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
-              Concern:
+              Skin concern:
             </span>
             {CONCERNS.map((item) => {
               const active = concern === item.slug;
@@ -169,10 +174,10 @@ export default async function ShopPage({
             Sort:
           </span>
           {[
-            ["featured", "Featured"],
-            ["price-asc", "Price ↑"],
-            ["price-desc", "Price ↓"],
-            ["rating", "Top rated"],
+            ["featured", "Featured products"],
+            ["price-asc", "Price: Low to High"],
+            ["price-desc", "Price: High to Low"],
+            ["rating", "Customer ratings"],
           ].map(([key, label]) => (
             <Link
               key={key}
@@ -192,7 +197,7 @@ export default async function ShopPage({
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">
           <span className="font-mono text-mono-sm uppercase tabular-nums text-on-surface-variant">
-            Showing {sorted.length} {sorted.length === 1 ? "formulation" : "formulations"}
+            Showing {sorted.length} {sorted.length === 1 ? "product" : "products"}
           </span>
           {category ? (
             <Link
@@ -232,17 +237,18 @@ export default async function ShopPage({
       {sorted.length === 0 ? (
         <div className="rounded-xl border border-outline-variant bg-surface-low p-10 text-center">
           <p className="font-headline text-headline-md text-on-surface">
-            No formulas match those exact filters.
+            Nothing to show just yet.
           </p>
           <p className="mt-2 font-body text-body-md text-on-surface-variant">
-            Try removing one filter or browse our full range.
+            We couldn&apos;t find products matching your current selection. Try adjusting your
+            filters to discover more skincare essentials.
           </p>
           <Link href="/shop" className="btn mt-6">
-            View all formulas
+            Clear all filters
           </Link>
         </div>
       ) : (
-        <div className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="seravia-stagger grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
           {sorted.map((product) => (
             <ProductCard key={product.id} product={toCard(product)} />
           ))}

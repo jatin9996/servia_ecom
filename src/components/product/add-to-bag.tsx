@@ -22,7 +22,7 @@ export function AddToBag({
 
   function triggerAdd(amount: number) {
     add(product, amount);
-    show(`Added ${product.name} to bag`);
+    show(`Added ${product.name} to cart`);
     setAdded(true);
     window.setTimeout(() => setAdded(false), 1600);
   }
@@ -56,7 +56,7 @@ export function AddToBag({
         disabled={soldOut}
         onClick={() => triggerAdd(1)}
       >
-        {soldOut ? "Sold out" : added ? "Added to bag ✓" : "Add to bag"}
+        {soldOut ? "Currently unavailable" : added ? "Added to cart ✓" : "Add to cart"}
       </button>
     );
   }
@@ -65,7 +65,7 @@ export function AddToBag({
     return (
       <div className="space-y-3">
         <button type="button" className="btn w-full" disabled>
-          Currently out of stock
+          This product is currently sold out.
         </button>
         <form
           onSubmit={requestRestock}
@@ -128,17 +128,17 @@ export function AddToBag({
           }`}
           onClick={() => triggerAdd(qty)}
         >
-          {added ? "Added to bag ✓" : "Add to bag"}
+          {added ? "Added to cart ✓" : "Add to cart"}
         </button>
       </div>
       {product.stock > 0 && product.stock < 8 ? (
         <p className="font-label text-label-sm text-secondary">
-          Low batch stock: only {product.stock} units remaining.
+          Only {product.stock} left in stock.
         </p>
       ) : null}
       {added ? (
         <p className="font-label text-label-sm text-success">
-          Added to your bag — open the bag drawer to review or checkout.
+          Added to your cart — open the cart to review or checkout.
         </p>
       ) : null}
     </div>

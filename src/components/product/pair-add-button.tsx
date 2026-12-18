@@ -14,11 +14,11 @@ export function PairAddButton({ product }: { product: Omit<BagItem, "qty"> }) {
       disabled={soldOut}
       onClick={() => {
         add(product, 1);
-        show(`Added ${product.name} to bag`);
+        show(`Added ${product.name} to cart`);
       }}
       className="inline-flex items-center justify-center rounded bg-primary px-gutter-md py-2.5 font-label text-label-lg text-primary-on transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:bg-on-surface-variant"
     >
-      {soldOut ? "Sold out" : "Add to bag"}
+      {soldOut ? "Currently unavailable" : "Add to cart"}
     </button>
   );
 }

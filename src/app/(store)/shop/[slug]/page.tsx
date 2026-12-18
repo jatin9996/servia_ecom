@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryName, concernBySlug } from "@/lib/catalog";
+import { CATEGORY_FORM } from "@/lib/brand";
 import { getProductBySlug, listProducts, listReviewsForSlug } from "@/server/data";
 import { FREE_SHIPPING_AT, inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
@@ -133,7 +134,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
               arrow_back
             </span>
-            All Formulations
+            Shop
           </Link>
           {primaryConcern ? (
             <>
@@ -191,7 +192,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                   </a>
                 ) : (
                   <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
-                    New formula
+                    New arrival
                   </span>
                 )}
               </div>
@@ -206,23 +207,41 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
 
               <p className="font-body text-body-lg text-pretty text-on-surface-variant">
-                {product.description}
+                Discover {product.name}, thoughtfully selected to complement your everyday skincare
+                routine. {product.concernLine}
               </p>
             </div>
 
-            <div className="grid grid-cols-2 gap-gutter-sm md:grid-cols-4">
+            <div className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3">
               {[
-                { label: "Volume", value: product.size },
-                { label: "Fragrance", value: "0.0%" },
-                { label: "Use", value: product.whenToUse },
-                { label: "SKU", value: product.sku },
+                { label: "Product type", value: categoryName(product.category) },
+                {
+                  label: "Suitable for",
+                  value: product.skinTypes.length ? product.skinTypes.join(", ") : "See details",
+                },
+                {
+                  label: "Key ingredients",
+                  value: product.ingredients
+                    .slice(0, 3)
+                    .map((item) => item.name)
+                    .join(", "),
+                },
+                { label: "Net quantity", value: product.size },
+                {
+                  label: "Form",
+                  value: CATEGORY_FORM[product.category] ?? categoryName(product.category),
+                },
+                {
+                  label: "Skin concern",
+                  value: primaryConcern?.name ?? "Everyday care",
+                },
               ].map((spec) => (
                 <div
                   key={spec.label}
                   className="rounded-lg border border-outline-variant bg-surface-low p-2.5 sm:p-3"
                 >
                   <p className="font-label text-label-sm text-on-surface-variant">{spec.label}</p>
-                  <p className="mt-0.5 truncate font-mono text-mono-sm tabular-nums text-on-surface sm:text-mono-md">
+                  <p className="mt-0.5 line-clamp-2 font-mono text-mono-sm text-on-surface sm:text-mono-md">
                     {spec.value}
                   </p>
                 </div>
@@ -257,13 +276,13 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <AddToBag product={toCard(product)} />
               <p className="mt-3 font-label text-label-sm text-on-surface-variant">
                 {product.price >= FREE_SHIPPING_AT
-                  ? "Qualifies for free clinical shipping across India."
+                  ? "Qualifies for free shipping across serviceable locations in India."
                   : `Free shipping on orders above ${inr(FREE_SHIPPING_AT)} · Cash on Delivery available.`}
               </p>
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {["Fragrance-free", "Dispatched in 24h", "7-day returns", "UPI & COD"].map(
+              {["Secure payments", "Dispatched same day*", "7-day returns", "UPI & COD"].map(
                 (badge) => (
                   <div
                     key={badge}
@@ -274,6 +293,41 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 )
               )}
             </div>
+            <p className="font-label text-label-sm text-on-surface-variant">
+              *Orders placed before 2:00 pm IST on working days, subject to stock.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      <section className="page py-section-md">
+        <div className="grid gap-gutter-xl lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <p className="font-mono text-mono-sm text-secondary">ABOUT THE PRODUCT</p>
+            <h2 className="mt-2 font-headline text-[1.35rem] leading-snug text-on-surface sm:text-[1.55rem]">
+              A little more care for your everyday routine.
+            </h2>
+            <p className="mt-4 font-body text-body-md text-pretty text-on-surface-variant">
+              {product.description}
+            </p>
+            <p className="mt-3 font-body text-body-md text-pretty text-on-surface-variant">
+              Whether you are refreshing your existing routine or exploring something new, discover
+              how {product.name} can complement your everyday skincare choices.
+            </p>
+          </div>
+          <div className="lg:col-span-5">
+            <p className="font-mono text-mono-sm text-secondary">WHY YOU&apos;LL LOVE IT</p>
+            <h2 className="mt-2 font-title text-title-lg text-on-surface">Key points</h2>
+            <ul className="mt-4 space-y-3">
+              {product.ingredients.slice(0, 4).map((item) => (
+                <li key={item.name} className="border-t border-outline-variant pt-3">
+                  <p className="font-label text-label-lg text-on-surface">
+                    {item.concentration} {item.name}
+                  </p>
+                  <p className="mt-1 font-body text-sm text-on-surface-variant">{item.benefit}</p>
+                </li>
+              ))}
+            </ul>
           </div>
         </div>
       </section>
@@ -295,15 +349,52 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
           <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl lg:col-span-5">
             <div>
-              <span className="font-mono text-mono-sm text-secondary">FORMULATOR&apos;S NOTE</span>
-              <h2 className="mt-1 font-title text-title-lg text-on-surface">Clinical rationale</h2>
-              <p className="font-label text-label-sm text-on-surface-variant">
-                Board-certified dermatology · Fragrance-free
-              </p>
+              <span className="font-mono text-mono-sm text-secondary">PRODUCT DETAILS</span>
+              <h2 className="mt-1 font-title text-title-lg text-on-surface">What to know</h2>
             </div>
-            <p className="font-body text-body-md text-pretty text-on-surface-variant">
-              “{product.doctorNote}”
-            </p>
+            <dl className="space-y-3 font-body text-sm text-on-surface-variant">
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">Directions</dt>
+                <dd className="mt-1">{product.howToUse}</dd>
+              </div>
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">When to use</dt>
+                <dd className="mt-1">{product.whenToUse}</dd>
+              </div>
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">Net quantity</dt>
+                <dd className="mt-1">{product.size}</dd>
+              </div>
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">SKU</dt>
+                <dd className="mt-1">{product.sku}</dd>
+              </div>
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">Ingredients</dt>
+                <dd className="mt-1">
+                  {product.ingredients
+                    .map((item) => `${item.name} (${item.concentration})`)
+                    .join(" · ")}
+                </dd>
+              </div>
+              <div>
+                <dt className="font-label text-label-sm text-on-surface">
+                  Manufacturer &amp; marketer
+                </dt>
+                <dd className="mt-1">
+                  Refer to the product packaging for manufacturer, marketer, batch, shelf life,
+                  country of origin, warnings and storage instructions.
+                </dd>
+              </div>
+            </dl>
+            {product.doctorNote ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <p className="font-label text-label-sm text-secondary">Care note</p>
+                <p className="mt-2 font-body text-body-md text-pretty text-on-surface-variant">
+                  “{product.doctorNote}”
+                </p>
+              </div>
+            ) : null}
             {product.ratingCount > 0 ? (
               <div className="border-t border-outline-variant pt-gutter-md">
                 <Stars value={product.ratingAvg} count={product.ratingCount} />
@@ -313,14 +404,48 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
+      <section className="border-y border-outline-variant bg-surface-low">
+        <div className="page max-w-3xl py-section-md">
+          <p className="font-mono text-mono-sm text-secondary">FAQ</p>
+          <h2 className="mt-2 font-headline text-[1.35rem] text-on-surface sm:text-[1.55rem]">
+            Common questions
+          </h2>
+          <div className="mt-6 space-y-5">
+            {[
+              {
+                q: "Is this product suitable for all skin types?",
+                a: "Please refer to the product description and ingredient information to determine whether it is suitable for your skin type. Individual experiences may vary.",
+              },
+              {
+                q: "How often should I use this product?",
+                a: "Follow the usage instructions provided on this page and on the product packaging.",
+              },
+              {
+                q: "Can I use it with other skincare products?",
+                a: "Compatibility depends on the ingredients and your existing routine. Review the product instructions before combining products.",
+              },
+              {
+                q: "When should I expect results?",
+                a: "Results vary depending on the product, individual skin characteristics and consistency of use. Avoid expecting guaranteed outcomes.",
+              },
+            ].map((item) => (
+              <div key={item.q}>
+                <h3 className="font-label text-label-lg text-on-surface">{item.q}</h3>
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">{item.a}</p>
+              </div>
+            ))}
+          </div>
+        </div>
+      </section>
+
       {pairs.length > 0 ? (
         <section className="page py-section-md">
           <div className="mb-gutter-lg">
             <h2 className="font-headline text-headline-md text-on-surface">
-              Complete the routine
+              Complete your skincare routine.
             </h2>
             <p className="font-body text-body-md text-on-surface-variant">
-              Dermatologist-recommended companion steps for this formula.
+              Explore other skincare essentials that may complement your product selection.
             </p>
           </div>
           <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2">
@@ -369,7 +494,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       <section id="reviews" className="border-t border-outline-variant bg-surface-low py-section-md">
         <div className="page">
-          <span className="font-mono text-mono-sm text-secondary">WEAR NOTES</span>
+          <span className="font-mono text-mono-sm text-secondary">REVIEWS</span>
           <h2 className="mt-2 font-headline text-headline-md text-on-surface">
             Customer reviews ({reviewPayload.ratingCount || product.reviews.length})
           </h2>
@@ -400,8 +525,10 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
 
       {pairs.length > 0 ? (
         <section className="page py-section-md">
-          <span className="font-mono text-mono-sm text-secondary">MORE FROM THE RANGE</span>
-          <h2 className="mt-2 font-headline text-headline-md text-on-surface">Explore pairs</h2>
+          <span className="font-mono text-mono-sm text-secondary">RELATED PRODUCTS</span>
+          <h2 className="mt-2 font-headline text-headline-md text-on-surface">
+            More from the collection
+          </h2>
           <div className="mt-8 grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((item) => (
               <ProductCard key={item.id} product={toCard(item)} />

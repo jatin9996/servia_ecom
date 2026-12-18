@@ -13,19 +13,30 @@ export function ContactForm() {
     setMessage("");
     setIsError(false);
     const form = new FormData(event.currentTarget);
+    const orderNumber = String(form.get("orderNumber") ?? "").trim();
+    const topic = String(form.get("topic") ?? "General");
+    const bodyMessage = String(form.get("message") ?? "");
     const response = await fetch("/api/contact", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(Object.fromEntries(form.entries())),
+      body: JSON.stringify({
+        name: form.get("name"),
+        email: form.get("email"),
+        phone: form.get("phone") || undefined,
+        topic: orderNumber ? `${topic} · Order ${orderNumber}` : topic,
+        message: bodyMessage,
+      }),
     });
     const data = (await response.json()) as { error?: string };
     setPending(false);
     if (!response.ok) {
       setIsError(true);
-      setMessage(data.error ?? "Could not send that.");
+      setMessage(data.error ?? "We couldn't submit your message. Please check your details and try again.");
       return;
     }
-    setMessage("Received. Our desk will reply by email within one working day.");
+    setMessage(
+      "Thank you for contacting Seravia Lifesciences. Your message has been received. Our team will get back to you as soon as possible.",
+    );
     event.currentTarget.reset();
   }
 
@@ -34,13 +45,13 @@ export function ContactForm() {
       onSubmit={onSubmit}
       className="rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-xl"
     >
-      <span className="font-mono text-mono-sm text-secondary">SEND A NOTE</span>
-      <h2 className="mt-1 font-title text-title-lg text-on-surface">Clinical care inquiry</h2>
-      <label className="label mt-5">Name</label>
+      <span className="font-mono text-mono-sm text-secondary">GET IN TOUCH</span>
+      <h2 className="mt-1 font-title text-title-lg text-on-surface">Send us a message.</h2>
+      <label className="label mt-5">Full name</label>
       <input name="name" required className="field" placeholder="Your full name" />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
-          <label className="label">Email</label>
+          <label className="label">Email address</label>
           <input
             name="email"
             type="email"
@@ -50,22 +61,32 @@ export function ContactForm() {
           />
         </div>
         <div>
-          <label className="label">Phone (optional)</label>
+          <label className="label">Phone number (optional)</label>
           <input name="phone" className="field" placeholder="10-digit mobile" />
         </div>
       </div>
-      <label className="label mt-4">Topic</label>
-      <select name="topic" className="field">
-        {["Order", "Ingredient question", "Routine help", "Wholesale", "Press"].map((topic) => (
-          <option key={topic}>{topic}</option>
-        ))}
-      </select>
-      <label className="label mt-4">Message</label>
+      <div className="mt-4 grid gap-4 sm:grid-cols-2">
+        <div>
+          <label className="label">Order number (optional)</label>
+          <input name="orderNumber" className="field" placeholder="e.g. SRV-1001" />
+        </div>
+        <div>
+          <label className="label">Subject</label>
+          <select name="topic" className="field">
+            {["Order", "Product question", "Routine help", "Returns", "Wholesale", "Press", "Other"].map(
+              (topic) => (
+                <option key={topic}>{topic}</option>
+              ),
+            )}
+          </select>
+        </div>
+      </div>
+      <label className="label mt-4">Your message</label>
       <textarea
         name="message"
         required
         className="field min-h-32"
-        placeholder="Tell us your skin concern or order number…"
+        placeholder="Tell us how we can help…"
       />
       {message ? (
         <p
@@ -77,7 +98,7 @@ export function ContactForm() {
         </p>
       ) : null}
       <button className="btn mt-5 w-full" disabled={pending}>
-        {pending ? "Sending…" : "Submit inquiry"}
+        {pending ? "Sending…" : "Submit message"}
       </button>
     </form>
   );

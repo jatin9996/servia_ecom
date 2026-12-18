@@ -64,16 +64,16 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
               id="cart-drawer-title"
               className="font-title text-title-md text-on-surface sm:text-title-lg"
             >
-              Your Formulation Bag
+              Your cart
             </h2>
-            <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 font-mono text-mono-sm tabular-nums text-primary">
+            <span className="font-mono text-mono-sm tabular-nums text-secondary">
               {count} {count === 1 ? "item" : "items"}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            aria-label="Close bag"
+            aria-label="Close cart"
             className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface-low text-on-surface transition-colors duration-state-change hover:bg-surface-container"
           >
             <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
@@ -87,18 +87,22 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
             <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
               <p className="min-w-0 flex-1 font-label text-label-sm text-on-surface">
                 {remaining > 0
-                  ? `Add ${inr(remaining)} more for free clinical shipping`
-                  : "Free clinical shipping unlocked"}
+                  ? `Add ${inr(remaining)} more for free shipping`
+                  : "Free shipping unlocked"}
               </p>
               <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
                 {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}
               </span>
             </div>
-            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
-              <div
-                className="h-full rounded-full bg-primary transition-all duration-state-change"
-                style={{ width: `${progress}%` }}
-              />
+            <div
+              className="seravia-pipette"
+              role="progressbar"
+              aria-valuenow={progress}
+              aria-valuemin={0}
+              aria-valuemax={100}
+              aria-label="Progress toward free shipping"
+            >
+              <span style={{ width: `${progress}%` }} />
             </div>
           </div>
         ) : null}
@@ -106,27 +110,31 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
         <div className="flex flex-1 flex-col gap-gutter-lg overflow-y-auto px-gutter-lg py-gutter-lg">
           {items.length === 0 ? (
             <div className="pt-8">
-              <p className="font-headline text-headline-md text-on-surface">Your bag is empty.</p>
+              <p className="font-headline text-headline-md text-on-surface">
+                Your cart deserves something special.
+              </p>
               <p className="mt-3 font-body text-body-md text-on-surface-variant">
-                Start with a targeted active for your concern, or build a routine tailored to your
-                climate.
+                Explore our collection and find something for your skincare routine.
               </p>
               <div className="mt-6 grid gap-2.5">
                 <Link href="/shop" onClick={() => setOpen(false)} className="btn w-full">
-                  Shop all formulas
+                  Explore all products
                 </Link>
                 <Link href="/routine" onClick={() => setOpen(false)} className="btn-line w-full">
-                  Take the 60s routine quiz
+                  Build your skincare routine
                 </Link>
               </div>
             </div>
           ) : (
             <div className="flex flex-col gap-gutter-md">
-              {items.map((item) => (
+              {items.map((item, index) => (
                 <div
                   key={item.productId}
-                  className="grid grid-cols-[76px_1fr] gap-3.5 rounded-lg border border-outline-variant bg-surface-low p-3"
+                  className="grid grid-cols-[28px_76px_1fr] gap-3 border-b border-outline-variant/70 pb-gutter-md last:border-b-0 last:pb-0"
                 >
+                  <span className="pt-2 font-mono text-mono-sm tabular-nums text-secondary">
+                    {String(index + 1).padStart(2, "0")}
+                  </span>
                   <Link
                     href={`/shop/${item.slug}`}
                     onClick={() => setOpen(false)}

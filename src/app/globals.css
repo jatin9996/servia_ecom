@@ -107,3 +107,134 @@ body {
     @apply border-primary bg-primary text-primary-on hover:border-primary hover:bg-primary-container hover:text-primary-on;
   }
 }
+
+@keyframes seravia-hero-rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.seravia-hero-rise {
+  animation: seravia-hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.seravia-hero-rise-delay {
+  animation-delay: 0.14s;
+}
+
+.seravia-hero-rise-delay-2 {
+  animation-delay: 0.26s;
+}
+
+.seravia-pipette {
+  height: 3px;
+  border-radius: 999px;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--seravia-primary) 18%, transparent) 8%,
+    color-mix(in srgb, var(--seravia-primary) 18%, transparent) 92%,
+    transparent 100%
+  );
+  overflow: hidden;
+}
+
+.seravia-pipette > span {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: var(--seravia-primary);
+  transition: width 260ms ease;
+}
+
+@keyframes seravia-hero-drift {
+  from {
+    transform: scale(1.08) translate3d(0, 0, 0);
+  }
+  to {
+    transform: scale(1.16) translate3d(-1.5%, -1%, 0);
+  }
+}
+
+.seravia-hero-media {
+  animation: seravia-hero-drift 22s ease-in-out alternate infinite;
+  will-change: transform;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .seravia-hero-rise,
+  .seravia-hero-media,
+  .seravia-reveal,
+  .seravia-stagger > * {
+    animation: none !important;
+    transition: none !important;
+    opacity: 1 !important;
+    transform: none !important;
+  }
+}
+
+.seravia-reveal {
+  opacity: 0;
+  transform: translateY(18px);
+  transition:
+    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.seravia-reveal.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.seravia-stagger > * {
+  opacity: 0;
+  transform: translateY(16px);
+  animation: seravia-hero-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.seravia-stagger > *:nth-child(1) {
+  animation-delay: 0.04s;
+}
+.seravia-stagger > *:nth-child(2) {
+  animation-delay: 0.1s;
+}
+.seravia-stagger > *:nth-child(3) {
+  animation-delay: 0.16s;
+}
+.seravia-stagger > *:nth-child(4) {
+  animation-delay: 0.22s;
+}
+.seravia-stagger > *:nth-child(5) {
+  animation-delay: 0.28s;
+}
+.seravia-stagger > *:nth-child(6) {
+  animation-delay: 0.34s;
+}
+.seravia-stagger > *:nth-child(n + 7) {
+  animation-delay: 0.4s;
+}
+
+@keyframes seravia-climate-scan {
+  from {
+    background-position: 0% 50%;
+  }
+  to {
+    background-position: 100% 50%;
+  }
+}
+
+.seravia-climate-strip {
+  background-image: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--seravia-accent) 10%, transparent) 50%,
+    transparent 100%
+  );
+  background-size: 220% 100%;
+  animation: seravia-climate-scan 10s ease-in-out infinite alternate;
+}

@@ -21,31 +21,32 @@ export default function CartPage() {
   if (!ready) {
     return (
       <div className="page py-16 font-body text-body-md text-on-surface-variant">
-        Opening your bag…
+        Preparing your Seravia experience…
       </div>
     );
   }
 
   return (
     <div className="page py-gutter-xl">
-      <span className="font-mono text-mono-sm text-secondary">FORMULATION BAG</span>
+      <span className="font-mono text-mono-sm text-secondary">YOUR CART</span>
       <h1 className="mt-2 font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
-        Your bag
+        You&apos;re one step away.
       </h1>
 
       {items.length === 0 ? (
         <div className="mt-8 rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
-          <p className="font-headline text-headline-md text-on-surface">Nothing in your bag yet.</p>
+          <p className="font-headline text-headline-md text-on-surface">
+            Your cart deserves something special.
+          </p>
           <p className="mt-2 max-w-md font-body text-body-md text-on-surface-variant">
-            Explore our dermatologist-formulated range or take the 60-second quiz to find your
-            routine.
+            Explore our collection and find something for your skincare routine.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
             <Link href="/shop" className="btn">
-              Shop all formulas
+              Explore all products
             </Link>
             <Link href="/routine" className="btn-line">
-              Build your routine
+              Build your skincare routine
             </Link>
           </div>
         </div>
@@ -56,8 +57,8 @@ export default function CartPage() {
               <div className="flex flex-col gap-1 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-sm">
                 <p className="min-w-0 flex-1 font-label text-label-sm text-on-surface">
                   {remaining > 0
-                    ? `Add ${inr(remaining)} more to unlock free clinical shipping`
-                    : "Free clinical shipping unlocked on your order"}
+                    ? `Add ${inr(remaining)} more to unlock free shipping`
+                    : "Free shipping unlocked on your order"}
                 </p>
                 <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
                   {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}

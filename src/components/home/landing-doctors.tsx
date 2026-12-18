@@ -1,23 +1,23 @@
 import Image from "next/image";
 import Link from "next/link";
 
-const metrics = [
-  { value: "94%", label: "Barrier TEWL reduction" },
-  { value: "89%", label: "Visible tone evenness" },
-  { value: "0%", label: "Added fragrance or dyes" },
+const values = [
+  { value: "Clear", label: "Named actives & use guidance" },
+  { value: "Simple", label: "Routines you can stick with" },
+  { value: "Honest", label: "No fragrance theatre" },
 ] as const;
 
 const doctors = [
   {
     name: "Dr. Elena Rostova, MD",
     role: "Chief Formulation Officer",
-    bio: "14 years in clinical dermatology specializing in hyperpigmentation, melasma, and antioxidant photoprotection for melanin-rich skin.",
+    bio: "Clinical dermatology focus on hyperpigmentation, melasma, and photoprotection for melanin-rich skin — guiding how Seravia chooses and explains its products.",
     image: "/stitch/storefront/image_7.png",
   },
   {
     name: "Dr. Marcus Vance, MD",
     role: "Director of Barrier Science",
-    bio: "Lead investigator on lipid-ratio restoration and encapsulated retinoid tolerability for sensitive skin in humid climates.",
+    bio: "Barrier comfort and retinoid tolerability for sensitive skin in humid climates — shaping routines that feel considered, not complicated.",
     image: "/stitch/storefront/image_8.png",
   },
 ] as const;
@@ -27,26 +27,29 @@ export function LandingDoctors() {
     <section id="doctors" className="page py-section-md">
       <div className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
         <div id="clinical-proof" className="flex flex-col gap-gutter-lg lg:col-span-5">
-          <h2 className="font-headline text-headline-lg-mobile text-balance text-on-surface lg:text-headline-lg">
-            Developed in clinic, verified by independent trials.
+          <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
+            Expertise you can trust
+          </p>
+          <h2 className="font-headline text-[1.45rem] leading-snug text-balance text-on-surface sm:text-[1.75rem]">
+            Skincare guided by care, clarity and craft.
           </h2>
-          <p className="font-body text-body-md text-pretty text-on-surface-variant">
-            We formulate exclusively without fragrance, essential oils, or drying alcohols. Every
-            batch is pH-tested and evaluated for Indian climate wear — humidity, hard water, and high
-            UV.
+          <p className="font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
+            We favour transparent product information, thoughtful selection and
+            routines that respect Indian climate wear — humidity, hard water and
+            high UV — without unnecessary complexity.
           </p>
 
           <div className="grid grid-cols-1 gap-gutter-sm pt-gutter-sm sm:grid-cols-3 sm:gap-gutter-md">
-            {metrics.map((metric) => (
+            {values.map((item) => (
               <div
-                key={metric.label}
+                key={item.label}
                 className="rounded-lg border border-outline-variant bg-surface-low p-3 sm:p-gutter-md"
               >
-                <p className="font-headline text-title-lg tabular-nums text-primary sm:text-headline-md">
-                  {metric.value}
+                <p className="font-headline text-title-lg text-primary sm:text-headline-md">
+                  {item.value}
                 </p>
                 <p className="mt-1 font-label text-label-sm text-on-surface-variant">
-                  {metric.label}
+                  {item.label}
                 </p>
               </div>
             ))}
@@ -56,7 +59,7 @@ export function LandingDoctors() {
             href="/about"
             className="font-label text-label-lg text-primary underline underline-offset-4 hover:text-primary-container"
           >
-            Read our clinical standards →
+            Discover our story →
           </Link>
         </div>
 
@@ -83,7 +86,7 @@ export function LandingDoctors() {
                 {doctor.bio}
               </p>
               <span className="font-mono text-mono-sm text-secondary">
-                BOARD-CERTIFIED · FAAD
+                CLINICAL GUIDANCE · CUSTOMER TRUST
               </span>
             </article>
           ))}

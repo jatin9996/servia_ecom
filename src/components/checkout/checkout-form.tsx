@@ -262,7 +262,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     setPending(false);
     if (!response.ok) {
       const data = (await response.json()) as { error?: string };
-      setError(data.error ?? "Sandbox payment failed.");
+      setError(
+        data.error ?? "Your payment couldn't be completed. Please try again.",
+      );
       return;
     }
     trackEvent("purchase", { orderNumber: demo.orderNumber, total: demo.total, method: "DEMO" });
@@ -275,17 +277,23 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   }
 
   if (!ready) {
-    return <p className="font-body text-body-md text-on-surface-variant">Preparing checkout…</p>;
+    return (
+      <p className="font-body text-body-md text-on-surface-variant">
+        Preparing your Seravia experience…
+      </p>
+    );
   }
   if (items.length === 0) {
     return (
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-8">
-        <p className="font-headline text-headline-md text-on-surface">Your bag is empty.</p>
+        <p className="font-headline text-headline-md text-on-surface">
+          Your cart deserves something special.
+        </p>
         <p className="mt-2 font-body text-body-md text-on-surface-variant">
-          Add a formula before checking out.
+          Explore our collection before checking out.
         </p>
         <Link href="/shop" className="btn mt-5">
-          Shop formulas →
+          Explore all products →
         </Link>
       </div>
     );

@@ -90,11 +90,12 @@ export function LandingRoutine({
       <div className="rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
         <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-lg md:flex-row md:items-center">
           <div className="flex flex-col gap-gutter-xs">
-            <h2 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
-              Physician-Built 3-Step Routine
+            <h2 className="font-headline text-[1.45rem] leading-snug text-on-surface sm:text-[1.75rem]">
+              Build your skincare routine
             </h2>
-            <p className="font-body text-body-md text-pretty text-on-surface-variant">
-              Sequence your actives without irritation. Use code WELCOME10 at checkout for 10% off.
+            <p className="max-w-md font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
+              A simple morning or evening ritual with thoughtfully sequenced
+              steps. Code WELCOME10 for 10% off.
             </p>
           </div>
 
@@ -120,16 +121,21 @@ export function LandingRoutine({
           </div>
         </div>
 
-        <div className="mb-gutter-xl grid grid-cols-1 gap-gutter-lg md:grid-cols-3">
+        <div
+          key={mode}
+          className="seravia-stagger mb-gutter-xl grid grid-cols-1 gap-gutter-lg md:grid-cols-3"
+        >
           {current.steps.map((step) => (
             <Link
               key={step.tag}
               href={`/shop/${step.slug}`}
-              className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg transition-colors duration-state-change hover:border-primary/40"
+              className="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md transition-colors duration-state-change hover:border-primary"
             >
               <header>
                 <span className="font-mono text-mono-sm text-secondary">{step.tag}</span>
-                <h3 className="mt-1 font-title text-title-lg text-on-surface">{step.name}</h3>
+                <h3 className="mt-1 font-title text-title-lg text-on-surface underline-offset-4 hover:underline">
+                  {step.name}
+                </h3>
               </header>
               <p className="font-body text-body-md text-on-surface-variant">{step.desc}</p>
             </Link>
@@ -149,14 +155,14 @@ export function LandingRoutine({
             type="button"
             onClick={() => {
               bundleItems.forEach((item) => add(item, 1));
-              show(`Added ${current.title} to bag`);
+              show(`Added ${current.title} to cart`);
             }}
             className="inline-flex items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-lg py-3 font-label text-label-lg text-primary-on transition-colors duration-state-change hover:bg-primary-container"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               shopping_bag
             </span>
-            <span>Add 3-step routine</span>
+            <span>Add routine to cart</span>
           </button>
         </div>
       </div>

@@ -56,7 +56,7 @@ export function PolicyLayout({
       <p className="mt-6 font-label text-label-sm text-on-surface-variant">
         Need help with an order?{" "}
         <Link href="/contact" className="text-primary underline underline-offset-4">
-          Contact the clinical care desk →
+          Contact customer support →
         </Link>
       </p>
     </article>

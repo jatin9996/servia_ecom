@@ -25,9 +25,9 @@ export function WishlistButton({
         toggle(productId);
         setPulse(true);
         window.setTimeout(() => setPulse(false), 320);
-        show(saved ? "Removed from saved formulas" : "Saved to your formulas");
+        show(saved ? "Removed from wishlist" : "Saved to wishlist");
       }}
-      aria-label={saved ? "Remove from saved formulas" : "Save formula"}
+      aria-label={saved ? "Remove from wishlist" : "Save to wishlist"}
       aria-pressed={saved}
       className={`inline-flex items-center gap-1.5 rounded-full border transition-all duration-state-change ${
         label ? "px-3.5 py-2 font-label text-label-sm" : "h-8 w-8 justify-center"
@@ -46,7 +46,7 @@ export function WishlistButton({
       >
         favorite
       </span>
-      {label ? <span>{saved ? "Saved" : "Save"}</span> : null}
+      {label ? <span>{saved ? "Saved" : "Save to wishlist"}</span> : null}
     </button>
   );
 }

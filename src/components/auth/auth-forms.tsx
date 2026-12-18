@@ -96,15 +96,15 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
     <div className="mx-auto max-w-md">
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-xl">
         <span className="font-mono text-mono-sm text-secondary">
-          {mode === "login" ? "ACCOUNT ACCESS" : "JOIN SERAVIA"}
+          {mode === "login" ? "WELCOME BACK" : "JOIN SERAVIA"}
         </span>
         <h1 className="mt-2 font-headline text-headline-md text-on-surface">
-          {mode === "login" ? "Sign in" : "Create an account"}
+          {mode === "login" ? "Welcome back to Seravia." : "Begin your Seravia journey."}
         </h1>
         <p className="mt-2 font-body text-body-md text-on-surface-variant">
           {mode === "login"
-            ? "Access orders, saved formulas, addresses, and Seravia Points."
-            : "Earn 5% back as Seravia Points on every order."}
+            ? "Access orders, wishlist, addresses, and Seravia Points."
+            : "Create an account to track orders and earn Seravia Points on every purchase."}
         </p>
 
         {mode === "login" ? (

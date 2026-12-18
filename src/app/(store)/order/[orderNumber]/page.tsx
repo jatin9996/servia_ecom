@@ -62,7 +62,7 @@ export default async function OrderPage({
               ? "Payment pending"
               : cancelled
                 ? "Order cancelled"
-                : "Order confirmed"}
+                : "Order placed successfully"}
           </span>
           <span className="font-label text-label-sm text-on-surface-variant">
             {order.paymentMethod} · {order.paymentStatus}
@@ -72,6 +72,11 @@ export default async function OrderPage({
         <h1 className="mt-4 font-headline text-headline-lg-mobile tracking-tight text-on-surface lg:text-headline-lg">
           {order.orderNumber}
         </h1>
+        {!cancelled && order.paymentStatus !== "PENDING" ? (
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            Thank you for choosing Seravia Lifesciences.
+          </p>
+        ) : null}
 
         {order.paymentStatus === "PENDING" ? (
           <PayBalance

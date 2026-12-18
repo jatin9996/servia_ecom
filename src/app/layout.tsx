@@ -10,34 +10,34 @@ const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
   title: {
-    default: "Seravia — Doctor-Developed Clinical Skincare",
+    default: "Seravia Lifesciences | Discover Thoughtful Skincare Essentials",
     template: "%s · Seravia",
   },
   description:
-    "Seravia Lifesciences is doctor-owned clinical skincare formulated for Indian skin and climate. Named actives, stated concentrations, and routines for pigmentation, acne, tanning and barrier stress.",
+    "Explore Seravia Lifesciences for thoughtfully selected skincare essentials. Discover skincare products designed to complement your everyday beauty and self-care routine.",
   openGraph: {
     type: "website",
     locale: "en_IN",
     url: siteUrl,
-    siteName: "Seravia",
-    title: "Seravia — Doctor-Developed Clinical Skincare",
+    siteName: "Seravia Lifesciences",
+    title: "Seravia Lifesciences | Discover Thoughtful Skincare Essentials",
     description:
-      "Doctor-owned clinical skincare for Indian skin and climate. Named actives, stated concentrations, routines that hold.",
+      "Thoughtfully selected skincare essentials designed to complement your everyday beauty and self-care routine.",
     images: [
       {
-        url: "/stitch/storefront/image_1.png",
+        url: "/brand/seravia-logo.png",
         width: 1200,
         height: 630,
-        alt: "Seravia clinical skincare",
+        alt: "Seravia Lifesciences",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "Seravia — Doctor-Developed Clinical Skincare",
+    title: "Seravia Lifesciences | Discover Thoughtful Skincare Essentials",
     description:
-      "Doctor-owned clinical skincare for Indian skin and climate.",
-    images: ["/stitch/storefront/image_1.png"],
+      "Thoughtfully selected skincare essentials for everyday beauty and self-care.",
+    images: ["/brand/seravia-logo.png"],
   },
 };
 

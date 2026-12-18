@@ -12,6 +12,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/routine",
     "/ingredients",
     "/about",
+    "/why-seravia",
+    "/guide",
     "/contact",
     "/track-order",
     "/shipping",
@@ -19,6 +21,7 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     "/privacy",
     "/terms",
     "/faq",
+    "/disclaimer",
   ].map((path) => ({
     url: `${baseUrl}${path}`,
     changeFrequency: "weekly" as const,

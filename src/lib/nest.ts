@@ -49,31 +49,35 @@ export async function clearAuthCookies() {
 export async function tryRefresh(): Promise<string | null> {
   const refreshToken = await getRefreshToken();
   if (!refreshToken) return null;
-  const response = await fetch(`${apiBaseUrl()}/auth/refresh`, {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ refreshToken }),
-    cache: "no-store",
-  });
-  if (!response.ok) {
-    try {
-      await clearAuthCookies();
-    } catch {
-      // RSC cannot mutate cookies — ignore
+  try {
+    const response = await fetch(`${apiBaseUrl()}/auth/refresh`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refreshToken }),
+      cache: "no-store",
+    });
+    if (!response.ok) {
+      try {
+        await clearAuthCookies();
+      } catch {
+        // RSC cannot mutate cookies — ignore
+      }
+      return null;
     }
+    const json = (await response.json()) as NestEnvelope<{
+      accessToken: string;
+      refreshToken: string;
+    }>;
+    try {
+      await setAuthCookies(json.data.accessToken, json.data.refreshToken);
+    } catch {
+      // Still return the new access token for this request even if cookies
+      // cannot be written from a Server Component.
+    }
+    return json.data.accessToken;
+  } catch {
     return null;
   }
-  const json = (await response.json()) as NestEnvelope<{
-    accessToken: string;
-    refreshToken: string;
-  }>;
-  try {
-    await setAuthCookies(json.data.accessToken, json.data.refreshToken);
-  } catch {
-    // Still return the new access token for this request even if cookies
-    // cannot be written from a Server Component.
-  }
-  return json.data.accessToken;
 }
 
 export async function nestFetch<T>(
@@ -94,13 +98,30 @@ export async function nestFetch<T>(
   if (token) headers.set("Authorization", `Bearer ${token}`);
 
   const url = path.startsWith("http") ? path : `${apiBaseUrl()}${path.startsWith("/") ? path : `/${path}`}`;
-  let response = await fetch(url, { ...rest, headers, cache: "no-store" });
+  let response: Response;
+  try {
+    response = await fetch(url, { ...rest, headers, cache: "no-store" });
+  } catch {
+    return {
+      ok: false,
+      status: 503,
+      error: "API is unreachable. Start Nest on port 4000.",
+    };
+  }
 
   if (response.status === 401 && (auth || optionalAuth)) {
     const refreshed = await tryRefresh();
     if (refreshed) {
       headers.set("Authorization", `Bearer ${refreshed}`);
-      response = await fetch(url, { ...rest, headers, cache: "no-store" });
+      try {
+        response = await fetch(url, { ...rest, headers, cache: "no-store" });
+      } catch {
+        return {
+          ok: false,
+          status: 503,
+          error: "API is unreachable. Start Nest on port 4000.",
+        };
+      }
     }
   }
 
