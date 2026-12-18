@@ -188,10 +188,10 @@ export default async function HomePage() {
               <Image
                 src="/brand/seravia-logo.png"
                 alt="Seravia Lifesciences"
-                width={220}
-                height={160}
+                width={180}
+                height={200}
                 priority
-                className="h-auto w-[9.5rem] brightness-0 invert sm:w-[12rem] lg:w-[13.5rem]"
+                className="h-auto w-[7.5rem] brightness-0 invert sm:w-[9.5rem] lg:w-[11rem]"
               />
             </div>
             <p className="seravia-hero-rise seravia-hero-rise-delay mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-primary-on/70 sm:text-mono-sm">

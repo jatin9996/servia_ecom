@@ -8,23 +8,23 @@ export function Logo({
   tone?: "ink" | "ivory";
   compact?: boolean;
 }) {
-  const height = compact ? 32 : 38;
+  const height = compact ? 44 : 52;
 
   return (
     <Link
       href="/"
-      className={`inline-flex shrink-0 items-center rounded-sm ${
-        tone === "ink" ? "bg-primary px-1.5 py-1" : ""
-      }`}
+      className="inline-flex shrink-0 items-center"
       aria-label="Seravia Lifesciences home"
     >
       <Image
         src="/brand/seravia-logo.png"
         alt="Seravia Lifesciences"
-        width={Math.round(height * 1.45)}
+        width={Math.round(height * 0.92)}
         height={height}
         priority
-        className="object-contain object-left brightness-0 invert"
+        className={`object-contain object-left ${
+          tone === "ivory" ? "brightness-0 invert" : ""
+        }`}
         style={{ height, width: "auto" }}
       />
     </Link>
