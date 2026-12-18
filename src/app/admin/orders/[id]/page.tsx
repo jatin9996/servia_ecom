@@ -21,48 +21,88 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
   const address = order.address as Address;
 
   return (
-    <div className="max-w-3xl space-y-6">
+    <div className="flex max-w-3xl flex-col gap-gutter-lg">
       <div>
-        <Link href="/admin/orders" className="text-xs font-medium text-clay hover:underline">
-          ← Back to orders
+        <Link
+          href="/admin/orders"
+          className="inline-flex items-center gap-1 font-label text-label-sm text-primary hover:underline"
+        >
+          <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+            arrow_back
+          </span>
+          Back to orders
         </Link>
-        <h1 className="mt-2 font-serif text-4xl text-ink">{order.orderNumber}</h1>
-        <p className="mt-1 text-sm text-stone">
+        <h1 className="mt-2 font-headline text-headline-md text-on-surface">
+          {order.orderNumber}
+        </h1>
+        <p className="mt-1 font-body text-body-md text-on-surface-variant">
           {order.email} · {order.paymentMethod} · {order.paymentStatus}
         </p>
         {order.razorpayPaymentId ? (
-          <p className="mt-0.5 text-xs text-stone">Payment ID: {order.razorpayPaymentId}</p>
+          <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant">
+            Payment ID: {order.razorpayPaymentId}
+          </p>
         ) : null}
       </div>
 
-      <div className="rounded-xl border border-line bg-paper p-5">
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
         <OrderStatus id={order.id} status={order.status} />
       </div>
 
-      <div className="rounded-xl border border-line bg-paper p-5">
-        <h2 className="font-serif text-2xl text-ink">Items & breakdown</h2>
-        <div className="mt-4 divide-y divide-line border-y border-line">
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+        <h2 className="font-title text-title-lg text-on-surface">Items &amp; breakdown</h2>
+        <div className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
           {order.items.map((item) => (
-            <div key={item.id} className="flex justify-between py-3 text-sm">
-              <span>{item.name} × {item.qty}</span>
-              <span className="font-medium">{inr(item.price * item.qty)}</span>
+            <div
+              key={item.id}
+              className="flex justify-between py-3 font-body text-body-md"
+            >
+              <span>
+                {item.name} × {item.qty}
+              </span>
+              <span className="font-mono text-mono-md tabular-nums">
+                {inr(item.price * item.qty)}
+              </span>
             </div>
           ))}
         </div>
-        <div className="mt-4 space-y-1.5 text-sm">
-          <div className="flex justify-between text-stone"><span>Discount {order.couponCode ?? ""}</span><span>{inr(order.discount)}</span></div>
-          <div className="flex justify-between text-stone"><span>Points</span><span>{inr(order.pointsUsed)}</span></div>
-          <div className="flex justify-between text-stone"><span>Shipping</span><span>{inr(order.shipping)}</span></div>
-          <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-ink"><span>Total</span><span>{inr(order.total)}</span></div>
+        <div className="mt-4 space-y-1.5 font-body text-body-md">
+          <div className="flex justify-between text-on-surface-variant">
+            <span>Discount {order.couponCode ?? ""}</span>
+            <span>{inr(order.discount)}</span>
+          </div>
+          <div className="flex justify-between text-on-surface-variant">
+            <span>Points</span>
+            <span>{inr(order.pointsUsed)}</span>
+          </div>
+          <div className="flex justify-between text-on-surface-variant">
+            <span>Shipping</span>
+            <span>{inr(order.shipping)}</span>
+          </div>
+          <div className="flex justify-between border-t border-outline-variant pt-2 font-title text-title-md text-on-surface">
+            <span>Total</span>
+            <span className="font-mono text-headline-md tabular-nums">
+              {inr(order.total)}
+            </span>
+          </div>
         </div>
       </div>
 
-      <div className="rounded-xl border border-line bg-paper p-5 text-sm leading-relaxed">
-        <p className="eyebrow">Delivery address</p>
-        <p className="mt-2 font-medium text-ink">{address.fullName} · {address.phone}</p>
-        <p className="text-ink/80">{address.line1}{address.line2 ? `, ${address.line2}` : ""}</p>
-        <p className="text-ink/80">{address.city}, {address.state} {address.pincode}</p>
-        {order.note ? <p className="mt-2 text-stone">Note: {order.note}</p> : null}
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg font-body text-body-md leading-relaxed">
+        <span className="font-mono text-mono-sm text-secondary">DELIVERY ADDRESS</span>
+        <p className="mt-2 font-title text-title-md text-on-surface">
+          {address.fullName} · {address.phone}
+        </p>
+        <p className="text-on-surface/80">
+          {address.line1}
+          {address.line2 ? `, ${address.line2}` : ""}
+        </p>
+        <p className="text-on-surface/80">
+          {address.city}, {address.state} {address.pincode}
+        </p>
+        {order.note ? (
+          <p className="mt-2 text-on-surface-variant">Note: {order.note}</p>
+        ) : null}
       </div>
     </div>
   );

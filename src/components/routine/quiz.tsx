@@ -96,14 +96,14 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
           : "Four simple steps: cleanse gently, treat one concern, support your barrier, and wear sunscreen every morning.";
 
     return (
-      <div className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
+      <div className="rounded-2xl border border-outline-variant bg-surface-lowest p-6 sm:p-8">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ivory">
+          <span className="rounded-full bg-primary px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-on">
             Custom 4-step routine
           </span>
           <button
             type="button"
-            className="text-xs font-medium text-stone underline hover:text-ink"
+            className="font-label text-label-sm text-on-surface-variant underline hover:text-on-surface"
             onClick={() => {
               setStep(0);
               setAnswers({});
@@ -113,49 +113,69 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
             Retake quiz
           </button>
         </div>
-        <h2 className="mt-4 font-serif text-4xl tracking-tight text-ink">
+        <h2 className="mt-4 font-headline text-headline-md tracking-tight text-on-surface">
           Your AM / PM regimen
         </h2>
-        <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink/80">{note}</p>
+        <p className="mt-3 max-w-xl font-body text-body-md text-on-surface-variant">{note}</p>
 
         <div className="mt-8 grid gap-3.5">
           {routine.map((product, index) => (
             <div
               key={product.slug}
-              className="grid grid-cols-[84px_1fr_auto] items-center gap-4 rounded-xl border border-line bg-ivory p-3.5"
+              className="grid grid-cols-[84px_1fr_auto] items-center gap-4 rounded-xl border border-outline-variant bg-surface-low p-3.5"
             >
               <Link
                 href={`/shop/${product.slug}`}
-                className="grid place-items-center rounded-lg bg-sand py-2"
+                className="grid place-items-center rounded-lg bg-surface-container py-2"
               >
-                <Bottle accent={product.accent} mark={product.mark} size={88} category={product.category} />
+                <Bottle
+                  accent={product.accent}
+                  mark={product.mark}
+                  size={88}
+                  category={product.category}
+                />
               </Link>
               <div>
-                <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-clay">
+                <p className="font-mono text-mono-sm text-secondary">
                   {stepLabels[index]} · {product.whenToUse ?? "Daily"} · {product.size}
                 </p>
-                <Link href={`/shop/${product.slug}`} className="mt-0.5 block font-serif text-2xl text-ink hover:text-clay">
+                <Link
+                  href={`/shop/${product.slug}`}
+                  className="mt-0.5 block font-title text-title-lg text-on-surface hover:text-primary"
+                >
                   {product.name}
                 </Link>
-                <p className="text-xs text-stone">{product.concernLine}</p>
+                <p className="font-label text-label-sm text-on-surface-variant">
+                  {product.concernLine}
+                </p>
               </div>
               <div className="pr-2 text-right">
-                <p className="text-sm font-semibold text-ink">{inr(product.price)}</p>
+                <p className="font-mono text-mono-md tabular-nums text-on-surface">
+                  {inr(product.price)}
+                </p>
                 {product.mrp > product.price ? (
-                  <p className="text-xs text-stone line-through">{inr(product.mrp)}</p>
+                  <p className="font-mono text-mono-sm text-on-surface-variant line-through">
+                    {inr(product.mrp)}
+                  </p>
                 ) : null}
               </div>
             </div>
           ))}
         </div>
 
-        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-sand p-5">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-low p-5">
           <div>
-            <p className="text-xs uppercase tracking-[0.14em] text-stone">Complete 4-step kit</p>
+            <p className="font-mono text-mono-sm uppercase text-on-surface-variant">
+              Complete 4-step kit
+            </p>
             <div className="mt-1 flex items-baseline gap-2">
-              <span className="text-2xl font-semibold text-ink">{inr(total)}</span>
+              <span className="font-mono text-headline-md tabular-nums text-on-surface">
+                {inr(total)}
+              </span>
               {savings > 0 ? (
-                <span className="text-xs font-medium text-clay">Save {inr(savings)} off MRP</span>
+                <span className="font-label text-label-sm text-secondary">
+                  Save {inr(savings)} off MRP
+                </span>
               ) : null}
             </div>
           </div>
@@ -178,32 +198,32 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
   const progress = Math.round(((step + 1) / questions.length) * 100);
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
-      <div className="flex items-center justify-between text-xs">
-        <span className="font-medium uppercase tracking-[0.16em] text-stone">
+    <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
+      <div className="flex items-center justify-between">
+        <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
           Question {step + 1} of {questions.length}
         </span>
         {step > 0 ? (
           <button
             type="button"
             onClick={() => setStep((value) => Math.max(0, value - 1))}
-            className="font-medium text-clay hover:underline"
+            className="font-label text-label-sm text-primary hover:underline"
           >
             ← Back
           </button>
         ) : null}
       </div>
-      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-sand">
+      <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-surface-container">
         <div
-          className="h-full rounded-full bg-clay transition-all duration-300"
+          className="h-full rounded-full bg-primary transition-all duration-state-change"
           style={{ width: `${progress}%` }}
         />
       </div>
 
-      <h2 className="mt-6 font-serif text-3xl tracking-tight text-ink sm:text-4xl">
+      <h2 className="mt-6 font-headline text-headline-md tracking-tight text-on-surface">
         {question.prompt}
       </h2>
-      <p className="mt-2 text-sm text-stone">{question.sub}</p>
+      <p className="mt-2 font-body text-body-md text-on-surface-variant">{question.sub}</p>
 
       <div className="mt-7 grid gap-3">
         {question.options.map((option) => {
@@ -212,10 +232,10 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
             <button
               key={option.id}
               type="button"
-              className={`flex items-center justify-between rounded-xl border px-5 py-4 text-left text-sm transition ${
+              className={`flex items-center justify-between rounded-xl border px-5 py-4 text-left font-body text-body-md transition-colors duration-state-change ${
                 selected
-                  ? "border-clay bg-sand font-medium text-ink"
-                  : "border-line bg-ivory text-ink hover:border-ink hover:bg-paper"
+                  ? "border-2 border-primary bg-surface-low font-medium text-on-surface"
+                  : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"
               }`}
               onClick={() => {
                 setAnswers((current) => ({ ...current, [question.key]: option.id }));
@@ -223,7 +243,7 @@ export function RoutineQuiz({ products }: { products: CardProduct[] }) {
               }}
             >
               <span>{option.label}</span>
-              <span className="text-stone">→</span>
+              <span className="text-on-surface-variant">→</span>
             </button>
           );
         })}

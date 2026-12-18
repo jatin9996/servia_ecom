@@ -28,8 +28,12 @@ export function OrderStatus({ id, status }: { id: string; status: string }) {
       <select className="field max-w-xs" value={value} onChange={(event) => void save(event.target.value)}>
         {statuses.map((item) => <option key={item}>{item}</option>)}
       </select>
-      {message ? <p className="mt-2 text-sm text-stone">{message}</p> : null}
-      <p className="mt-2 text-xs text-stone">Cancelling restores stock and any points used on the order.</p>
+      {message ? (
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">{message}</p>
+      ) : null}
+      <p className="mt-2 font-label text-label-sm text-on-surface-variant">
+        Cancelling restores stock and any points used on the order.
+      </p>
     </div>
   );
 }

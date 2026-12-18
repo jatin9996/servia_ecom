@@ -28,14 +28,14 @@ export default async function AccountPage() {
     .map(toCard);
 
   return (
-    <div className="page py-12">
-      <div className="flex flex-wrap items-end justify-between gap-4 rounded-2xl border border-line bg-ivory p-6 sm:p-8">
+    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
+      <div className="flex flex-wrap items-end justify-between gap-4 rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
         <div>
-          <p className="eyebrow">My account</p>
-          <h1 className="mt-2 font-serif text-4xl tracking-tight text-ink sm:text-5xl">
-            {user.name}
+          <span className="font-mono text-mono-sm text-secondary">CUSTOMER DASHBOARD</span>
+          <h1 className="mt-2 font-headline text-headline-lg-mobile tracking-tight text-on-surface lg:text-headline-lg">
+            Welcome back, {user.name.split(" ")[0]}
           </h1>
-          <p className="mt-1.5 text-sm text-stone">{user.email}</p>
+          <p className="mt-1.5 font-body text-body-md text-on-surface-variant">{user.email}</p>
         </div>
         <div className="flex flex-wrap gap-3">
           {user.role === "ADMIN" ? (
@@ -47,22 +47,28 @@ export default async function AccountPage() {
         </div>
       </div>
 
-      <div className="mt-6 grid gap-4 sm:grid-cols-3">
-        <div className="rounded-xl border border-line bg-paper p-5">
-          <p className="eyebrow text-clay">Seravia Points</p>
-          <p className="mt-2 font-serif text-4xl text-ink">{user.points}</p>
-          <p className="mt-1.5 text-xs text-stone">
+      <div className="grid gap-gutter-md sm:grid-cols-3">
+        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <p className="font-mono text-mono-sm text-secondary">Seravia Points</p>
+          <p className="mt-2 font-headline text-headline-md tabular-nums text-on-surface">
+            {user.points}
+          </p>
+          <p className="mt-1.5 font-label text-label-sm text-on-surface-variant">
             1 point = ₹1, up to 30% of an order. You earn 5% back on every purchase.
           </p>
         </div>
-        <div className="rounded-xl border border-line bg-paper p-5">
-          <p className="eyebrow">Orders placed</p>
-          <p className="mt-2 font-serif text-4xl text-ink">{user.orders.length}</p>
-          <p className="mt-1.5 text-xs text-stone">Track status and receipts below.</p>
+        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <p className="font-mono text-mono-sm text-on-surface-variant">Orders placed</p>
+          <p className="mt-2 font-headline text-headline-md tabular-nums text-on-surface">
+            {user.orders.length}
+          </p>
+          <p className="mt-1.5 font-label text-label-sm text-on-surface-variant">
+            Track status and receipts below.
+          </p>
         </div>
-        <div className="rounded-xl border border-line bg-paper p-5">
-          <p className="eyebrow">Default address</p>
-          <p className="mt-2 text-sm leading-relaxed text-ink/85">
+        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <p className="font-mono text-mono-sm text-on-surface-variant">Default address</p>
+          <p className="mt-2 font-body text-body-md leading-relaxed text-on-surface/85">
             {user.addresses[0]
               ? `${user.addresses[0].line1}, ${user.addresses[0].city} ${user.addresses[0].pincode}`
               : "Add an address at checkout — it will be saved here for next time."}
@@ -72,29 +78,34 @@ export default async function AccountPage() {
 
       <SavedFormulas products={activeProducts} />
 
-      <section className="mt-12">
-        <h2 className="font-serif text-3xl text-ink">Recent orders</h2>
+      <section>
+        <h2 className="font-headline text-headline-md text-on-surface">Recent orders</h2>
         <div className="mt-4 space-y-3">
           {user.orders.length === 0 ? (
-            <div className="rounded-xl border border-line bg-ivory p-6 text-sm text-stone">
-              No orders yet. <Link href="/shop" className="font-medium text-clay underline">Shop formulas →</Link>
+            <div className="rounded-xl border border-outline-variant bg-surface-low p-6 font-body text-body-md text-on-surface-variant">
+              No orders yet.{" "}
+              <Link href="/shop" className="font-medium text-primary underline">
+                Shop formulas →
+              </Link>
             </div>
           ) : null}
           {user.orders.map((order) => (
             <Link
               key={order.id}
               href={`/order/${order.orderNumber}`}
-              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-line bg-paper p-4 text-sm transition hover:border-clay hover:bg-ivory"
+              className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4 transition-colors duration-state-change hover:border-primary hover:bg-surface-low"
             >
               <div>
-                <p className="font-semibold text-ink">{order.orderNumber}</p>
-                <p className="mt-0.5 text-stone">
+                <p className="font-title text-title-md text-on-surface">{order.orderNumber}</p>
+                <p className="mt-0.5 font-body text-body-md text-on-surface-variant">
                   {order.items.map((item) => item.name).join(", ")}
                 </p>
               </div>
               <div className="text-right">
-                <p className="font-semibold text-ink">{inr(order.total)}</p>
-                <span className="mt-1 inline-block rounded-full bg-sand px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-[0.12em] text-sage">
+                <p className="font-mono text-mono-md tabular-nums text-on-surface">
+                  {inr(order.total)}
+                </p>
+                <span className="mt-1 inline-block rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
                   {order.status}
                 </span>
               </div>

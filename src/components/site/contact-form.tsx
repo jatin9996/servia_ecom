@@ -30,14 +30,24 @@ export function ContactForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-ivory p-6 sm:p-8">
-      <h2 className="font-serif text-2xl text-ink">Send a note</h2>
+    <form
+      onSubmit={onSubmit}
+      className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl"
+    >
+      <span className="font-mono text-mono-sm text-secondary">SEND A NOTE</span>
+      <h2 className="mt-1 font-title text-title-lg text-on-surface">Clinical care inquiry</h2>
       <label className="label mt-5">Name</label>
       <input name="name" required className="field" placeholder="Your full name" />
       <div className="mt-4 grid gap-4 sm:grid-cols-2">
         <div>
           <label className="label">Email</label>
-          <input name="email" type="email" required className="field" placeholder="you@example.com" />
+          <input
+            name="email"
+            type="email"
+            required
+            className="field"
+            placeholder="you@example.com"
+          />
         </div>
         <div>
           <label className="label">Phone (optional)</label>
@@ -51,14 +61,23 @@ export function ContactForm() {
         ))}
       </select>
       <label className="label mt-4">Message</label>
-      <textarea name="message" required className="field min-h-32" placeholder="Tell us your skin concern or order number…" />
+      <textarea
+        name="message"
+        required
+        className="field min-h-32"
+        placeholder="Tell us your skin concern or order number…"
+      />
       {message ? (
-        <p className={`mt-3 text-sm font-medium ${isError ? "text-clay" : "text-moss"}`}>
+        <p
+          className={`mt-3 font-label text-label-sm ${
+            isError ? "text-error" : "text-success"
+          }`}
+        >
           {message}
         </p>
       ) : null}
       <button className="btn mt-5 w-full" disabled={pending}>
-        {pending ? "Sending…" : "Send message →"}
+        {pending ? "Sending…" : "Submit inquiry"}
       </button>
     </form>
   );

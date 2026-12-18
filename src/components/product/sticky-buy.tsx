@@ -10,13 +10,15 @@ export function StickyBuyBar({ product }: { product: Omit<BagItem, "qty"> }) {
   const soldOut = product.stock < 1;
 
   return (
-    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 px-4 py-3 shadow-sheet backdrop-blur-md lg:hidden">
+    <div className="fixed inset-x-0 bottom-0 z-30 border-t border-outline-variant bg-surface-lowest/95 px-4 py-3 shadow-sheet backdrop-blur-md lg:hidden">
       <div className="mx-auto flex max-w-page items-center justify-between gap-3">
         <div className="min-w-0">
-          <p className="truncate text-sm font-medium text-ink">{product.name}</p>
-          <p className="text-xs font-semibold text-clay">
+          <p className="truncate font-title text-title-md text-on-surface">{product.name}</p>
+          <p className="font-mono text-mono-sm tabular-nums text-primary">
             {inr(product.price)}{" "}
-            <span className="font-normal text-stone">· {product.size}</span>
+            <span className="font-label text-label-sm text-on-surface-variant">
+              · {product.size}
+            </span>
           </p>
         </div>
         <button

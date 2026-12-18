@@ -25,28 +25,21 @@ export function WishlistButton({
       }}
       aria-label={saved ? "Remove from saved formulas" : "Save formula"}
       aria-pressed={saved}
-      className={`inline-flex items-center gap-1.5 rounded-full border transition ${
-        label ? "px-3.5 py-2 text-xs font-medium" : "h-8 w-8 justify-center"
+      className={`inline-flex items-center gap-1.5 rounded-full border transition-colors duration-state-change ${
+        label ? "px-3.5 py-2 font-label text-label-sm" : "h-8 w-8 justify-center"
       } ${
         saved
-          ? "border-clay bg-clay text-ivory"
-          : "border-line bg-paper/90 text-ink hover:border-ink"
+          ? "border-primary bg-primary text-primary-on"
+          : "border-outline-variant bg-surface-lowest/90 text-on-surface hover:border-primary"
       }`}
     >
-      <svg
-        width="14"
-        height="14"
-        viewBox="0 0 24 24"
-        fill={saved ? "currentColor" : "none"}
-        stroke="currentColor"
-        strokeWidth="1.9"
+      <span
+        className={`material-symbols-outlined !text-[16px] ${saved ? "" : ""}`}
+        style={saved ? { fontVariationSettings: "'FILL' 1" } : undefined}
         aria-hidden="true"
       >
-        <path
-          d="M12 20.5s-7.5-4.8-9.3-9.2C1.4 8 3.6 4.5 7.2 4.5c2 0 3.7 1 4.8 2.6 1.1-1.6 2.8-2.6 4.8-2.6 3.6 0 5.8 3.5 4.5 6.8-1.8 4.4-9.3 9.2-9.3 9.2z"
-          strokeLinejoin="round"
-        />
-      </svg>
+        favorite
+      </span>
       {label ? <span>{saved ? "Saved" : "Save"}</span> : null}
     </button>
   );

@@ -91,7 +91,10 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid max-w-3xl gap-4 rounded-xl border border-line bg-paper p-6">
+    <form
+      onSubmit={onSubmit}
+      className="grid max-w-3xl gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl"
+    >
       <label className="label">Name</label>
       <input className="field" value={values.name} onChange={(event) => {
         const name = event.target.value;
@@ -209,7 +212,7 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
           ))}
         </div>
       </div>
-      {error ? <p className="text-sm text-clay">{error}</p> : null}
+      {error ? <p className="font-body text-body-md text-error">{error}</p> : null}
       <button className="btn w-fit" disabled={pending}>{pending ? "Saving…" : "Save formula"}</button>
     </form>
   );

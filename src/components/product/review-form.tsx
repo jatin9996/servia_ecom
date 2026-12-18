@@ -15,10 +15,10 @@ export function ReviewForm({ productId }: { productId: string }) {
 
   if (!user) {
     return (
-      <div className="h-fit rounded-xl border border-line bg-paper p-6">
-        <p className="eyebrow">Share your experience</p>
-        <h3 className="mt-2 font-serif text-2xl text-ink">Write a review</h3>
-        <p className="mt-2 text-sm text-stone">
+      <div className="h-fit rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+        <span className="font-mono text-mono-sm text-secondary">SHARE YOUR EXPERIENCE</span>
+        <h3 className="mt-2 font-title text-title-lg text-on-surface">Write a review</h3>
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">
           Sign in to review a formula you have used.
         </p>
         <Link href="/login?next=/shop" className="btn mt-5 w-full">
@@ -60,9 +60,12 @@ export function ReviewForm({ productId }: { productId: string }) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="h-fit rounded-xl border border-line bg-paper p-6">
-      <p className="eyebrow">Share your experience</p>
-      <h3 className="mt-2 font-serif text-2xl text-ink">Write a review</h3>
+    <form
+      onSubmit={onSubmit}
+      className="h-fit rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg"
+    >
+      <span className="font-mono text-mono-sm text-secondary">SHARE YOUR EXPERIENCE</span>
+      <h3 className="mt-2 font-title text-title-lg text-on-surface">Write a review</h3>
       <label className="label mt-4">Rating</label>
       <select name="rating" className="field" defaultValue="5">
         {[5, 4, 3, 2, 1].map((value) => (
@@ -72,9 +75,21 @@ export function ReviewForm({ productId }: { productId: string }) {
         ))}
       </select>
       <label className="label mt-4">Headline</label>
-      <input name="title" required className="field" maxLength={80} placeholder="Summarize your experience" />
+      <input
+        name="title"
+        required
+        className="field"
+        maxLength={80}
+        placeholder="Summarize your experience"
+      />
       <label className="label mt-4">Your review</label>
-      <textarea name="body" required className="field min-h-28" maxLength={800} placeholder="How did it feel in your routine?" />
+      <textarea
+        name="body"
+        required
+        className="field min-h-28"
+        maxLength={800}
+        placeholder="How did it feel in your routine?"
+      />
       <div className="mt-4 grid grid-cols-2 gap-3">
         <div>
           <label className="label">Skin type</label>
@@ -94,9 +109,18 @@ export function ReviewForm({ productId }: { productId: string }) {
         </div>
       </div>
       <label className="label mt-4">Concern</label>
-      <input name="concern" required className="field" placeholder="Pigmentation, acne, barrier…" />
+      <input
+        name="concern"
+        required
+        className="field"
+        placeholder="Pigmentation, acne, barrier…"
+      />
       {message ? (
-        <p className={`mt-3 text-xs font-medium ${isError ? "text-clay" : "text-moss"}`}>
+        <p
+          className={`mt-3 font-label text-label-sm ${
+            isError ? "text-error" : "text-success"
+          }`}
+        >
           {message}
         </p>
       ) : null}

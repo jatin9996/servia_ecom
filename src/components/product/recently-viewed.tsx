@@ -48,10 +48,12 @@ export function RecentlyViewed({
   if (items.length === 0) return null;
 
   return (
-    <section className="page border-t border-line py-14">
-      <p className="eyebrow">Recently viewed</p>
-      <h2 className="mt-2 font-serif text-3xl text-ink">Pick up where you left off</h2>
-      <div className="mt-7 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+    <section className="page border-t border-outline-variant py-section-md">
+      <span className="font-mono text-mono-sm text-secondary">RECENTLY VIEWED</span>
+      <h2 className="mt-2 font-headline text-headline-md text-on-surface">
+        Pick up where you left off
+      </h2>
+      <div className="mt-7 grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
         {items.map((product) => (
           <ProductCard key={product.productId} product={product} />
         ))}

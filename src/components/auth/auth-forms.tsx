@@ -46,12 +46,17 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
 
   return (
     <div className="mx-auto max-w-md">
-      <form onSubmit={onSubmit} className="rounded-2xl border border-line bg-ivory p-7 sm:p-8">
-        <p className="eyebrow">{mode === "login" ? "Welcome back" : "Join Seravia"}</p>
-        <h1 className="mt-2 font-serif text-4xl text-ink">
+      <form
+        onSubmit={onSubmit}
+        className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl"
+      >
+        <span className="font-mono text-mono-sm text-secondary">
+          {mode === "login" ? "ACCOUNT ACCESS" : "JOIN SERAVIA"}
+        </span>
+        <h1 className="mt-2 font-headline text-headline-md text-on-surface">
           {mode === "login" ? "Sign in" : "Create an account"}
         </h1>
-        <p className="mt-2 text-sm text-stone">
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">
           {mode === "login"
             ? "Access orders, saved formulas, addresses, and Seravia Points."
             : "Earn 5% back as Seravia Points on every order."}
@@ -83,7 +88,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <button
               type="button"
               onClick={() => setShowPassword((value) => !value)}
-              className="mb-1.5 text-[11px] font-medium text-clay hover:underline"
+              className="mb-1.5 font-label text-label-sm text-primary hover:underline"
             >
               {showPassword ? "Hide" : "Show"}
             </button>
@@ -101,7 +106,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </div>
 
         {error ? (
-          <p className="mt-4 rounded-md border border-clay/30 bg-sand px-3 py-2 text-sm text-clay">
+          <p className="mt-4 rounded-md border border-error/30 bg-error/5 px-3 py-2 font-body text-body-md text-error">
             {error}
           </p>
         ) : null}
@@ -111,14 +116,14 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         </button>
 
         {mode === "login" ? (
-          <div className="mt-5 rounded-xl border border-line bg-paper p-3.5">
-            <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+          <div className="mt-5 rounded-xl border border-outline-variant bg-surface-low p-3.5">
+            <p className="font-mono text-mono-sm uppercase text-on-surface-variant">
               Quick demo accounts
             </p>
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="rounded-md border border-line bg-ivory px-2.5 py-1.5 text-xs font-medium text-ink hover:border-clay"
+                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary"
                 onClick={() => {
                   setEmail("mira@seravia.life");
                   setPassword("Seravia#Care1");
@@ -128,7 +133,7 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </button>
               <button
                 type="button"
-                className="rounded-md border border-line bg-ivory px-2.5 py-1.5 text-xs font-medium text-ink hover:border-clay"
+                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary"
                 onClick={() => {
                   setEmail("admin@seravia.life");
                   setPassword("Seravia#Admin1");
@@ -140,18 +145,21 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           </div>
         ) : null}
 
-        <p className="mt-5 text-center text-sm text-stone">
+        <p className="mt-5 text-center font-body text-body-md text-on-surface-variant">
           {mode === "login" ? (
             <>
               New here?{" "}
-              <Link href="/register" className="font-medium text-clay underline underline-offset-4">
+              <Link
+                href="/register"
+                className="font-medium text-primary underline underline-offset-4"
+              >
                 Create an account
               </Link>
             </>
           ) : (
             <>
               Already have an account?{" "}
-              <Link href="/login" className="font-medium text-clay underline underline-offset-4">
+              <Link href="/login" className="font-medium text-primary underline underline-offset-4">
                 Sign in
               </Link>
             </>

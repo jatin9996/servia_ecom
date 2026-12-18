@@ -79,26 +79,28 @@ export function LayeringGuide() {
   const current = regimens[period];
 
   return (
-    <div className="rounded-2xl border border-line bg-paper p-6 sm:p-8">
+    <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
       <div className="flex flex-wrap items-end justify-between gap-4">
         <div>
-          <p className="eyebrow">How to layer</p>
-          <h2 className="mt-2 font-serif text-3xl tracking-tight text-ink sm:text-4xl">
+          <span className="font-mono text-mono-sm text-secondary">HOW TO LAYER</span>
+          <h2 className="mt-2 font-headline text-headline-md tracking-tight text-on-surface">
             {current.label}
           </h2>
-          <p className="mt-2 max-w-xl text-sm text-stone">{current.note}</p>
+          <p className="mt-2 max-w-xl font-body text-body-md text-on-surface-variant">
+            {current.note}
+          </p>
         </div>
 
-        <div className="inline-flex rounded-full border border-line bg-ivory p-1">
+        <div className="inline-flex rounded-full border border-outline-variant bg-surface-low p-1">
           {(["AM", "PM"] as const).map((tab) => (
             <button
               key={tab}
               type="button"
               onClick={() => setPeriod(tab)}
-              className={`rounded-full px-5 py-1.5 text-xs font-semibold tracking-wide transition ${
+              className={`rounded-full px-5 py-1.5 font-label text-label-sm tracking-wide transition-colors duration-state-change ${
                 period === tab
-                  ? "bg-ink text-ivory"
-                  : "text-stone hover:text-ink"
+                  ? "bg-primary text-primary-on"
+                  : "text-on-surface-variant hover:text-on-surface"
               }`}
             >
               {tab === "AM" ? "Morning (AM)" : "Night (PM)"}
@@ -107,30 +109,28 @@ export function LayeringGuide() {
         </div>
       </div>
 
-      <div className="mt-7 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-7 grid gap-gutter-md sm:grid-cols-2 lg:grid-cols-4">
         {current.steps.map((step) => (
           <Link
             key={step.num + step.name}
             href={`/shop/${step.slug}`}
-            className="group flex flex-col justify-between rounded-xl border border-line bg-ivory p-5 transition hover:-translate-y-0.5 hover:border-clay hover:bg-paper"
+            className="group flex flex-col justify-between rounded-xl border border-outline-variant bg-surface-low p-5 transition-colors duration-state-change hover:-translate-y-0.5 hover:border-primary"
           >
             <div>
-              <div className="flex items-center justify-between text-[11px] font-semibold uppercase tracking-[0.14em]">
-                <span className="text-clay">Step {step.num}</span>
-                <span className="rounded-full bg-sand px-2.5 py-0.5 text-sage">
+              <div className="flex items-center justify-between font-mono text-mono-sm">
+                <span className="text-secondary">Step {step.num}</span>
+                <span className="rounded-full bg-surface-lowest px-2.5 py-0.5 text-primary">
                   {step.role}
                 </span>
               </div>
-              <h3 className="mt-3 font-serif text-xl text-ink group-hover:text-clay">
+              <h3 className="mt-3 font-title text-title-md text-on-surface group-hover:text-primary">
                 {step.name}
               </h3>
-              <p className="mt-2 text-xs leading-relaxed text-stone">
+              <p className="mt-2 font-body text-label-sm leading-relaxed text-on-surface-variant">
                 {step.tip}
               </p>
             </div>
-            <span className="mt-4 text-xs font-medium text-clay">
-              View formula →
-            </span>
+            <span className="mt-4 font-label text-label-sm text-primary">View formula →</span>
           </Link>
         ))}
       </div>

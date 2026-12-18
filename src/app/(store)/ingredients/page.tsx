@@ -28,33 +28,37 @@ export default async function IngredientsPage() {
   }
 
   return (
-    <div className="page py-12">
-      <div className="rounded-2xl border border-line bg-ivory p-7 sm:p-10">
-        <p className="eyebrow">Ingredient index</p>
-        <h1 className="mt-2 max-w-2xl font-serif text-4xl tracking-tight text-ink sm:text-5xl">
+    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
+      <section className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+        <span className="font-mono text-mono-sm text-secondary">INGREDIENT INDEX</span>
+        <h1 className="mt-2 max-w-2xl font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
           Every named active, with the dose on the bottle.
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/75">
-          Tap through to any formula. Concentrations are cosmetic strengths, disclosed so you can compare them with your dermatologist — not so a label can sound louder.
+        <p className="mt-4 max-w-2xl font-body text-body-md text-on-surface-variant">
+          Tap through to any formula. Concentrations are cosmetic strengths, disclosed so you can
+          compare them with your dermatologist — not so a label can sound louder.
         </p>
-      </div>
+      </section>
 
-      <div className="mt-8 grid gap-4 md:grid-cols-2">
+      <div className="grid gap-gutter-md md:grid-cols-2">
         {[...groups.entries()].map(([name, group]) => (
-          <article key={name} className="rounded-xl border border-line bg-paper p-6 transition hover:border-clay/50">
+          <article
+            key={name}
+            className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg transition-colors duration-state-change hover:border-primary/40"
+          >
             <div className="flex items-start justify-between gap-3">
-              <h2 className="font-serif text-2xl text-ink">{name}</h2>
-              <span className="rounded-full bg-sand px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.12em] text-clay">
+              <h2 className="font-title text-title-lg text-on-surface">{name}</h2>
+              <span className="rounded-full bg-surface-low px-3 py-1 font-mono text-mono-sm text-secondary">
                 {group.concentration}
               </span>
             </div>
-            <p className="mt-3 text-sm leading-relaxed text-ink/80">{group.benefit}</p>
-            <div className="mt-4 flex flex-wrap gap-2 border-t border-line pt-4">
+            <p className="mt-3 font-body text-body-md text-on-surface/80">{group.benefit}</p>
+            <div className="mt-4 flex flex-wrap gap-2 border-t border-outline-variant pt-4">
               {group.products.map((product) => (
                 <Link
                   key={product.slug}
                   href={`/shop/${product.slug}`}
-                  className="rounded-md border border-line bg-ivory px-3 py-1 text-xs font-medium text-ink transition hover:border-clay hover:text-clay"
+                  className="rounded-md border border-outline-variant bg-surface-low px-3 py-1 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary hover:text-primary"
                 >
                   {product.name} →
                 </Link>

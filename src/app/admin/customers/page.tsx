@@ -12,12 +12,17 @@ export default async function CustomersPage() {
     }));
 
   return (
-    <div>
-      <p className="eyebrow">People</p>
-      <h1 className="mt-1.5 font-serif text-4xl text-ink">Customers</h1>
-      <div className="mt-6 overflow-auto rounded-xl border border-line bg-paper">
-        <table className="w-full min-w-[640px] text-left text-sm">
-          <thead className="bg-sand text-[11px] uppercase tracking-[0.14em] text-stone">
+    <div className="flex flex-col gap-gutter-lg">
+      <div>
+        <span className="font-mono text-mono-sm text-secondary">CRM</span>
+        <h1 className="mt-1 font-headline text-headline-md text-on-surface">Customers</h1>
+        <p className="mt-1 font-body text-body-md text-on-surface-variant">
+          {customers.length} registered customer accounts
+        </p>
+      </div>
+      <div className="overflow-auto rounded-xl border border-outline-variant bg-surface-lowest">
+        <table className="w-full min-w-[640px] text-left">
+          <thead className="border-b border-outline-variant bg-surface-low font-mono text-mono-sm uppercase text-on-surface-variant">
             <tr>
               <th className="px-4 py-3.5 font-medium">Name</th>
               <th className="px-4 py-3.5 font-medium">Email</th>
@@ -27,15 +32,24 @@ export default async function CustomersPage() {
           </thead>
           <tbody>
             {customers.map((customer) => (
-              <tr key={customer.id} className="border-t border-line transition hover:bg-ivory">
-                <td className="px-4 py-3.5 font-medium text-ink">{customer.name}</td>
-                <td className="px-4 py-3.5 text-stone">{customer.email}</td>
+              <tr
+                key={customer.id}
+                className="border-t border-outline-variant transition-colors duration-state-change hover:bg-surface-low"
+              >
+                <td className="px-4 py-3.5 font-title text-title-md text-on-surface">
+                  {customer.name}
+                </td>
+                <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">
+                  {customer.email}
+                </td>
                 <td className="px-4 py-3.5">
-                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-medium text-sage">
+                  <span className="rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-mono-sm text-primary">
                     {customer.points} pts
                   </span>
                 </td>
-                <td className="px-4 py-3.5 text-ink">{customer._count.orders}</td>
+                <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
+                  {customer._count.orders}
+                </td>
               </tr>
             ))}
           </tbody>

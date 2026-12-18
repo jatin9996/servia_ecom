@@ -40,8 +40,8 @@ export default async function EditProductPage({ params }: { params: Promise<{ id
   };
   return (
     <div>
-      <p className="eyebrow">Catalog</p>
-      <h1 className="mt-2 font-serif text-4xl">{product.name}</h1>
+      <span className="font-mono text-mono-sm text-secondary">CATALOG</span>
+      <h1 className="mt-2 font-headline text-headline-md text-on-surface">{product.name}</h1>
       <div className="mt-6">
         <ProductForm initial={initial} id={product.id} />
       </div>

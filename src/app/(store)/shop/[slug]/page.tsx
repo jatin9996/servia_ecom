@@ -11,14 +11,20 @@ import { AddToBag } from "@/components/product/add-to-bag";
 import { ProductCard } from "@/components/product/card";
 import { ReviewForm } from "@/components/product/review-form";
 import { ReviewsList } from "@/components/product/reviews-list";
-import { IngredientList } from "@/components/product/ingredients";
 import { WishlistButton } from "@/components/product/wishlist-button";
 import { StickyBuyBar } from "@/components/product/sticky-buy";
 import { RecentlyViewed, RecordViewed } from "@/components/product/recently-viewed";
+import { ClinicalDossier } from "@/components/product/clinical-dossier";
+import { Bottle } from "@/components/product/bottle";
+import { PairAddButton } from "@/components/product/pair-add-button";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const product = store.products.find((item) => item.slug === slug);
   if (!product) return { title: "Formula" };
@@ -46,6 +52,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const savings = Math.max(0, product.mrp - product.price);
   const discountPct =
     product.mrp > product.price ? Math.round((savings / product.mrp) * 100) : 0;
+
+  const activeLabel = product.ingredients
+    .slice(0, 3)
+    .map((item) => `${item.concentration} ${item.name}`)
+    .join(" + ")
+    .toUpperCase();
+
+  const primaryConcern = product.concerns[0]
+    ? concernBySlug(product.concerns[0])
+    : null;
 
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
   const productLd = {
@@ -83,167 +99,54 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(productLd) }}
       />
-      {/* Breadcrumb */}
-      <div className="border-b border-line bg-ivory">
-        <nav aria-label="Breadcrumb" className="page flex flex-wrap items-center gap-2 py-3 text-xs text-stone">
-          <Link href="/" className="hover:text-ink">Home</Link>
-          <span>/</span>
-          <Link href="/shop" className="hover:text-ink">Shop</Link>
-          <span>/</span>
-          <Link href={`/shop?category=${product.category}`} className="hover:text-ink">
-            {categoryName(product.category)}
+
+      <div className="page pt-gutter-lg">
+        <nav
+          aria-label="Breadcrumb"
+          className="flex flex-wrap items-center gap-gutter-sm text-on-surface-variant"
+        >
+          <Link
+            href="/shop"
+            className="inline-flex items-center gap-1 font-label text-label-sm hover:text-primary"
+          >
+            <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+              arrow_back
+            </span>
+            All Formulations
           </Link>
-          <span>/</span>
-          <span className="font-medium text-ink">{product.name}</span>
+          {primaryConcern ? (
+            <>
+              <span aria-hidden="true" className="text-label-sm">
+                /
+              </span>
+              <Link
+                href={`/concern/${primaryConcern.slug}`}
+                className="font-label text-label-sm hover:text-primary"
+              >
+                {primaryConcern.name}
+              </Link>
+            </>
+          ) : null}
+          <span aria-hidden="true" className="text-label-sm">
+            /
+          </span>
+          <span className="font-label text-label-sm text-on-surface">{product.name}</span>
         </nav>
       </div>
 
-      {/* Main Product Hero */}
-      <section className="page py-10 lg:py-14">
-        <div className="grid gap-10 lg:grid-cols-[1fr_1.05fr] lg:items-start">
-          {/* Gallery Stage */}
-          <ProductGallery
-            name={product.name}
-            accent={product.accent}
-            mark={product.mark}
-            size={product.size}
-            category={product.category}
-            categoryLabel={categoryName(product.category)}
-            badge={product.badge}
-            whenToUse={product.whenToUse}
-            skinTypes={product.skinTypes}
-            ingredients={product.ingredients.map((item) => ({
-              name: item.name,
-              concentration: item.concentration,
-              benefit: item.benefit,
-            }))}
-          />
-
-          {/* Buy Box */}
-          <div className="lg:pl-4">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ivory">
-                  {categoryName(product.category)}
-                </span>
-                <span className="rounded-full border border-line bg-ivory px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ink">
-                  Use: {product.whenToUse}
-                </span>
-                {product.badge ? (
-                  <span className="rounded-full bg-sand px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-clay">
-                    {product.badge}
-                  </span>
-                ) : null}
-              </div>
-              <WishlistButton productId={product.id} label />
-            </div>
-
-            <h1 className="mt-4 font-serif text-4xl tracking-tight text-ink sm:text-5xl">
-              {product.name}
-            </h1>
-            <p className="mt-2 text-base text-stone">{product.concernLine}</p>
-
-            <div className="mt-4">
-              {product.ratingCount > 0 ? (
-                <a href="#reviews" className="inline-block hover:opacity-80">
-                  <Stars value={product.ratingAvg} count={product.ratingCount} />
-                </a>
-              ) : (
-                <span className="text-xs text-stone">Newly launched clinical formula</span>
-              )}
-            </div>
-
-            <div className="mt-6 flex flex-wrap items-baseline gap-3 border-y border-line py-4">
-              <span className="text-3xl font-semibold text-ink">{inr(product.price)}</span>
-              {product.mrp > product.price ? (
-                <>
-                  <span className="text-base text-stone line-through">{inr(product.mrp)}</span>
-                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-clay">
-                    Save {inr(savings)} ({discountPct}% off)
-                  </span>
-                </>
-              ) : null}
-              <span className="ml-auto text-xs text-stone">
-                {product.size} · Incl. GST
-              </span>
-            </div>
-
-            <p className="mt-5 text-sm leading-relaxed text-ink/85">{product.description}</p>
-
-            <div className="mt-5 space-y-2">
-              <div className="flex flex-wrap items-center gap-2">
-                <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
-                  Targets:
-                </span>
-                {product.concerns.map((concernSlug) => {
-                  const concern = concernBySlug(concernSlug);
-                  return concern ? (
-                    <Link
-                      key={concernSlug}
-                      href={`/concern/${concernSlug}`}
-                      className="rounded-md border border-line bg-ivory px-2.5 py-1 text-xs font-medium text-ink transition hover:border-clay"
-                    >
-                      {concern.name}
-                    </Link>
-                  ) : null;
-                })}
-              </div>
-              <p className="text-xs text-stone">
-                Suited for: <span className="font-medium text-ink">{product.skinTypes.join(" · ")}</span> skin
-              </p>
-            </div>
-
-            <div className="mt-7 rounded-xl border border-line bg-ivory p-5">
-              <AddToBag product={toCard(product)} />
-              <p className="mt-3 text-xs text-stone">
-                {product.price >= FREE_SHIPPING_AT
-                  ? "✓ Qualifies for free express shipping across India."
-                  : `Free shipping on orders above ${inr(FREE_SHIPPING_AT)} · Cash on Delivery available.`}
-              </p>
-            </div>
-
-            <div className="mt-5 grid grid-cols-2 gap-2.5 text-xs sm:grid-cols-4">
-              {[
-                "Fragrance-free",
-                "Dispatched in 24h",
-                "7-day returns",
-                "UPI & COD ready",
-              ].map((badge) => (
-                <div
-                  key={badge}
-                  className="rounded-md border border-line bg-paper px-3 py-2 text-center font-medium text-ink/80"
-                >
-                  {badge}
-                </div>
-              ))}
-            </div>
-          </div>
-        </div>
-      </section>
-
-      {/* Clinical Note & Usage */}
-      <section className="border-y border-line bg-ivory py-14">
-        <div className="page grid gap-6 lg:grid-cols-2">
-          <div className="rounded-xl border border-line bg-paper p-7">
-            <p className="eyebrow text-clay">From the founding dermatologist</p>
-            <h2 className="mt-2 font-serif text-3xl text-ink">Why this formula exists</h2>
-            <p className="mt-4 text-sm leading-relaxed text-ink/80">{product.doctorNote}</p>
-          </div>
-          <div className="rounded-xl border border-line bg-paper p-7">
-            <p className="eyebrow text-sage">Application protocol · {product.whenToUse}</p>
-            <h2 className="mt-2 font-serif text-3xl text-ink">How to use</h2>
-            <p className="mt-4 text-sm leading-relaxed text-ink/80">{product.howToUse}</p>
-          </div>
-        </div>
-      </section>
-
-      {/* Ingredients */}
-      <section className="page py-14">
-        <div className="max-w-3xl">
-          <p className="eyebrow">Full disclosure</p>
-          <h2 className="mt-2 font-serif text-3xl text-ink">What is inside, and why</h2>
-          <div className="mt-6 rounded-xl border border-line bg-paper px-5">
-            <IngredientList
+      <section className="page py-gutter-xl">
+        <div className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+          <div className="lg:col-span-6">
+            <ProductGallery
+              name={product.name}
+              accent={product.accent}
+              mark={product.mark}
+              size={product.size}
+              category={product.category}
+              categoryLabel={categoryName(product.category)}
+              badge={product.badge}
+              whenToUse={product.whenToUse}
+              skinTypes={product.skinTypes}
               ingredients={product.ingredients.map((item) => ({
                 name: item.name,
                 concentration: item.concentration,
@@ -251,14 +154,192 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               }))}
             />
           </div>
+
+          <div className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl lg:col-span-6">
+            <div className="flex flex-col gap-gutter-sm">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <span className="font-mono text-mono-sm text-secondary">{activeLabel}</span>
+                {product.ratingCount > 0 ? (
+                  <a href="#reviews" className="font-mono text-mono-sm tabular-nums text-on-surface-variant hover:text-primary">
+                    {product.ratingAvg.toFixed(1)} ★ ({product.ratingCount})
+                  </a>
+                ) : (
+                  <span className="font-mono text-mono-sm text-on-surface-variant">New formula</span>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-start justify-between gap-gutter-md">
+                <h1 className="font-headline text-headline-lg-mobile text-balance text-on-surface lg:text-headline-lg">
+                  {product.name}
+                </h1>
+                <span className="font-mono text-headline-md tabular-nums text-on-surface">
+                  {inr(product.price)}
+                </span>
+              </div>
+
+              <p className="font-body text-body-lg text-pretty text-on-surface-variant">
+                {product.description}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-gutter-sm sm:grid-cols-4">
+              {[
+                { label: "Volume", value: product.size },
+                { label: "Fragrance", value: "0.0%" },
+                { label: "Use", value: product.whenToUse },
+                { label: "SKU", value: product.sku },
+              ].map((spec) => (
+                <div
+                  key={spec.label}
+                  className="rounded-lg border border-outline-variant bg-surface-low p-3"
+                >
+                  <p className="font-label text-label-sm text-on-surface-variant">{spec.label}</p>
+                  <p className="mt-0.5 font-mono text-mono-md tabular-nums text-on-surface">
+                    {spec.value}
+                  </p>
+                </div>
+              ))}
+            </div>
+
+            {product.mrp > product.price ? (
+              <p className="font-label text-label-sm text-secondary">
+                MRP {inr(product.mrp)} · Save {inr(savings)} ({discountPct}% off) · Incl. GST
+              </p>
+            ) : (
+              <p className="font-label text-label-sm text-on-surface-variant">Incl. GST</p>
+            )}
+
+            <div className="flex flex-wrap items-center gap-2">
+              {product.concerns.map((concernSlug) => {
+                const concern = concernBySlug(concernSlug);
+                return concern ? (
+                  <Link
+                    key={concernSlug}
+                    href={`/concern/${concernSlug}`}
+                    className="rounded-md border border-outline-variant bg-surface-low px-2.5 py-1 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary"
+                  >
+                    {concern.name}
+                  </Link>
+                ) : null;
+              })}
+              <WishlistButton productId={product.id} label />
+            </div>
+
+            <div className="rounded-lg border border-outline-variant bg-surface-low p-4">
+              <AddToBag product={toCard(product)} />
+              <p className="mt-3 font-label text-label-sm text-on-surface-variant">
+                {product.price >= FREE_SHIPPING_AT
+                  ? "Qualifies for free clinical shipping across India."
+                  : `Free shipping on orders above ${inr(FREE_SHIPPING_AT)} · Cash on Delivery available.`}
+              </p>
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
+              {["Fragrance-free", "Dispatched in 24h", "7-day returns", "UPI & COD"].map(
+                (badge) => (
+                  <div
+                    key={badge}
+                    className="rounded-md border border-outline-variant bg-surface-lowest px-3 py-2 text-center font-label text-label-sm text-on-surface/80"
+                  >
+                    {badge}
+                  </div>
+                )
+              )}
+            </div>
+          </div>
         </div>
       </section>
 
-      {/* Reviews */}
-      <section id="reviews" className="border-t border-line bg-ivory py-14">
+      <section id="clinical-dossier" className="page py-section-md">
+        <div className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
+          <div className="lg:col-span-7">
+            <ClinicalDossier
+              ingredients={product.ingredients.map((item) => ({
+                name: item.name,
+                concentration: item.concentration,
+                benefit: item.benefit,
+              }))}
+              howToUse={product.howToUse}
+              whenToUse={product.whenToUse}
+              doctorNote={product.doctorNote}
+            />
+          </div>
+
+          <article className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl lg:col-span-5">
+            <div>
+              <span className="font-mono text-mono-sm text-secondary">FORMULATOR&apos;S NOTE</span>
+              <h2 className="mt-1 font-title text-title-lg text-on-surface">Clinical rationale</h2>
+              <p className="font-label text-label-sm text-on-surface-variant">
+                Board-certified dermatology · Fragrance-free
+              </p>
+            </div>
+            <p className="font-body text-body-md text-pretty text-on-surface-variant">
+              “{product.doctorNote}”
+            </p>
+            {product.ratingCount > 0 ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <Stars value={product.ratingAvg} count={product.ratingCount} />
+              </div>
+            ) : null}
+          </article>
+        </div>
+      </section>
+
+      {pairs.length > 0 ? (
+        <section className="page py-section-md">
+          <div className="mb-gutter-lg">
+            <h2 className="font-headline text-headline-md text-on-surface">
+              Complete the routine
+            </h2>
+            <p className="font-body text-body-md text-on-surface-variant">
+              Dermatologist-recommended companion steps for this formula.
+            </p>
+          </div>
+          <div className="grid grid-cols-1 items-stretch gap-gutter-lg md:grid-cols-2">
+            {pairs.map((item, index) => (
+              <article
+                key={item.id}
+                className="flex h-full flex-col justify-between rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg"
+              >
+                <div className="flex items-center gap-gutter-lg">
+                  <div className="grid h-24 w-28 shrink-0 place-items-center rounded-lg bg-surface-low">
+                    <Bottle
+                      accent={item.accent}
+                      mark={item.mark}
+                      size={72}
+                      category={item.category}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <span className="font-mono text-mono-sm text-secondary">
+                      STEP {String(index + 2).padStart(2, "0")} · PAIR
+                    </span>
+                    <h3 className="mt-0.5 font-title text-title-lg text-on-surface">
+                      <Link href={`/shop/${item.slug}`} className="hover:text-primary">
+                        {item.name}
+                      </Link>
+                    </h3>
+                    <p className="mt-1 font-body text-body-md text-on-surface-variant">
+                      {item.concernLine} · {item.size}
+                    </p>
+                  </div>
+                  <span className="shrink-0 font-mono text-mono-md tabular-nums text-on-surface">
+                    {inr(item.price)}
+                  </span>
+                </div>
+                <footer className="mt-gutter-md flex justify-end border-t border-outline-variant pt-gutter-md">
+                  <PairAddButton product={toCard(item)} />
+                </footer>
+              </article>
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section id="reviews" className="border-t border-outline-variant bg-surface-low py-section-md">
         <div className="page">
-          <p className="eyebrow">Wear notes</p>
-          <h2 className="mt-2 font-serif text-3xl text-ink">
+          <span className="font-mono text-mono-sm text-secondary">WEAR NOTES</span>
+          <h2 className="mt-2 font-headline text-headline-md text-on-surface">
             Customer reviews ({product.reviews.length})
           </h2>
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
@@ -281,12 +362,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </div>
       </section>
 
-      {/* Pairs With */}
       {pairs.length > 0 ? (
-        <section className="page pb-16 pt-16">
-          <p className="eyebrow">Complete the routine</p>
-          <h2 className="mt-2 font-serif text-3xl text-ink">Pairs well with</h2>
-          <div className="mt-8 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+        <section className="page py-section-md">
+          <span className="font-mono text-mono-sm text-secondary">MORE FROM THE RANGE</span>
+          <h2 className="mt-2 font-headline text-headline-md text-on-surface">Explore pairs</h2>
+          <div className="mt-8 grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
             {pairs.map((item) => (
               <ProductCard key={item.id} product={toCard(item)} />
             ))}

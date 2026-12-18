@@ -9,14 +9,6 @@ type GalleryIngredient = {
   benefit: string;
 };
 
-const steps = [
-  { key: "cleanser", label: "01 Cleanse" },
-  { key: "serum", label: "02 Treat" },
-  { key: "treatment", label: "02 Treat" },
-  { key: "moisturiser", label: "03 Moisturise" },
-  { key: "sunscreen", label: "04 Protect" },
-];
-
 export function ProductGallery({
   name,
   accent,
@@ -41,8 +33,6 @@ export function ProductGallery({
   ingredients: GalleryIngredient[];
 }) {
   const [tab, setTab] = useState<"bottle" | "actives" | "routine">("bottle");
-  const currentStepLabel =
-    steps.find((s) => s.key === category)?.label ?? "02 Treat";
 
   const flow = [
     { num: "01", title: "Cleanse", active: category === "cleanser" },
@@ -52,96 +42,86 @@ export function ProductGallery({
   ];
 
   return (
-    <div className="rounded-2xl border border-line bg-sand p-6 sm:p-8 lg:sticky lg:top-28">
-      <div className="flex items-center justify-between text-[11px] font-medium uppercase tracking-[0.16em] text-stone">
-        <span>{badge ?? categoryLabel}</span>
-        <span>
-          {whenToUse} · {size}
-        </span>
+    <div className="flex flex-col gap-gutter-md lg:sticky lg:top-28">
+      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-outline-variant bg-surface-low">
+        {tab === "bottle" ? (
+          <div className="grid h-full place-items-center py-6">
+            <Bottle accent={accent} mark={mark} size={300} title={name} category={category} />
+          </div>
+        ) : null}
+
+        {tab === "actives" ? (
+          <div className="flex h-full flex-col p-6">
+            <div className="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span className="font-mono text-mono-sm uppercase text-secondary">
+                Clinical formula card
+              </span>
+              <span className="font-mono text-mono-md text-on-surface">{mark}</span>
+            </div>
+            <p className="mt-4 font-title text-title-lg text-on-surface">{name}</p>
+            <div className="mt-4 max-h-[240px] space-y-2 overflow-auto">
+              {ingredients.map((item) => (
+                <div
+                  key={item.name}
+                  className="rounded-lg border border-outline-variant bg-surface-lowest p-3"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-title text-label-sm text-on-surface">{item.name}</span>
+                    <span className="rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-mono-sm text-secondary">
+                      {item.concentration}
+                    </span>
+                  </div>
+                  <p className="mt-1 font-body text-label-sm text-on-surface-variant">
+                    {item.benefit}
+                  </p>
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
+
+        {tab === "routine" ? (
+          <div className="flex h-full flex-col p-6">
+            <div className="flex items-center justify-between border-b border-outline-variant pb-3">
+              <span className="font-mono text-mono-sm uppercase text-secondary">
+                Regimen placement
+              </span>
+              <span className="rounded-full bg-surface-lowest px-2.5 py-0.5 font-label text-label-sm text-on-surface">
+                {whenToUse}
+              </span>
+            </div>
+            <p className="mt-4 font-title text-title-lg text-on-surface">
+              {badge ?? categoryLabel}
+            </p>
+            <p className="mt-1 font-body text-label-sm text-on-surface-variant">
+              Suited for {skinTypes.join(", ")} skin · {size}
+            </p>
+            <div className="mt-4 space-y-2">
+              {flow.map((item) => (
+                <div
+                  key={item.num}
+                  className={`flex items-center justify-between rounded-lg border px-4 py-3 font-label text-label-sm ${
+                    item.active
+                      ? "border-primary bg-primary text-primary-on"
+                      : "border-outline-variant bg-surface-lowest text-on-surface-variant"
+                  }`}
+                >
+                  <span>
+                    {item.num} · {item.title}
+                  </span>
+                  {item.active ? (
+                    <span className="rounded-full bg-primary-on px-2 py-0.5 font-mono text-[10px] font-medium text-primary">
+                      This formula
+                    </span>
+                  ) : null}
+                </div>
+              ))}
+            </div>
+          </div>
+        ) : null}
       </div>
 
-      {tab === "bottle" ? (
-        <div className="grid min-h-[380px] place-items-center py-6">
-          <Bottle
-            accent={accent}
-            mark={mark}
-            size={320}
-            title={name}
-            category={category}
-          />
-        </div>
-      ) : null}
-
-      {tab === "actives" ? (
-        <div className="my-6 min-h-[332px] rounded-xl border border-line bg-paper p-6">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-clay">
-              Clinical formula card
-            </span>
-            <span className="text-xs font-semibold text-ink">{mark}</span>
-          </div>
-          <p className="mt-4 font-serif text-2xl text-ink">{name}</p>
-          <div className="mt-5 space-y-3">
-            {ingredients.map((item) => (
-              <div
-                key={item.name}
-                className="rounded-lg border border-line bg-ivory p-3.5"
-              >
-                <div className="flex items-center justify-between gap-2">
-                  <span className="text-sm font-medium text-ink">{item.name}</span>
-                  <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-semibold text-clay">
-                    {item.concentration}
-                  </span>
-                </div>
-                <p className="mt-1.5 text-xs leading-relaxed text-stone">
-                  {item.benefit}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {tab === "routine" ? (
-        <div className="my-6 min-h-[332px] rounded-xl border border-line bg-paper p-6">
-          <div className="flex items-center justify-between border-b border-line pb-3">
-            <span className="text-[11px] font-medium uppercase tracking-[0.16em] text-sage">
-              Regimen placement
-            </span>
-            <span className="rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-semibold text-ink">
-              {whenToUse}
-            </span>
-          </div>
-          <p className="mt-4 font-serif text-2xl text-ink">{currentStepLabel}</p>
-          <p className="mt-1 text-xs text-stone">
-            Suited for {skinTypes.join(", ")} skin
-          </p>
-          <div className="mt-5 space-y-2.5">
-            {flow.map((item) => (
-              <div
-                key={item.num}
-                className={`flex items-center justify-between rounded-lg border px-4 py-3 text-xs ${
-                  item.active
-                    ? "border-clay bg-sage font-medium text-ivory"
-                    : "border-line bg-ivory text-stone"
-                }`}
-              >
-                <span>
-                  {item.num} · {item.title}
-                </span>
-                {item.active ? (
-                  <span className="rounded-full bg-ivory px-2 py-0.5 text-[10px] font-semibold text-ink">
-                    This formula
-                  </span>
-                ) : null}
-              </div>
-            ))}
-          </div>
-        </div>
-      ) : null}
-
-      {/* Thumbnail / View Switcher */}
-      <div className="mt-2 grid grid-cols-3 gap-2 border-t border-line/70 pt-4">
+      <div className="grid grid-cols-3 gap-gutter-md">
         {(
           [
             { id: "bottle", label: "Packaging" },
@@ -152,11 +132,12 @@ export function ProductGallery({
           <button
             key={item.id}
             type="button"
+            aria-pressed={tab === item.id}
             onClick={() => setTab(item.id)}
-            className={`rounded-lg border px-3 py-2 text-xs font-medium transition ${
+            className={`aspect-[4/3] rounded-lg border px-3 py-2 font-label text-label-sm transition-colors duration-state-change ${
               tab === item.id
-                ? "border-ink bg-ink text-ivory"
-                : "border-line bg-paper text-ink hover:border-clay"
+                ? "border-2 border-primary bg-surface-lowest text-primary"
+                : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"
             }`}
           >
             {item.label}

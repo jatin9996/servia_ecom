@@ -30,20 +30,20 @@ export function BundleCard({
   const promoHint = kitPrice >= 999 ? "CLINIC200 (₹200 off)" : "WELCOME10 (10% off)";
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-line bg-paper p-6 transition hover:border-clay/50 hover:shadow-md">
+    <article className="flex flex-col justify-between rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg transition-colors duration-state-change hover:border-primary/40">
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-sage px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-ivory">
+          <span className="rounded-full bg-primary px-3 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-primary-on">
             {whenToUse} Routine Kit
           </span>
           {savings > 0 ? (
-            <span className="rounded-full bg-sand px-2.5 py-1 text-[11px] font-semibold text-clay">
+            <span className="rounded-full bg-surface-low px-2.5 py-1 font-mono text-mono-sm text-secondary">
               Save {inr(savings)} vs MRP
             </span>
           ) : null}
         </div>
 
-        <div className="mt-5 flex items-end justify-center gap-3 rounded-xl bg-sand px-4 py-6">
+        <div className="mt-5 flex items-end justify-center gap-3 rounded-xl bg-surface-low px-4 py-6">
           {products.map((product) => (
             <Link
               key={product.productId}
@@ -61,32 +61,36 @@ export function BundleCard({
           ))}
         </div>
 
-        <h2 className="mt-5 font-serif text-3xl leading-tight text-ink">{name}</h2>
-        <p className="mt-2 text-sm leading-relaxed text-stone">{tagline}</p>
+        <h2 className="mt-5 font-title text-title-lg leading-tight text-on-surface">{name}</h2>
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">{tagline}</p>
 
-        <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-xs text-ink/85">
+        <ul className="mt-4 space-y-1.5 border-t border-outline-variant pt-4 font-label text-label-sm text-on-surface/85">
           {products.map((product) => (
             <li key={product.productId} className="flex items-center justify-between">
-              <Link href={`/shop/${product.slug}`} className="hover:text-clay hover:underline">
+              <Link href={`/shop/${product.slug}`} className="hover:text-primary hover:underline">
                 • {product.name} ({product.size})
               </Link>
-              <span className="text-stone">{inr(product.price)}</span>
+              <span className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                {inr(product.price)}
+              </span>
             </li>
           ))}
         </ul>
       </div>
 
-      <div className="mt-6 border-t border-line pt-4">
+      <div className="mt-6 border-t border-outline-variant pt-4">
         <div className="flex flex-wrap items-baseline justify-between gap-2">
           <div>
-            <span className="text-2xl font-semibold text-ink">{inr(kitPrice)}</span>
+            <span className="font-mono text-headline-md tabular-nums text-on-surface">
+              {inr(kitPrice)}
+            </span>
             {kitMrp > kitPrice ? (
-              <span className="ml-2 text-xs text-stone line-through">{inr(kitMrp)}</span>
+              <span className="ml-2 font-mono text-mono-sm text-on-surface-variant line-through">
+                {inr(kitMrp)}
+              </span>
             ) : null}
           </div>
-          <span className="text-[11px] font-medium text-sage">
-            Apply {promoHint}
-          </span>
+          <span className="font-label text-label-sm text-primary">Apply {promoHint}</span>
         </div>
         <button
           type="button"

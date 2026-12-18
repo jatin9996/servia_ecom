@@ -57,103 +57,87 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur-md">
-      <div className="bg-sage text-center text-[12px] tracking-wide text-ivory">
-        <div className="page flex flex-wrap items-center justify-center gap-x-4 gap-y-1 py-2">
-          <span>Dermatologist-formulated for Indian skin</span>
-          <span className="hidden opacity-40 sm:inline">·</span>
-          <span className="font-medium">
-            Free shipping above ₹499 · Code <span className="underline decoration-ivory/60 underline-offset-2">WELCOME10</span> for 10% off
-          </span>
-        </div>
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-lowest">
+      <div className="bg-primary px-gutter-md py-2 text-center text-primary-on">
+        <p className="font-label text-label-sm tracking-wide">
+          Board-certified dermatologist formulations · Free clinical shipping above ₹499 · Code{" "}
+          <span className="underline decoration-white/60 underline-offset-2">WELCOME10</span>
+        </p>
       </div>
 
-      <div className="page relative flex h-[74px] items-center justify-between gap-4">
-        <div className="flex items-center gap-3 lg:hidden">
+      <div className="page grid h-[72px] grid-cols-3 items-center gap-gutter-md py-gutter-md">
+        <div className="flex items-center gap-gutter-sm">
           <button
             type="button"
-            className="inline-flex items-center gap-1.5 rounded-md border border-line px-2.5 py-1.5 text-xs font-medium text-ink"
+            className="inline-flex items-center justify-center rounded border border-outline-variant p-2 text-on-surface lg:hidden"
             onClick={() => setMenu((value) => !value)}
             aria-label="Toggle menu"
             aria-expanded={menu}
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              {menu ? (
-                <path d="M6 6l12 12M18 6L6 18" strokeLinecap="round" />
-              ) : (
-                <path d="M4 7h16M4 12h16M4 17h16" strokeLinecap="round" />
-              )}
-            </svg>
-            <span>Menu</span>
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              {menu ? "close" : "menu"}
+            </span>
           </button>
+
+          <nav
+            aria-label="Primary Navigation"
+            className="hidden items-center gap-gutter-lg lg:flex"
+          >
+            <Link
+              href="/shop"
+              className="font-label text-label-lg text-on-surface transition-colors duration-state-change hover:text-primary"
+            >
+              Formulations
+            </Link>
+            <Link
+              href="/#regimen"
+              className="font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+            >
+              3-Step Routine
+            </Link>
+            <Link
+              href="/#doctors"
+              className="hidden font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:text-primary xl:inline-block"
+            >
+              Our Doctors
+            </Link>
+          </nav>
         </div>
 
-        <nav className="hidden items-center gap-6 text-sm font-medium text-ink/85 lg:flex">
-          <Link href="/shop" className="transition hover:text-clay">Shop</Link>
-          <Link href="/bundles" className="transition hover:text-clay">Kits</Link>
-          <div className="group relative">
-            <Link href="/shop" className="inline-flex items-center gap-1 py-2 transition hover:text-clay">
-              <span>Concerns</span>
-              <svg width="12" height="12" viewBox="0 0 20 20" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-                <path d="M5 8l5 5 5-5" strokeLinecap="round" strokeLinejoin="round" />
-              </svg>
-            </Link>
-            <div className="invisible absolute left-0 top-full z-20 w-80 rounded-lg border border-line bg-paper p-2.5 opacity-0 shadow-sheet transition group-hover:visible group-hover:opacity-100">
-              <p className="px-2.5 pb-1.5 pt-1 text-[10px] font-medium uppercase tracking-[0.16em] text-stone">
-                Shop by skin concern
-              </p>
-              {CONCERNS.map((concern) => (
-                <Link
-                  key={concern.slug}
-                  href={`/concern/${concern.slug}`}
-                  className="block rounded-md px-2.5 py-2 transition hover:bg-sand"
-                >
-                  <span className="block text-sm font-medium text-ink">{concern.name}</span>
-                  <span className="block text-xs text-stone">{concern.line}</span>
-                </Link>
-              ))}
-            </div>
-          </div>
-          <Link href="/routine" className="transition hover:text-clay">Routine Quiz</Link>
-          <Link href="/ingredients" className="transition hover:text-clay">Ingredients</Link>
-          <Link href="/about" className="transition hover:text-clay">Our Science</Link>
-        </nav>
-
-        <div className="lg:absolute lg:left-1/2 lg:-translate-x-1/2">
+        <div className="flex justify-center">
           <Logo />
         </div>
 
-        <div className="flex items-center gap-3 text-sm sm:gap-4">
-          <form onSubmit={search} className="relative hidden md:block">
+        <div className="flex items-center justify-end gap-gutter-sm">
+          <form onSubmit={search} className="relative hidden xl:block">
             <input
               value={query}
               onChange={(event) => setQuery(event.target.value)}
               onFocus={() => setSearchFocused(true)}
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
-              placeholder="Search actives, SPF..."
-              className="w-40 rounded-full border border-line bg-ivory py-1.5 pl-3.5 pr-8 text-xs text-ink outline-none transition placeholder:text-stone focus:w-52 focus:border-clay focus:bg-paper lg:w-48 lg:focus:w-60"
+              placeholder="Search actives..."
+              className="w-36 rounded-full border border-outline-variant bg-surface-low py-1.5 pl-3 pr-8 font-body text-label-sm text-on-surface outline-none transition-all duration-state-change placeholder:text-on-surface-variant focus:w-48 focus:border-primary focus:bg-surface-lowest"
               aria-label="Search formulas"
             />
             <button
               type="submit"
               aria-label="Submit search"
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-stone transition hover:text-ink"
+              className="absolute right-2 top-1/2 -translate-y-1/2 text-on-surface-variant hover:text-primary"
             >
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                <circle cx="11" cy="11" r="7" />
-                <path d="M20 20l-3.5-3.5" strokeLinecap="round" />
-              </svg>
+              <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+                search
+              </span>
             </button>
             {searchFocused && query.trim().length >= 2 ? (
-              <div className="absolute right-0 top-full z-30 mt-2 w-80 rounded-xl border border-line bg-paper p-2 shadow-sheet">
+              <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-xl border border-outline-variant bg-surface-lowest p-2 shadow-sheet">
                 {results.length === 0 ? (
-                  <p className="px-3 py-3 text-xs text-stone">
+                  <p className="px-3 py-3 font-body text-label-sm text-on-surface-variant">
                     No formulas found for &ldquo;{query.trim()}&rdquo;.
                   </p>
                 ) : (
                   <>
-                    <p className="px-2.5 py-1 text-[10px] font-medium uppercase tracking-[0.14em] text-stone">
-                      Matching formulas
+                    <p className="px-2.5 py-1 font-mono text-mono-sm uppercase text-on-surface-variant">
+                      Matching formulations
                     </p>
                     {results.map((item) => (
                       <Link
@@ -161,85 +145,81 @@ export function Header() {
                         href={`/shop/${item.slug}`}
                         onMouseDown={(event) => event.preventDefault()}
                         onClick={() => setSearchFocused(false)}
-                        className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition hover:bg-sand"
+                        className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-state-change hover:bg-surface-low"
                       >
-                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded-md bg-sand">
-                          <Bottle accent={item.accent} mark={item.mark} size={34} category={item.category} />
+                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded bg-surface-low">
+                          <Bottle
+                            accent={item.accent}
+                            mark={item.mark}
+                            size={34}
+                            category={item.category}
+                          />
                         </div>
                         <div className="min-w-0 flex-1">
-                          <p className="truncate text-xs font-medium text-ink">{item.name}</p>
-                          <p className="truncate text-[11px] text-stone">{item.concernLine}</p>
+                          <p className="truncate font-title text-label-sm text-on-surface">
+                            {item.name}
+                          </p>
+                          <p className="truncate font-body text-label-sm text-on-surface-variant">
+                            {item.concernLine}
+                          </p>
                         </div>
-                        <span className="text-xs font-semibold text-clay">{inr(item.price)}</span>
+                        <span className="font-mono text-mono-sm text-primary">
+                          {inr(item.price)}
+                        </span>
                       </Link>
                     ))}
-                    <button
-                      type="button"
-                      onMouseDown={(event) => event.preventDefault()}
-                      onClick={() => {
-                        setSearchFocused(false);
-                        router.push(`/search?q=${encodeURIComponent(query.trim())}`);
-                      }}
-                      className="mt-1 w-full rounded-md border-t border-line px-2.5 py-2 text-left text-xs font-medium text-clay hover:bg-ivory"
-                    >
-                      View all results for &ldquo;{query.trim()}&rdquo; →
-                    </button>
                   </>
                 )}
               </div>
             ) : null}
           </form>
 
+          <Link
+            href="/#clinical-proof"
+            className="hidden items-center gap-gutter-xs rounded-full bg-surface-low px-gutter-md py-2 text-on-surface transition-colors duration-state-change hover:bg-surface-container sm:inline-flex"
+          >
+            <span className="material-symbols-outlined text-title-md text-primary" aria-hidden="true">
+              verified
+            </span>
+            <span className="font-label text-label-sm">Clinical Data</span>
+          </Link>
+
           {savedIds.length > 0 ? (
             <Link
               href="/account#saved"
-              className="hidden items-center gap-1 rounded-full border border-line bg-ivory px-2.5 py-1 text-xs font-medium text-ink transition hover:border-ink sm:inline-flex"
+              className="hidden items-center gap-1 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary md:inline-flex"
               aria-label={`${savedIds.length} saved formulas`}
             >
-              <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor" className="text-clay" aria-hidden="true">
-                <path d="M12 20.5s-7.5-4.8-9.3-9.2C1.4 8 3.6 4.5 7.2 4.5c2 0 3.7 1 4.8 2.6 1.1-1.6 2.8-2.6 4.8-2.6 3.6 0 5.8 3.5 4.5 6.8-1.8 4.4-9.3 9.2-9.3 9.2z" />
-              </svg>
-              <span>{savedIds.length}</span>
+              <span className="material-symbols-outlined !text-[16px] text-primary" aria-hidden="true">
+                favorite
+              </span>
+              <span className="tabular-nums">{savedIds.length}</span>
             </Link>
           ) : null}
 
           <Link
             href={user ? "/account" : "/login"}
-            className="hidden items-center gap-1.5 rounded-md px-2 py-1.5 text-sm font-medium text-ink transition hover:bg-sand sm:inline-flex"
+            className="hidden rounded px-2.5 py-1.5 font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:bg-surface-low hover:text-primary md:inline-block"
           >
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" aria-hidden="true">
-              <circle cx="12" cy="8" r="4" />
-              <path d="M5 20a7 7 0 0 1 14 0" strokeLinecap="round" />
-            </svg>
-            <span>{user ? user.name.split(" ")[0] : "Sign in"}</span>
+            {user ? user.name.split(" ")[0] : "Sign in"}
           </Link>
-
-          {user ? (
-            <span className="hidden rounded-full bg-sand px-2.5 py-0.5 text-[11px] font-medium text-sage xl:inline">
-              {user.points} pts
-            </span>
-          ) : null}
 
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className="inline-flex items-center gap-2 rounded-full border border-line bg-ivory px-3 py-1.5 text-sm font-medium text-ink transition hover:border-ink hover:bg-sand"
+            className="inline-flex items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-md py-2.5 text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
             aria-label={`Open bag with ${count} items`}
           >
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
-              <path d="M6 7h12l1 13H5L6 7z" strokeLinejoin="round" />
-              <path d="M9 7V5a3 3 0 0 1 6 0v2" strokeLinecap="round" />
-            </svg>
-            <span>Bag</span>
-            <span className="grid h-5 min-w-5 place-items-center rounded-full bg-clay px-1.5 text-[11px] font-semibold text-ivory">
-              {count}
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              shopping_bag
             </span>
+            <span className="font-label text-label-lg tabular-nums">Bag ({count})</span>
           </button>
         </div>
       </div>
 
       {menu ? (
-        <div className="border-t border-line bg-paper px-5 py-5 lg:hidden">
+        <div className="border-t border-outline-variant bg-surface-lowest px-gutter-md py-gutter-lg lg:hidden">
           <form onSubmit={search} className="mb-4 flex gap-2">
             <input
               value={query}
@@ -247,32 +227,73 @@ export function Header() {
               placeholder="Search formulas or actives"
               className="field"
             />
-            <button type="submit" className="btn px-4">Go</button>
+            <button type="submit" className="btn px-4">
+              Go
+            </button>
           </form>
-          <div className="grid gap-1 text-sm">
-            <Link href="/shop" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 font-medium hover:bg-sand">
-              Shop all formulas
+          <div className="grid gap-1">
+            <Link
+              href="/shop"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg hover:bg-surface-low"
+            >
+              Formulations
             </Link>
-            <p className="px-2 pt-2 text-[10px] font-medium uppercase tracking-[0.16em] text-stone">By concern</p>
+            <Link
+              href="/#regimen"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
+            >
+              3-Step Routine
+            </Link>
+            <Link
+              href="/#doctors"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
+            >
+              Our Doctors
+            </Link>
+            <Link
+              href="/bundles"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
+            >
+              Routine Kits
+            </Link>
+            <Link
+              href="/ingredients"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
+            >
+              Ingredient Index
+            </Link>
+            <Link
+              href="/track-order"
+              onClick={() => setMenu(false)}
+              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
+            >
+              Track Order
+            </Link>
+            <p className="px-2 pt-2 font-mono text-mono-sm uppercase text-on-surface-variant">
+              By concern
+            </p>
             <div className="grid grid-cols-2 gap-1">
               {CONCERNS.map((concern) => (
                 <Link
                   key={concern.slug}
                   href={`/concern/${concern.slug}`}
                   onClick={() => setMenu(false)}
-                  className="rounded-md px-2 py-1.5 text-xs text-ink/85 hover:bg-sand"
+                  className="rounded px-2 py-1.5 font-label text-label-sm text-on-surface/85 hover:bg-surface-low"
                 >
                   {concern.name}
                 </Link>
               ))}
             </div>
-            <div className="my-2 border-t border-line" />
-            <Link href="/bundles" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Routine Kits</Link>
-            <Link href="/routine" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Routine Quiz</Link>
-            <Link href="/ingredients" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Ingredient Index</Link>
-            <Link href="/track-order" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Track Order</Link>
-            <Link href="/about" onClick={() => setMenu(false)} className="rounded-md px-2 py-2 hover:bg-sand">Our Science</Link>
-            <Link href={user ? "/account" : "/login"} onClick={() => setMenu(false)} className="rounded-md px-2 py-2 font-medium text-clay hover:bg-sand">
+            <Link
+              href={user ? "/account" : "/login"}
+              onClick={() => setMenu(false)}
+              className="mt-2 rounded px-2 py-2 font-label text-label-lg text-primary hover:bg-surface-low"
+            >
               {user ? `Account (${user.points} pts)` : "Sign in / Register"}
             </Link>
           </div>

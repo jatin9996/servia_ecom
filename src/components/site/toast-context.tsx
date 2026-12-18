@@ -39,10 +39,10 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
         <div
           role="status"
           aria-live="polite"
-          className="fixed bottom-20 right-5 z-50 flex items-center gap-2.5 rounded-full border border-ink/15 bg-ink px-4 py-2.5 text-xs font-medium tracking-wide text-ivory shadow-sheet lg:bottom-6"
+          className="fixed bottom-20 right-5 z-50 flex items-center gap-2.5 rounded-full border border-primary/20 bg-primary px-4 py-2.5 font-label text-label-sm tracking-wide text-primary-on shadow-sheet lg:bottom-6"
         >
-          <span className="grid h-4 w-4 place-items-center rounded-full bg-ivory text-[10px] font-bold text-ink">
-            ✓
+          <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+            check_circle
           </span>
           <span>{toast.message}</span>
         </div>

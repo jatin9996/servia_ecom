@@ -30,49 +30,65 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
   return (
     <div className="fixed inset-0 z-50">
       <button
-        className="absolute inset-0 bg-ink/45 backdrop-blur-[1px]"
+        className="absolute inset-0 bg-on-surface/40 backdrop-blur-[1px] transition-opacity duration-surface-enter"
         aria-label="Close bag"
         onClick={() => setOpen(false)}
       />
-      <aside className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col bg-paper shadow-sheet">
-        <div className="flex items-center justify-between border-b border-line px-5 py-4">
-          <div className="flex items-center gap-2.5">
-            <h2 className="font-serif text-2xl text-ink">Your bag</h2>
-            <span className="rounded-full bg-sand px-2.5 py-0.5 text-xs font-medium text-sage">
+      <aside
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="cart-drawer-title"
+        className="absolute right-0 top-0 flex h-full w-full max-w-md flex-col border-l border-outline-variant bg-surface-lowest text-on-surface shadow-sheet duration-surface-enter ease-surface-enter"
+      >
+        <header className="flex items-center justify-between border-b border-outline-variant px-gutter-lg py-gutter-md">
+          <div className="flex items-center gap-gutter-sm">
+            <h2 id="cart-drawer-title" className="font-title text-title-lg text-on-surface">
+              Your Formulation Bag
+            </h2>
+            <span className="rounded-full border border-outline-variant bg-surface-low px-2.5 py-0.5 font-mono text-mono-sm tabular-nums text-primary">
               {count} {count === 1 ? "item" : "items"}
             </span>
           </div>
           <button
             type="button"
             onClick={() => setOpen(false)}
-            className="rounded-md px-2 py-1 text-sm text-stone transition hover:bg-sand hover:text-ink"
+            aria-label="Close bag"
+            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-surface-low text-on-surface transition-colors duration-state-change hover:bg-surface-container"
           >
-            Close ✕
+            <span className="material-symbols-outlined text-title-lg" aria-hidden="true">
+              close
+            </span>
           </button>
-        </div>
+        </header>
 
         {items.length > 0 ? (
-          <div className="border-b border-line bg-ivory px-5 py-3">
-            <p className="text-xs font-medium text-ink">
-              {remaining > 0
-                ? `Add ${inr(remaining)} more for free express shipping`
-                : "Free express shipping unlocked"}
-            </p>
-            <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-line">
+          <div className="flex flex-col gap-gutter-xs border-b border-outline-variant bg-surface-low px-gutter-lg py-gutter-md">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <p className="font-label text-label-sm text-on-surface">
+                {remaining > 0
+                  ? `Add ${inr(remaining)} more for free clinical shipping`
+                  : "Free clinical shipping unlocked"}
+              </p>
+              <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
+                {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}
+              </span>
+            </div>
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
               <div
-                className="h-full rounded-full bg-clay transition-all duration-300"
+                className="h-full rounded-full bg-primary transition-all duration-state-change"
                 style={{ width: `${progress}%` }}
               />
             </div>
           </div>
         ) : null}
 
-        <div className="flex-1 space-y-4 overflow-auto px-5 py-5">
+        <div className="flex flex-1 flex-col gap-gutter-lg overflow-y-auto px-gutter-lg py-gutter-lg">
           {items.length === 0 ? (
             <div className="pt-8">
-              <p className="font-serif text-3xl text-ink">Your bag is empty.</p>
-              <p className="mt-3 text-sm leading-relaxed text-stone">
-                Start with a targeted active for your concern, or build a 4-step routine tailored to your weather.
+              <p className="font-headline text-headline-md text-on-surface">Your bag is empty.</p>
+              <p className="mt-3 font-body text-body-md text-on-surface-variant">
+                Start with a targeted active for your concern, or build a routine tailored to your
+                climate.
               </p>
               <div className="mt-6 grid gap-2.5">
                 <Link href="/shop" onClick={() => setOpen(false)} className="btn w-full">
@@ -84,160 +100,180 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
               </div>
             </div>
           ) : (
-            items.map((item) => (
-              <div
-                key={item.productId}
-                className="grid grid-cols-[76px_1fr] gap-3.5 rounded-lg border border-line bg-ivory p-3"
-              >
-                <Link
-                  href={`/shop/${item.slug}`}
-                  onClick={() => setOpen(false)}
-                  className="grid place-items-center rounded-md bg-sand py-2"
+            <div className="flex flex-col gap-gutter-md">
+              {items.map((item) => (
+                <div
+                  key={item.productId}
+                  className="grid grid-cols-[76px_1fr] gap-3.5 rounded-lg border border-outline-variant bg-surface-low p-3"
                 >
-                  <Bottle accent={item.accent} mark={item.mark} size={86} category={item.category} />
-                </Link>
-                <div className="flex flex-col justify-between">
-                  <div>
-                    <div className="flex items-start justify-between gap-2">
-                      <Link
-                        href={`/shop/${item.slug}`}
-                        onClick={() => setOpen(false)}
-                        className="text-sm font-medium leading-snug text-ink hover:underline"
-                      >
-                        {item.name}
-                      </Link>
-                      <button
-                        type="button"
-                        className="text-[11px] text-stone hover:text-ink"
-                        onClick={() => remove(item.productId)}
-                        aria-label={`Remove ${item.name}`}
-                      >
-                        Remove
-                      </button>
+                  <Link
+                    href={`/shop/${item.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="grid place-items-center rounded-md bg-surface-container py-2"
+                  >
+                    <Bottle
+                      accent={item.accent}
+                      mark={item.mark}
+                      size={86}
+                      category={item.category}
+                    />
+                  </Link>
+                  <div className="flex flex-col justify-between">
+                    <div>
+                      <div className="flex items-start justify-between gap-2">
+                        <Link
+                          href={`/shop/${item.slug}`}
+                          onClick={() => setOpen(false)}
+                          className="font-title text-title-md leading-snug text-on-surface hover:underline"
+                        >
+                          {item.name}
+                        </Link>
+                        <button
+                          type="button"
+                          className="font-label text-label-sm text-on-surface-variant hover:text-on-surface"
+                          onClick={() => remove(item.productId)}
+                          aria-label={`Remove ${item.name}`}
+                        >
+                          Remove
+                        </button>
+                      </div>
+                      <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant">
+                        {item.size}
+                      </p>
                     </div>
-                    <p className="mt-0.5 text-xs text-stone">{item.size}</p>
-                  </div>
 
-                  <div className="mt-3 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-md border border-line bg-paper">
-                      <button
-                        type="button"
-                        className="px-2.5 py-1 text-sm text-ink transition hover:bg-sand"
-                        onClick={() => setQty(item.productId, item.qty - 1)}
-                        aria-label="Decrease quantity"
-                      >
-                        −
-                      </button>
-                      <span className="grid w-7 place-items-center text-xs font-medium">{item.qty}</span>
-                      <button
-                        type="button"
-                        className="px-2.5 py-1 text-sm text-ink transition hover:bg-sand"
-                        onClick={() => setQty(item.productId, item.qty + 1)}
-                        aria-label="Increase quantity"
-                      >
-                        +
-                      </button>
-                    </div>
-                    <div className="text-right">
-                      <span className="text-sm font-medium text-ink">{inr(item.price * item.qty)}</span>
-                      {item.mrp > item.price ? (
-                        <span className="ml-1.5 text-xs text-stone line-through">
-                          {inr(item.mrp * item.qty)}
+                    <div className="mt-3 flex items-center justify-between">
+                      <div className="inline-flex items-center rounded border border-outline-variant bg-surface-lowest">
+                        <button
+                          type="button"
+                          className="px-2.5 py-1 text-sm text-on-surface transition-colors duration-state-change hover:bg-surface-low"
+                          onClick={() => setQty(item.productId, item.qty - 1)}
+                          aria-label="Decrease quantity"
+                        >
+                          −
+                        </button>
+                        <span className="grid w-7 place-items-center font-mono text-mono-sm tabular-nums">
+                          {item.qty}
                         </span>
-                      ) : null}
+                        <button
+                          type="button"
+                          className="px-2.5 py-1 text-sm text-on-surface transition-colors duration-state-change hover:bg-surface-low"
+                          onClick={() => setQty(item.productId, item.qty + 1)}
+                          aria-label="Increase quantity"
+                        >
+                          +
+                        </button>
+                      </div>
+                      <div className="text-right">
+                        <span className="font-mono text-mono-md tabular-nums text-on-surface">
+                          {inr(item.price * item.qty)}
+                        </span>
+                        {item.mrp > item.price ? (
+                          <span className="ml-1.5 font-mono text-mono-sm text-on-surface-variant line-through">
+                            {inr(item.mrp * item.qty)}
+                          </span>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
                 </div>
-              </div>
-            ))
+              ))}
+            </div>
           )}
 
           {hasConflict ? (
-            <div className="rounded-lg border border-clay/30 bg-sand p-3 text-xs leading-relaxed text-ink">
-              <p className="font-semibold text-clay">Dermatologist layering tip</p>
-              <p className="mt-1 text-ink/85">
-                You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Alternate strong actives on different nights and wear SPF 50 every morning.
+            <div className="rounded-lg border border-primary/30 bg-surface-low p-3 font-body text-label-sm leading-relaxed text-on-surface">
+              <p className="font-title text-label-sm text-primary">Dermatologist layering tip</p>
+              <p className="mt-1 text-on-surface/85">
+                You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Alternate
+                strong actives on different nights and wear SPF 50 every morning.
               </p>
             </div>
           ) : null}
 
           {items.length > 0 && suggestions.length > 0 ? (
-            <div className="border-t border-line pt-4">
-              <p className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
-                Complete your routine
-              </p>
-              <div className="mt-2.5 space-y-2">
-                {suggestions.map((item) => (
-                  <div
-                    key={item.productId}
-                    className="flex items-center gap-3 rounded-lg border border-line bg-paper p-2.5"
-                  >
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-sand">
-                      <Bottle
-                        accent={item.accent}
-                        mark={item.mark}
-                        size={36}
-                        category={item.category}
-                      />
-                    </div>
-                    <div className="min-w-0 flex-1">
-                      <Link
-                        href={`/shop/${item.slug}`}
-                        onClick={() => setOpen(false)}
-                        className="block truncate text-xs font-medium text-ink hover:underline"
-                      >
-                        {item.name}
-                      </Link>
-                      <p className="text-[11px] text-stone">{inr(item.price)} · {item.size}</p>
-                    </div>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        add(item, 1);
-                        show(`Added ${item.name} to bag`);
-                      }}
-                      className="rounded-md border border-clay px-2.5 py-1 text-xs font-medium text-clay transition hover:bg-clay hover:text-ivory"
-                    >
-                      + Add
-                    </button>
-                  </div>
-                ))}
+            <div className="flex flex-col gap-gutter-sm rounded-xl border border-outline-variant bg-surface-low p-gutter-md">
+              <div className="flex items-center justify-between">
+                <span className="font-mono text-mono-sm text-secondary">
+                  COMPLETE YOUR ROUTINE
+                </span>
+                <span className="font-label text-label-sm text-on-surface-variant">Suggested</span>
               </div>
+              {suggestions.map((item) => (
+                <div key={item.productId} className="flex items-center gap-gutter-md">
+                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
+                    <Bottle
+                      accent={item.accent}
+                      mark={item.mark}
+                      size={36}
+                      category={item.category}
+                    />
+                  </div>
+                  <div className="min-w-0 flex-1">
+                    <Link
+                      href={`/shop/${item.slug}`}
+                      onClick={() => setOpen(false)}
+                      className="block truncate font-title text-title-md text-on-surface hover:underline"
+                    >
+                      {item.name}
+                    </Link>
+                    <p className="font-mono text-mono-sm tabular-nums text-on-surface-variant">
+                      {item.size} · {inr(item.price)}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      add(item, 1);
+                      show(`Added ${item.name} to bag`);
+                    }}
+                    className="inline-flex items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-lg text-primary transition-colors duration-state-change hover:border-primary"
+                  >
+                    + Add
+                  </button>
+                </div>
+              ))}
             </div>
           ) : null}
         </div>
 
         {items.length > 0 ? (
-          <div className="border-t border-line bg-ivory px-5 py-5">
-            <div className="space-y-1.5 text-sm">
-              <div className="flex justify-between">
-                <span className="text-stone">Subtotal</span>
-                <span className="font-medium text-ink">{inr(subtotal)}</span>
-              </div>
+          <footer className="flex flex-col gap-gutter-md border-t border-outline-variant bg-surface-low p-gutter-lg">
+            <div className="flex flex-col gap-gutter-xs">
               {savings > 0 ? (
-                <div className="flex justify-between text-xs text-clay">
+                <div className="flex items-center justify-between font-body text-body-md text-primary">
                   <span>You save on MRP</span>
-                  <span>−{inr(savings)}</span>
+                  <span className="font-mono text-mono-sm tabular-nums">−{inr(savings)}</span>
                 </div>
               ) : null}
-              <div className="flex justify-between text-stone">
-                <span>Shipping</span>
-                <span>{shipping === 0 ? "Free" : inr(shipping)}</span>
+              <div className="flex items-center justify-between font-body text-body-md text-on-surface-variant">
+                <span>Clinical shipping</span>
+                <span className="font-mono text-mono-sm tabular-nums text-primary">
+                  {shipping === 0 ? "FREE" : inr(shipping)}
+                </span>
               </div>
-              <div className="flex justify-between border-t border-line pt-2 text-base font-medium text-ink">
-                <span>Estimated total</span>
-                <span>{inr(subtotal + shipping)}</span>
+              <div className="flex items-center justify-between">
+                <span className="font-title text-title-md text-on-surface">Subtotal</span>
+                <span className="font-mono text-headline-md tabular-nums text-on-surface">
+                  {inr(subtotal)}
+                </span>
               </div>
             </div>
-            <div className="mt-4 grid gap-2">
-              <Link href="/checkout" onClick={() => setOpen(false)} className="btn w-full">
-                Proceed to checkout →
-              </Link>
-              <Link href="/cart" onClick={() => setOpen(false)} className="btn-line w-full py-2 text-xs">
-                View full bag
-              </Link>
-            </div>
-          </div>
+            <Link
+              href="/checkout"
+              onClick={() => setOpen(false)}
+              className="btn w-full py-3.5"
+            >
+              Proceed to checkout — {inr(subtotal + shipping)}
+            </Link>
+            <Link
+              href="/shop"
+              onClick={() => setOpen(false)}
+              className="text-center font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+            >
+              Continue browsing formulations
+            </Link>
+          </footer>
         ) : null}
       </aside>
     </div>

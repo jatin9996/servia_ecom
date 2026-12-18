@@ -7,7 +7,7 @@ export function ReviewToggle({ id, published }: { id: string; published: boolean
   return (
     <button
       type="button"
-      className="shrink-0 rounded-md border border-line bg-ivory px-3 py-1.5 text-xs font-medium text-ink transition hover:border-clay"
+      className="shrink-0 rounded-md border border-outline-variant bg-surface-low px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary"
       onClick={async () => {
         await fetch(`/api/admin/reviews/${id}`, {
           method: "PATCH",

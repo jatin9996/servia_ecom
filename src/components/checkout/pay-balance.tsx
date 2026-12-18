@@ -36,16 +36,22 @@ export function PayBalance({
       return;
     }
     setPending(false);
-    setError("Open checkout again to pay with Razorpay, or contact care@seravia.life with this order number.");
+    setError(
+      "Open checkout again to pay with Razorpay, or contact care@seravia.life with this order number."
+    );
   }
 
   return (
-    <div className="mt-6 border border-clay/40 bg-ivory p-4">
-      <p className="text-sm">This order is waiting for payment.</p>
+    <div className="mt-6 rounded-lg border border-primary/40 bg-surface-lowest p-4">
+      <p className="font-body text-body-md text-on-surface">
+        This order is waiting for payment.
+      </p>
       <button type="button" className="btn mt-3" disabled={pending} onClick={() => void pay()}>
         {pending ? "Confirming…" : `Pay ${inr(total)}`}
       </button>
-      {error ? <p className="mt-2 text-sm text-clay">{error}</p> : null}
+      {error ? (
+        <p className="mt-2 font-body text-body-md text-error">{error}</p>
+      ) : null}
     </div>
   );
 }

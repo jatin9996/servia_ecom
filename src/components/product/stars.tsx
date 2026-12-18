@@ -15,7 +15,7 @@ export function Stars({ value, count }: { value: number; count?: number }) {
         ))}
       </span>
       {typeof count === "number" ? (
-        <span className="text-xs text-stone">
+        <span className="font-mono text-mono-sm text-secondary">
           {value.toFixed(1)} · {count}
         </span>
       ) : null}

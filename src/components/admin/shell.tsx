@@ -7,14 +7,14 @@ import { Logo } from "@/components/site/logo";
 import { LogoutButton } from "@/components/auth/logout-button";
 
 const links = [
-  ["/admin", "Desk"],
-  ["/admin/orders", "Orders"],
-  ["/admin/products", "Formulas"],
-  ["/admin/customers", "Customers"],
-  ["/admin/coupons", "Codes"],
-  ["/admin/reviews", "Reviews"],
-  ["/admin/inquiries", "Inbox"],
-];
+  { href: "/admin", label: "Dashboard", icon: "dashboard" },
+  { href: "/admin/products", label: "Products", icon: "science" },
+  { href: "/admin/orders", label: "Orders", icon: "receipt_long" },
+  { href: "/admin/customers", label: "Customers", icon: "group" },
+  { href: "/admin/coupons", label: "Coupons", icon: "confirmation_number" },
+  { href: "/admin/reviews", label: "Reviews", icon: "rate_review" },
+  { href: "/admin/inquiries", label: "Inbox", icon: "inbox" },
+] as const;
 
 export function AdminShell({ name, children }: { name: string; children: React.ReactNode }) {
   const pathname = usePathname();
@@ -22,49 +22,64 @@ export function AdminShell({ name, children }: { name: string; children: React.R
   useEffect(() => setReady(true), []);
 
   return (
-    <div className="min-h-screen bg-ivory lg:grid lg:grid-cols-[248px_1fr]">
-      <aside className="flex flex-col justify-between border-b border-line bg-paper lg:min-h-screen lg:border-b-0 lg:border-r">
-        <div>
-          <div className="border-b border-line px-5 py-5">
-            <Logo />
-            <p className="mt-2.5 text-[11px] font-medium uppercase tracking-[0.16em] text-stone">
-              Formulation desk
-            </p>
-          </div>
-          <nav className="flex gap-1.5 overflow-auto px-3 py-3 lg:block lg:space-y-1 lg:px-3 lg:py-4">
-            {links.map(([href, label]) => {
-              const active =
-                ready &&
-                (href === "/admin" ? pathname === "/admin" : pathname.startsWith(href));
-              return (
-                <Link
-                  key={href}
-                  href={href}
-                  className={`block whitespace-nowrap rounded-lg px-3.5 py-2.5 text-sm font-medium transition ${
-                    active
-                      ? "bg-sage text-ivory shadow-sm"
-                      : "text-ink/80 hover:bg-sand hover:text-ink"
-                  }`}
-                >
-                  {label}
-                </Link>
-              );
-            })}
-          </nav>
+    <div className="flex min-h-screen flex-col bg-surface lg:flex-row">
+      <aside className="flex w-full shrink-0 flex-col gap-gutter-lg border-b border-outline-variant bg-surface-lowest p-gutter-md lg:min-h-screen lg:w-64 lg:border-b-0 lg:border-r">
+        <div className="flex items-center justify-between px-2">
+          <Logo compact />
+          <span className="rounded border border-outline-variant bg-surface-low px-2 py-0.5 font-mono text-mono-sm text-secondary">
+            ADMIN
+          </span>
         </div>
 
-        <div className="hidden border-t border-line px-5 py-5 lg:block">
-          <p className="text-xs uppercase tracking-[0.14em] text-stone">Signed in</p>
-          <p className="mt-1 text-sm font-medium text-ink">{name}</p>
+        <nav
+          aria-label="Admin Navigation"
+          className="flex gap-1 overflow-x-auto lg:flex-col lg:overflow-visible"
+        >
+          {links.map((link) => {
+            const active =
+              ready &&
+              (link.href === "/admin"
+                ? pathname === "/admin"
+                : pathname.startsWith(link.href));
+            return (
+              <Link
+                key={link.href}
+                href={link.href}
+                className={`inline-flex shrink-0 items-center gap-gutter-sm rounded-lg px-3 py-2.5 transition-colors duration-state-change ${
+                  active
+                    ? "bg-primary text-primary-on"
+                    : "text-on-surface-variant hover:bg-surface-low hover:text-on-surface"
+                }`}
+              >
+                <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+                  {link.icon}
+                </span>
+                <span className="font-label text-label-lg whitespace-nowrap">{link.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
+
+        <div className="mt-auto hidden border-t border-outline-variant px-2 pt-gutter-md lg:block">
+          <p className="font-label text-label-sm uppercase tracking-[0.08em] text-on-surface-variant">
+            Signed in
+          </p>
+          <p className="mt-1 font-title text-title-md text-on-surface">{name}</p>
           <div className="mt-3">
             <LogoutButton />
           </div>
-          <Link href="/" className="mt-4 block text-xs font-medium text-clay underline underline-offset-4">
-            ← View storefront
+          <Link
+            href="/"
+            className="mt-4 inline-flex items-center gap-1 font-label text-label-sm text-primary underline underline-offset-4"
+          >
+            <span className="material-symbols-outlined !text-[16px]" aria-hidden="true">
+              storefront
+            </span>
+            View storefront
           </Link>
         </div>
       </aside>
-      <div className="px-5 py-8 lg:px-10">{children}</div>
+      <div className="flex-1 px-gutter-md py-gutter-xl lg:px-page-margin">{children}</div>
     </div>
   );
 }

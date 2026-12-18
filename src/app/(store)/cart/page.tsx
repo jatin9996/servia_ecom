@@ -18,45 +18,65 @@ export default function CartPage() {
     ["retinol-0-3", "aha-bha-toner", "salicylic-acid-2"].includes(item.slug)
   );
 
-  if (!ready) return <div className="page py-16 text-sm text-stone">Opening your bag…</div>;
+  if (!ready) {
+    return (
+      <div className="page py-16 font-body text-body-md text-on-surface-variant">
+        Opening your bag…
+      </div>
+    );
+  }
 
   return (
-    <div className="page py-12">
-      <p className="eyebrow">Shopping bag</p>
-      <h1 className="mt-2 font-serif text-5xl tracking-tight">Your bag</h1>
+    <div className="page py-gutter-xl">
+      <span className="font-mono text-mono-sm text-secondary">FORMULATION BAG</span>
+      <h1 className="mt-2 font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+        Your bag
+      </h1>
+
       {items.length === 0 ? (
-        <div className="mt-8 rounded-xl border border-line bg-ivory p-10">
-          <p className="font-serif text-3xl text-ink">Nothing in your bag yet.</p>
-          <p className="mt-2 max-w-md text-sm text-stone">
-            Explore our dermatologist-formulated range or take the 60-second quiz to find your routine.
+        <div className="mt-8 rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+          <p className="font-headline text-headline-md text-on-surface">Nothing in your bag yet.</p>
+          <p className="mt-2 max-w-md font-body text-body-md text-on-surface-variant">
+            Explore our dermatologist-formulated range or take the 60-second quiz to find your
+            routine.
           </p>
           <div className="mt-6 flex flex-wrap gap-3">
-            <Link href="/shop" className="btn">Shop all formulas</Link>
-            <Link href="/routine" className="btn-line">Build your routine</Link>
+            <Link href="/shop" className="btn">
+              Shop all formulas
+            </Link>
+            <Link href="/routine" className="btn-line">
+              Build your routine
+            </Link>
           </div>
         </div>
       ) : (
-        <div className="mt-8 grid gap-10 lg:grid-cols-[1.45fr_0.75fr]">
-          <div className="space-y-4">
-            <div className="rounded-lg border border-line bg-ivory p-4">
-              <p className="text-sm font-medium text-ink">
-                {remaining > 0
-                  ? `Add ${inr(remaining)} more to unlock free express shipping`
-                  : "Free express shipping unlocked on your order"}
-              </p>
-              <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-line">
+        <div className="mt-8 grid gap-gutter-xl lg:grid-cols-12">
+          <div className="flex flex-col gap-gutter-md lg:col-span-7">
+            <div className="rounded-lg border border-outline-variant bg-surface-low p-gutter-md">
+              <div className="flex items-center justify-between gap-gutter-sm">
+                <p className="font-label text-label-sm text-on-surface">
+                  {remaining > 0
+                    ? `Add ${inr(remaining)} more to unlock free clinical shipping`
+                    : "Free clinical shipping unlocked on your order"}
+                </p>
+                <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
+                  {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}
+                </span>
+              </div>
+              <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
                 <div
-                  className="h-full rounded-full bg-clay transition-all duration-300"
+                  className="h-full rounded-full bg-primary transition-all duration-state-change"
                   style={{ width: `${progress}%` }}
                 />
               </div>
             </div>
 
             {strongActives.length >= 2 ? (
-              <div className="rounded-lg border border-clay/30 bg-sand p-4 text-xs leading-relaxed text-ink">
-                <p className="font-semibold text-clay">Dermatologist layering tip</p>
-                <p className="mt-1 text-ink/85">
-                  You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Use them on alternate evenings to protect your skin barrier, and wear SPF 50 each morning.
+              <div className="rounded-lg border border-primary/30 bg-surface-low p-gutter-md font-body text-label-sm leading-relaxed text-on-surface">
+                <p className="font-title text-label-sm text-primary">Dermatologist layering tip</p>
+                <p className="mt-1 text-on-surface/85">
+                  You have {strongActives.map((item) => item.name).join(" & ")} in your bag. Use them
+                  on alternate evenings to protect your skin barrier, and wear SPF 50 each morning.
                 </p>
               </div>
             ) : null}
@@ -64,44 +84,56 @@ export default function CartPage() {
             {items.map((item) => (
               <div
                 key={item.productId}
-                className="grid grid-cols-[100px_1fr] gap-4 rounded-xl border border-line bg-paper p-4"
+                className="grid grid-cols-[100px_1fr] gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4"
               >
                 <Link
                   href={`/shop/${item.slug}`}
-                  className="grid place-items-center rounded-lg bg-sand py-2"
+                  className="grid place-items-center rounded-lg bg-surface-low py-2"
                 >
-                  <Bottle accent={item.accent} mark={item.mark} size={104} category={item.category} />
+                  <Bottle
+                    accent={item.accent}
+                    mark={item.mark}
+                    size={104}
+                    category={item.category}
+                  />
                 </Link>
                 <div className="flex flex-col justify-between">
                   <div>
                     <div className="flex flex-wrap items-start justify-between gap-2">
-                      <Link href={`/shop/${item.slug}`} className="font-serif text-2xl text-ink hover:text-clay">
+                      <Link
+                        href={`/shop/${item.slug}`}
+                        className="font-title text-title-lg text-on-surface hover:text-primary"
+                      >
                         {item.name}
                       </Link>
                       <button
                         type="button"
-                        className="text-xs text-stone underline hover:text-ink"
+                        className="font-label text-label-sm text-on-surface-variant underline hover:text-on-surface"
                         onClick={() => remove(item.productId)}
                       >
                         Remove
                       </button>
                     </div>
-                    <p className="text-sm text-stone">{item.concernLine} · {item.size}</p>
+                    <p className="font-mono text-mono-sm text-on-surface-variant">
+                      {item.concernLine} · {item.size}
+                    </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between">
-                    <div className="inline-flex items-center rounded-md border border-line bg-ivory">
+                    <div className="inline-flex items-center rounded border border-outline-variant bg-surface-low">
                       <button
                         type="button"
-                        className="px-3 py-1.5 text-ink hover:bg-sand"
+                        className="px-3 py-1.5 text-on-surface hover:bg-surface-container"
                         onClick={() => setQty(item.productId, item.qty - 1)}
                         aria-label="Decrease quantity"
                       >
                         −
                       </button>
-                      <span className="grid w-8 place-items-center text-sm font-medium">{item.qty}</span>
+                      <span className="grid w-8 place-items-center font-mono text-mono-sm tabular-nums">
+                        {item.qty}
+                      </span>
                       <button
                         type="button"
-                        className="px-3 py-1.5 text-ink hover:bg-sand"
+                        className="px-3 py-1.5 text-on-surface hover:bg-surface-container"
                         onClick={() => setQty(item.productId, item.qty + 1)}
                         aria-label="Increase quantity"
                       >
@@ -109,9 +141,13 @@ export default function CartPage() {
                       </button>
                     </div>
                     <div className="text-right">
-                      <span className="text-base font-semibold text-ink">{inr(item.price * item.qty)}</span>
+                      <span className="font-mono text-mono-md tabular-nums text-on-surface">
+                        {inr(item.price * item.qty)}
+                      </span>
                       {item.mrp > item.price ? (
-                        <span className="ml-2 text-xs text-stone line-through">{inr(item.mrp * item.qty)}</span>
+                        <span className="ml-2 font-mono text-mono-sm text-on-surface-variant line-through">
+                          {inr(item.mrp * item.qty)}
+                        </span>
                       ) : null}
                     </div>
                   </div>
@@ -120,31 +156,37 @@ export default function CartPage() {
             ))}
           </div>
 
-          <aside className="h-fit rounded-xl border border-line bg-ivory p-6">
-            <h2 className="font-serif text-2xl text-ink">Order summary</h2>
-            <div className="mt-5 space-y-2.5 text-sm">
+          <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-gutter-xl lg:sticky lg:top-28 lg:col-span-5">
+            <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
+            <div className="mt-5 space-y-2.5 font-body text-body-md">
               <div className="flex justify-between">
-                <span className="text-stone">Subtotal</span>
-                <span className="font-medium">{inr(subtotal)}</span>
+                <span className="text-on-surface-variant">Subtotal</span>
+                <span className="font-mono text-mono-md tabular-nums">{inr(subtotal)}</span>
               </div>
               {savings > 0 ? (
-                <div className="flex justify-between text-clay">
+                <div className="flex justify-between text-primary">
                   <span>MRP savings</span>
-                  <span>−{inr(savings)}</span>
+                  <span className="font-mono text-mono-sm tabular-nums">−{inr(savings)}</span>
                 </div>
               ) : null}
               <div className="flex justify-between">
-                <span className="text-stone">Shipping</span>
-                <span>{shipping ? inr(shipping) : "Free"}</span>
+                <span className="text-on-surface-variant">Shipping</span>
+                <span className="font-mono text-mono-md tabular-nums">
+                  {shipping ? inr(shipping) : "FREE"}
+                </span>
               </div>
-              <div className="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink">
+              <div className="flex justify-between border-t border-outline-variant pt-3 font-title text-title-md text-on-surface">
                 <span>Estimated total</span>
-                <span>{inr(subtotal + shipping)}</span>
+                <span className="font-mono text-headline-md tabular-nums">
+                  {inr(subtotal + shipping)}
+                </span>
               </div>
             </div>
-            <Link href="/checkout" className="btn mt-6 w-full">Proceed to checkout →</Link>
-            <p className="mt-3 text-center text-xs text-stone">
-              Coupon codes & Seravia Points apply at checkout.
+            <Link href="/checkout" className="btn mt-6 w-full py-3.5">
+              Proceed to checkout →
+            </Link>
+            <p className="mt-3 text-center font-label text-label-sm text-on-surface-variant">
+              Coupon codes &amp; Seravia Points apply at checkout.
             </p>
           </aside>
         </div>

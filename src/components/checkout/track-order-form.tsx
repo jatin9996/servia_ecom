@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 
 export function TrackOrderForm() {
@@ -37,11 +38,11 @@ export function TrackOrderForm() {
   return (
     <form
       onSubmit={onSubmit}
-      className="mx-auto max-w-md rounded-2xl border border-line bg-ivory p-7 sm:p-8"
+      className="mx-auto max-w-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl"
     >
-      <p className="eyebrow">Order lookup</p>
-      <h1 className="mt-2 font-serif text-4xl text-ink">Track your order</h1>
-      <p className="mt-2 text-sm text-stone">
+      <span className="font-mono text-mono-sm text-secondary">ORDER LOOKUP</span>
+      <h1 className="mt-2 font-headline text-headline-md text-on-surface">Track your order</h1>
+      <p className="mt-2 font-body text-body-md text-on-surface-variant">
         Enter the order number and email address used at checkout.
       </p>
 
@@ -69,7 +70,7 @@ export function TrackOrderForm() {
       </div>
 
       {error ? (
-        <p className="mt-4 rounded-md border border-clay/30 bg-sand px-3 py-2 text-sm text-clay">
+        <p className="mt-4 rounded-md border border-error/30 bg-error/5 px-3 py-2 font-body text-body-md text-error">
           {error}
         </p>
       ) : null}
@@ -78,21 +79,12 @@ export function TrackOrderForm() {
         {pending ? "Looking up…" : "Track order →"}
       </button>
 
-      <div className="mt-5 rounded-xl border border-line bg-paper p-3.5 text-xs">
-        <p className="font-medium uppercase tracking-[0.14em] text-stone">
-          Sample order
-        </p>
-        <button
-          type="button"
-          className="mt-1.5 font-medium text-clay underline"
-          onClick={() => {
-            setOrderNumber("SRV-B20491AA");
-            setEmail("mira@seravia.life");
-          }}
-        >
-          Fill SRV-B20491AA (mira@seravia.life)
-        </button>
-      </div>
+      <p className="mt-5 text-center font-label text-label-sm text-on-surface-variant">
+        Signed in?{" "}
+        <Link href="/account" className="text-primary underline underline-offset-4">
+          View orders in your account
+        </Link>
+      </p>
     </form>
   );
 }

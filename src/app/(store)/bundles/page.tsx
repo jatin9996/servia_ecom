@@ -28,25 +28,26 @@ export default function BundlesPage() {
   })).filter((kit) => kit.products.length > 0);
 
   return (
-    <div className="page py-12">
-      <div className="rounded-2xl border border-line bg-ivory p-7 sm:p-10">
-        <p className="eyebrow">Curated kits</p>
+    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
+      <section className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+        <span className="font-mono text-mono-sm text-secondary">CURATED KITS</span>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-serif text-4xl tracking-tight text-ink sm:text-5xl">
+            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
               Routine kits &amp; combos
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink/75">
-              Compatible formulas paired by our founding dermatologist so you never have to guess which active goes with what.
+            <p className="mt-3 max-w-2xl font-body text-body-md text-on-surface-variant">
+              Compatible formulas paired by our founding dermatologist so you never have to guess
+              which active goes with what.
             </p>
           </div>
-          <Link href="/routine" className="btn-line text-xs">
+          <Link href="/routine" className="btn-line">
             Or take the 60s quiz →
           </Link>
         </div>
-      </div>
+      </section>
 
-      <div className="mt-8 grid gap-6 lg:grid-cols-3">
+      <div className="grid gap-gutter-lg lg:grid-cols-3">
         {kits.map((kit) => (
           <BundleCard
             key={kit.slug}

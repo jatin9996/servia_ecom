@@ -31,16 +31,28 @@ export function CouponForm() {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-3 rounded-xl border border-line bg-paper p-5 sm:grid-cols-5">
+    <form
+      onSubmit={onSubmit}
+      className="grid gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-5 sm:grid-cols-5"
+    >
       <input name="code" required placeholder="CODE" className="field" />
       <select name="type" className="field">
         <option value="PERCENT">Percent</option>
         <option value="FLAT">Flat ₹</option>
       </select>
       <input name="value" type="number" required placeholder="Value" className="field" />
-      <input name="minOrder" type="number" required placeholder="Min order" className="field" defaultValue={0} />
+      <input
+        name="minOrder"
+        type="number"
+        required
+        placeholder="Min order"
+        className="field"
+        defaultValue={0}
+      />
       <button className="btn">Add code</button>
-      {error ? <p className="text-sm text-clay sm:col-span-5">{error}</p> : null}
+      {error ? (
+        <p className="font-body text-body-md text-error sm:col-span-5">{error}</p>
+      ) : null}
     </form>
   );
 }
@@ -50,7 +62,7 @@ export function CouponToggle({ id, active }: { id: string; active: boolean }) {
   return (
     <button
       type="button"
-      className="rounded-md border border-line bg-ivory px-3 py-1.5 text-xs font-medium text-ink transition hover:border-clay"
+      className="rounded-md border border-outline-variant bg-surface-low px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary"
       onClick={async () => {
         await fetch(`/api/admin/coupons/${id}`, {
           method: "PATCH",

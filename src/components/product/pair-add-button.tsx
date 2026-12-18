@@ -1,0 +1,24 @@
+"use client";
+
+import { useCart, type BagItem } from "@/components/cart/cart-context";
+import { useToast } from "@/components/site/toast-context";
+
+export function PairAddButton({ product }: { product: Omit<BagItem, "qty"> }) {
+  const { add } = useCart();
+  const { show } = useToast();
+  const soldOut = product.stock < 1;
+
+  return (
+    <button
+      type="button"
+      disabled={soldOut}
+      onClick={() => {
+        add(product, 1);
+        show(`Added ${product.name} to bag`);
+      }}
+      className="inline-flex items-center justify-center rounded bg-primary px-gutter-md py-2.5 font-label text-label-lg text-primary-on transition-colors duration-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:bg-on-surface-variant"
+    >
+      {soldOut ? "Sold out" : "Add to bag"}
+    </button>
+  );
+}

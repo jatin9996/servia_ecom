@@ -1,15 +1,32 @@
 import Link from "next/link";
 
-export function Logo({ tone = "ink" }: { tone?: "ink" | "ivory" }) {
-  const color = tone === "ivory" ? "#F7F9FC" : "#0A192F";
+export function Logo({
+  tone = "ink",
+  compact = false,
+}: {
+  tone?: "ink" | "ivory";
+  compact?: boolean;
+}) {
+  const colorClass = tone === "ivory" ? "text-white" : "text-primary";
+
   return (
-    <Link href="/" className="flex items-center gap-2.5" aria-label="Seravia home">
-      <svg width="22" height="22" viewBox="0 0 22 22" aria-hidden="true">
-        <circle cx="11" cy="11" r="10" fill="none" stroke={color} strokeWidth="1" />
-        <path d="M11 5.5v11M5.5 11h11" stroke={color} strokeWidth="1.2" />
-      </svg>
-      <span className="font-serif text-[1.65rem] leading-none tracking-tight" style={{ color }}>
-        Seravia
+    <Link
+      href="/"
+      className={`inline-flex items-center gap-gutter-xs ${colorClass}`}
+      aria-label="Seravia home"
+    >
+      <span
+        className={`material-symbols-outlined ${compact ? "text-title-md" : "text-title-lg"}`}
+        aria-hidden="true"
+      >
+        biotech
+      </span>
+      <span
+        className={`font-headline tracking-tight ${
+          compact ? "text-title-md" : "text-headline-md"
+        }`}
+      >
+        SERAVIA
       </span>
     </Link>
   );

@@ -8,7 +8,11 @@ import { ProductCard } from "@/components/product/card";
 
 export const dynamic = "force-dynamic";
 
-export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
   const { slug } = await params;
   const concern = concernBySlug(slug);
   return { title: concern?.name ?? "Concern" };
@@ -23,45 +27,48 @@ export default async function ConcernPage({ params }: { params: Promise<{ slug: 
     .sort((a, b) => a.featured - b.featured);
 
   return (
-    <div className="page py-12">
-      <div className="rounded-2xl border border-line bg-ivory p-7 sm:p-10">
-        <p className="eyebrow">Targeted concern</p>
-        <h1 className="mt-2 max-w-3xl font-serif text-4xl tracking-tight text-ink sm:text-5xl">
+    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
+      <section className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+        <span className="font-mono text-mono-sm text-secondary">TARGETED CONCERN</span>
+        <h1 className="mt-2 max-w-3xl font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
           {concern.name}
         </h1>
-        <p className="mt-4 max-w-2xl text-sm leading-relaxed text-ink/80">
+        <p className="mt-4 max-w-2xl font-body text-body-md text-on-surface-variant">
           {concern.copy}
         </p>
-        <div className="mt-6 flex flex-wrap gap-2">
+        <div className="mt-6 flex flex-wrap gap-gutter-sm">
           {CONCERNS.map((item) => (
             <Link
               key={item.slug}
               href={`/concern/${item.slug}`}
-              className={`rounded-full border px-3.5 py-1.5 text-xs font-medium transition ${
+              className={`rounded-full border px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
                 item.slug === slug
-                  ? "border-ink bg-ink text-ivory"
-                  : "border-line bg-paper text-ink hover:border-ink"
+                  ? "border-primary bg-primary text-primary-on"
+                  : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
               }`}
             >
               {item.name}
             </Link>
           ))}
         </div>
-      </div>
+      </section>
 
-      <p className="mt-8 text-xs font-medium uppercase tracking-[0.16em] text-stone">
-        {products.length} matching {products.length === 1 ? "formula" : "formulas"}
+      <p className="font-mono text-mono-sm uppercase tabular-nums text-on-surface-variant">
+        Showing {products.length} matching {products.length === 1 ? "formulation" : "formulations"}
       </p>
 
-      <div className="mt-5 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
         {products.map((product) => (
           <ProductCard key={product.id} product={toCard(product)} />
         ))}
       </div>
 
-      <div className="mt-12 rounded-xl border border-line bg-sand p-6 text-sm text-ink">
+      <div className="rounded-xl border border-outline-variant bg-surface-low p-gutter-lg font-body text-body-md text-on-surface">
         Not sure where to start?{" "}
-        <Link href="/routine" className="font-medium text-clay underline underline-offset-4">
+        <Link
+          href="/routine"
+          className="font-medium text-primary underline underline-offset-4"
+        >
           Build a personalised four-step routine →
         </Link>
       </div>

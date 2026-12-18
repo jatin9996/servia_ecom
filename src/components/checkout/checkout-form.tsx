@@ -202,12 +202,16 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     router.push(`/order/${demo.orderNumber}`);
   }
 
-  if (!ready) return <p className="text-sm text-stone">Preparing checkout…</p>;
+  if (!ready) {
+    return <p className="font-body text-body-md text-on-surface-variant">Preparing checkout…</p>;
+  }
   if (items.length === 0) {
     return (
-      <div className="rounded-xl border border-line bg-ivory p-8">
-        <p className="font-serif text-3xl text-ink">Your bag is empty.</p>
-        <p className="mt-2 text-sm text-stone">Add a formula before checking out.</p>
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-8">
+        <p className="font-headline text-headline-md text-on-surface">Your bag is empty.</p>
+        <p className="mt-2 font-body text-body-md text-on-surface-variant">
+          Add a formula before checking out.
+        </p>
         <Link href="/shop" className="btn mt-5">
           Shop formulas →
         </Link>
@@ -219,18 +223,18 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
 
   return (
     <>
-      <form onSubmit={place} className="grid gap-8 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
-        <div className="space-y-6">
+      <form
+        onSubmit={place}
+        className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12"
+      >
+        <div className="flex flex-col gap-gutter-lg lg:col-span-7">
           {/* Step 1: Delivery */}
-          <div className="rounded-xl border border-line bg-paper p-6">
-            <div className="flex items-center gap-3 border-b border-line pb-4">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-xs font-semibold text-ivory">
-                1
-              </span>
-              <div>
-                <h2 className="font-serif text-2xl text-ink">Contact & delivery</h2>
-                <p className="text-xs text-stone">Dispatch within 24 working hours across India</p>
-              </div>
+          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <h2 className="font-title text-title-lg text-on-surface">
+                1. Contact &amp; Shipping Address
+              </h2>
+              <span className="font-mono text-mono-sm text-secondary">INDIA DISPATCH</span>
             </div>
 
             <div className="mt-5 grid gap-4 sm:grid-cols-2">
@@ -280,11 +284,13 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               </div>
               <div className="flex items-end">
                 {validPin ? (
-                  <p className="rounded-md bg-sand px-3 py-2.5 text-xs font-medium text-sage">
-                    ✓ Express delivery to {pincode} in 3–5 working days
+                  <p className="rounded-md border border-outline-variant bg-surface-low px-3 py-2.5 font-label text-label-sm text-success">
+                    Shiprocket Surface to {pincode} · 3–5 working days
                   </p>
                 ) : (
-                  <p className="pb-2.5 text-xs text-stone">Enter 6-digit pincode to check delivery speed</p>
+                  <p className="pb-2.5 font-label text-label-sm text-on-surface-variant">
+                    Enter 6-digit pincode to check delivery speed
+                  </p>
                 )}
               </div>
               <div className="sm:col-span-2">
@@ -295,23 +301,18 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           </div>
 
           {/* Step 2: Payment */}
-          <div className="rounded-xl border border-line bg-paper p-6">
-            <div className="flex items-center gap-3 border-b border-line pb-4">
-              <span className="grid h-7 w-7 place-items-center rounded-full bg-sage text-xs font-semibold text-ivory">
-                2
-              </span>
-              <div>
-                <h2 className="font-serif text-2xl text-ink">Payment method</h2>
-                <p className="text-xs text-stone">Encrypted checkout · Zero extra COD fee</p>
-              </div>
+          <div className="flex flex-col gap-gutter-md rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl">
+            <div className="flex items-center justify-between gap-gutter-sm">
+              <h2 className="font-title text-title-lg text-on-surface">2. Payment Method</h2>
+              <span className="font-mono text-mono-sm text-secondary">RAZORPAY · COD</span>
             </div>
 
-            <div className="mt-5 grid gap-3">
+            <div className="grid gap-gutter-sm">
               <label
-                className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                className={`flex cursor-pointer items-start gap-3.5 rounded-lg border p-gutter-md transition-colors duration-state-change ${
                   method === "ONLINE"
-                    ? "border-clay bg-ivory"
-                    : "border-line bg-paper hover:border-ink/40"
+                    ? "border-2 border-primary bg-surface-low"
+                    : "border-outline-variant bg-surface-lowest hover:border-primary/40"
                 }`}
               >
                 <input
@@ -323,22 +324,24 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                 />
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-ink">UPI, cards, netbanking, wallets</span>
-                    <span className="rounded-full bg-sand px-2.5 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-clay">
+                    <span className="font-title text-title-md text-on-surface">
+                      UPI, cards, netbanking, wallets
+                    </span>
+                    <span className="rounded-full bg-surface-container px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-primary">
                       Instant confirmation
                     </span>
                   </div>
-                  <span className="mt-1 block text-xs text-stone">
+                  <span className="mt-1 block font-body text-body-md text-on-surface-variant">
                     Seravia Pay — Razorpay when live keys are set, or local sandbox checkout.
                   </span>
                 </div>
               </label>
 
               <label
-                className={`flex cursor-pointer items-start gap-3.5 rounded-xl border p-4 transition ${
+                className={`flex cursor-pointer items-start gap-3.5 rounded-lg border p-gutter-md transition-colors duration-state-change ${
                   method === "COD"
-                    ? "border-clay bg-ivory"
-                    : "border-line bg-paper hover:border-ink/40"
+                    ? "border-2 border-primary bg-surface-low"
+                    : "border-outline-variant bg-surface-lowest hover:border-primary/40"
                 }`}
               >
                 <input
@@ -350,12 +353,12 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                 />
                 <div className="flex-1">
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-sm font-medium text-ink">Cash on delivery</span>
-                    <span className="rounded-full border border-line bg-paper px-2.5 py-0.5 text-[10px] font-medium uppercase tracking-wider text-stone">
+                    <span className="font-title text-title-md text-on-surface">Cash on delivery</span>
+                    <span className="rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-wider text-on-surface-variant">
                       No COD fee
                     </span>
                   </div>
-                  <span className="mt-1 block text-xs text-stone">
+                  <span className="mt-1 block font-body text-body-md text-on-surface-variant">
                     Pay via cash or UPI to the courier when your parcel arrives.
                   </span>
                 </div>
@@ -363,12 +366,12 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             </div>
 
             {error ? (
-              <p className="mt-4 rounded-md border border-clay/30 bg-sand px-3.5 py-2.5 text-sm text-clay">
+              <p className="mt-4 rounded-md border border-error/30 bg-error/5 px-3.5 py-2.5 font-body text-body-md text-error">
                 {error}
               </p>
             ) : null}
 
-            <button className="btn mt-5 w-full py-3.5" disabled={pending}>
+            <button className="btn mt-2 w-full py-3.5" disabled={pending}>
               {pending
                 ? "Placing order…"
                 : method === "COD"
@@ -379,21 +382,23 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         </div>
 
         {/* Sticky Order Summary */}
-        <aside className="h-fit rounded-xl border border-line bg-ivory p-6 lg:sticky lg:top-28">
-          <h2 className="font-serif text-2xl text-ink">Order summary</h2>
-          <ul className="mt-4 divide-y divide-line border-y border-line">
+        <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-gutter-xl lg:sticky lg:top-28 lg:col-span-5">
+          <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
+          <ul className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-3 py-3 text-sm">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-sand">
+              <li key={item.productId} className="flex items-center gap-3 py-3">
+                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
                   <Bottle accent={item.accent} mark={item.mark} size={40} category={item.category} />
                 </div>
                 <div className="min-w-0 flex-1">
-                  <p className="truncate font-medium text-ink">{item.name}</p>
-                  <p className="text-xs text-stone">
+                  <p className="truncate font-title text-title-md text-on-surface">{item.name}</p>
+                  <p className="font-mono text-mono-sm text-on-surface-variant">
                     Qty {item.qty} · {item.size}
                   </p>
                 </div>
-                <span className="font-medium text-ink">{inr(item.price * item.qty)}</span>
+                <span className="font-mono text-mono-md tabular-nums text-on-surface">
+                  {inr(item.price * item.qty)}
+                </span>
               </li>
             ))}
           </ul>
@@ -418,10 +423,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                   key={promo.code}
                   type="button"
                   onClick={() => void applyCoupon(promo.code)}
-                  className={`rounded-full border px-2.5 py-1 text-[11px] transition ${
+                  className={`rounded-full border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
                     coupon?.code === promo.code
-                      ? "border-clay bg-clay font-medium text-ivory"
-                      : "border-line bg-paper text-ink hover:border-clay"
+                      ? "border-primary bg-primary font-medium text-primary-on"
+                      : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
                   }`}
                 >
                   {promo.code} · <span className="opacity-75">{promo.label}</span>
@@ -429,14 +434,18 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               ))}
             </div>
             {couponNote ? (
-              <p className={`mt-2 text-xs font-medium ${couponOk ? "text-moss" : "text-clay"}`}>
+              <p
+                className={`mt-2 font-label text-label-sm ${
+                  couponOk ? "text-success" : "text-error"
+                }`}
+              >
                 {couponNote}
               </p>
             ) : null}
           </div>
 
           {user && user.points > 0 ? (
-            <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-lg border border-line bg-paper p-3 text-xs text-ink">
+            <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-lowest p-3 font-label text-label-sm text-on-surface">
               <input
                 type="checkbox"
                 checked={usePoints}
@@ -447,69 +456,86 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               </span>
             </label>
           ) : (
-            <p className="mt-4 text-xs text-stone">
-              <Link href="/login?next=/checkout" className="font-medium text-clay underline">
+            <p className="mt-4 font-label text-label-sm text-on-surface-variant">
+              <Link href="/login?next=/checkout" className="font-medium text-primary underline">
                 Sign in
               </Link>{" "}
-              to earn & spend Seravia Points (1 point = ₹1).
+              to earn &amp; spend Seravia Points (1 point = ₹1).
             </p>
           )}
 
-          <dl className="mt-5 space-y-2 border-t border-line pt-4 text-sm">
+          <dl className="mt-5 space-y-2 border-t border-outline-variant pt-4 font-body text-body-md">
             <div className="flex justify-between">
-              <dt className="text-stone">Subtotal</dt>
-              <dd className="font-medium">{inr(subtotal)}</dd>
+              <dt className="text-on-surface-variant">Subtotal</dt>
+              <dd className="font-mono text-mono-md tabular-nums">{inr(subtotal)}</dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-stone">Promo discount</dt>
-              <dd className={priced.discount ? "font-medium text-clay" : "text-stone"}>
+              <dt className="text-on-surface-variant">Promo discount</dt>
+              <dd
+                className={
+                  priced.discount
+                    ? "font-mono text-mono-md tabular-nums text-primary"
+                    : "text-on-surface-variant"
+                }
+              >
                 {priced.discount ? `−${inr(priced.discount)}` : "—"}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-stone">Seravia Points</dt>
-              <dd className={priced.pointsUsed ? "font-medium text-clay" : "text-stone"}>
+              <dt className="text-on-surface-variant">Seravia Points</dt>
+              <dd
+                className={
+                  priced.pointsUsed
+                    ? "font-mono text-mono-md tabular-nums text-primary"
+                    : "text-on-surface-variant"
+                }
+              >
                 {priced.pointsUsed ? `−${inr(priced.pointsUsed)}` : "—"}
               </dd>
             </div>
             <div className="flex justify-between">
-              <dt className="text-stone">Shipping</dt>
-              <dd>{priced.shipping ? inr(priced.shipping) : "Free"}</dd>
+              <dt className="text-on-surface-variant">Shipping</dt>
+              <dd className="font-mono text-mono-md tabular-nums">
+                {priced.shipping ? inr(priced.shipping) : "FREE"}
+              </dd>
             </div>
-            <div className="flex justify-between text-xs text-stone">
+            <div className="flex justify-between font-label text-label-sm text-on-surface-variant">
               <dt>GST included (18%)</dt>
-              <dd>{inr(priced.gst)}</dd>
+              <dd className="font-mono text-mono-sm tabular-nums">{inr(priced.gst)}</dd>
             </div>
-            <div className="flex justify-between border-t border-line pt-3 text-base font-semibold text-ink">
+            <div className="flex justify-between border-t border-outline-variant pt-3 font-title text-title-md text-on-surface">
               <dt>Total payable</dt>
-              <dd>{inr(priced.total)}</dd>
+              <dd className="font-mono text-headline-md tabular-nums">{inr(priced.total)}</dd>
             </div>
           </dl>
 
-          <p className="mt-3 rounded-md bg-sand px-3 py-2 text-xs text-sage">
-            You&apos;ll earn <strong>{priced.pointsEarned} Seravia Points</strong> on this order when signed in.
+          <p className="mt-3 rounded-md border border-outline-variant bg-surface-lowest px-3 py-2 font-label text-label-sm text-on-surface-variant">
+            You&apos;ll earn <strong className="text-primary">{priced.pointsEarned} Seravia Points</strong>{" "}
+            on this order when signed in.
           </p>
         </aside>
       </form>
 
       {demo ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-ink/50 px-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-md rounded-2xl border border-line bg-paper p-6 shadow-sheet">
-            <p className="eyebrow text-clay">Seravia Pay · Sandbox</p>
-            <h3 className="mt-2 font-serif text-3xl text-ink">Pay {inr(demo.total)}</h3>
-            <p className="mt-2 text-sm text-stone">
+        <div className="fixed inset-0 z-50 grid place-items-center bg-on-surface/50 px-4 backdrop-blur-[1px]">
+          <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-lowest p-6 shadow-sheet">
+            <p className="font-mono text-mono-sm text-secondary">Seravia Pay · Sandbox</p>
+            <h3 className="mt-2 font-headline text-headline-md text-on-surface">
+              Pay {inr(demo.total)}
+            </h3>
+            <p className="mt-2 font-body text-body-md text-on-surface-variant">
               No real charge. Add Razorpay keys to accept live UPI, cards, netbanking, and wallets.
             </p>
-            <div className="mt-4 flex gap-2 text-xs">
+            <div className="mt-4 flex gap-2">
               {(["UPI", "Card", "Netbanking", "Wallet"] as const).map((tab) => (
                 <button
                   key={tab}
                   type="button"
                   onClick={() => setPayTab(tab)}
-                  className={`rounded-md border px-3 py-1.5 font-medium transition ${
+                  className={`rounded-md border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change ${
                     payTab === tab
-                      ? "border-ink bg-ink text-ivory"
-                      : "border-line bg-ivory text-ink hover:border-ink"
+                      ? "border-primary bg-primary text-primary-on"
+                      : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"
                   }`}
                 >
                   {tab}
@@ -543,7 +569,11 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             <button type="button" className="btn mt-5 w-full" disabled={pending} onClick={() => void confirmDemo()}>
               {pending ? "Confirming…" : `Pay ${inr(demo.total)}`}
             </button>
-            <button type="button" className="mt-3 w-full text-xs text-stone hover:text-ink" onClick={() => setDemo(null)}>
+            <button
+              type="button"
+              className="mt-3 w-full font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
+              onClick={() => setDemo(null)}
+            >
               Close and pay later from the order page
             </button>
           </div>

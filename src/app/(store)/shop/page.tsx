@@ -56,66 +56,69 @@ export default async function ShopPage({
   });
 
   const hasFilters = Boolean(category || concern || skin);
+  const allActive = store.products.filter((product) => product.active);
 
   return (
-    <div className="page py-10">
-      <div className="rounded-xl border border-line bg-ivory px-6 py-8 sm:px-8">
-        <p className="eyebrow">Clinical Range</p>
-        <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
-          <div>
-            <h1 className="font-serif text-4xl tracking-tight text-ink sm:text-5xl">
-              Shop all formulas
-            </h1>
-            <p className="mt-2 max-w-xl text-sm text-ink/75">
-              Named actives, disclosed concentrations, fragrance-free vehicles built for Indian skin and humidity.
-            </p>
-          </div>
-          <Link href="/routine" className="btn-line text-xs">
-            Not sure? Build your 4-step routine →
-          </Link>
-        </div>
-      </div>
-
-      {/* Category Filter Pills */}
-      <div className="mt-8 flex flex-wrap items-center gap-2">
-        <Link
-          href={buildShopUrl({ concern, skin, sort })}
-          className={`rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] transition ${
-            !category
-              ? "border-ink bg-ink text-ivory"
-              : "border-line bg-paper text-ink hover:border-ink"
-          }`}
-        >
-          All categories
-        </Link>
-        {CATEGORIES.map((item) => {
-          const active = category === item.slug;
-          return (
-            <Link
-              key={item.slug}
-              href={buildShopUrl({
-                category: active ? undefined : item.slug,
-                concern,
-                skin,
-                sort,
-              })}
-              className={`rounded-full border px-4 py-2 text-xs font-medium uppercase tracking-[0.12em] transition ${
-                active
-                  ? "border-ink bg-ink text-ivory"
-                  : "border-line bg-paper text-ink hover:border-ink"
-              }`}
-            >
-              {item.name}
+    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
+      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
+        <div className="flex flex-col gap-1">
+          <span className="font-mono text-mono-sm text-secondary">CLINICAL CATALOG</span>
+          <div className="flex flex-wrap items-end justify-between gap-4">
+            <div>
+              <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+                Shop all formulations
+              </h1>
+              <p className="mt-2 max-w-xl font-body text-body-md text-on-surface-variant">
+                Named actives, disclosed concentrations, fragrance-free vehicles built for Indian
+                skin and humidity.
+              </p>
+            </div>
+            <Link href="/routine" className="btn-line text-label-sm">
+              Not sure? Build your routine →
             </Link>
-          );
-        })}
-      </div>
+          </div>
+        </div>
 
-      {/* Concern + Skin Type + Sort Toolbar */}
-      <div className="mt-5 grid gap-4 rounded-lg border border-line bg-ivory p-4 lg:grid-cols-[1fr_auto] lg:items-center">
+        <div className="flex flex-wrap items-center gap-gutter-sm" role="group" aria-label="Product categories">
+          <Link
+            href={buildShopUrl({ concern, skin, sort })}
+            className={`rounded-full border px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+              !category
+                ? "border-primary bg-primary text-primary-on"
+                : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
+            }`}
+          >
+            All Categories ({allActive.length})
+          </Link>
+          {CATEGORIES.map((item) => {
+            const active = category === item.slug;
+            const count = allActive.filter((product) => product.category === item.slug).length;
+            return (
+              <Link
+                key={item.slug}
+                href={buildShopUrl({
+                  category: active ? undefined : item.slug,
+                  concern,
+                  skin,
+                  sort,
+                })}
+                className={`rounded-full border px-gutter-md py-2 font-label text-label-lg transition-colors duration-state-change ${
+                  active
+                    ? "border-primary bg-primary text-primary-on"
+                    : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
+                }`}
+              >
+                {item.name} ({count})
+              </Link>
+            );
+          })}
+        </div>
+      </section>
+
+      <div className="grid gap-4 rounded-lg border border-outline-variant bg-surface-lowest p-4 lg:grid-cols-[1fr_auto] lg:items-center">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+            <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
               Concern:
             </span>
             {CONCERNS.map((item) => {
@@ -129,10 +132,10 @@ export default async function ShopPage({
                     skin,
                     sort,
                   })}
-                  className={`rounded-md px-2.5 py-1 text-xs transition ${
+                  className={`rounded-md px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
                     active
-                      ? "bg-clay font-medium text-ivory"
-                      : "bg-paper text-ink/80 hover:bg-sand"
+                      ? "bg-primary font-medium text-primary-on"
+                      : "bg-surface-low text-on-surface/80 hover:bg-surface-container"
                   }`}
                 >
                   {item.name}
@@ -141,7 +144,7 @@ export default async function ShopPage({
             })}
           </div>
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+            <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
               Skin type:
             </span>
             {SKIN_TYPES.map((item) => {
@@ -155,10 +158,10 @@ export default async function ShopPage({
                     skin: active ? undefined : item,
                     sort,
                   })}
-                  className={`rounded-md border px-2.5 py-1 text-xs transition ${
+                  className={`rounded-md border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
                     active
-                      ? "border-clay bg-clay text-ivory"
-                      : "border-line bg-paper text-stone hover:border-ink hover:text-ink"
+                      ? "border-primary bg-primary text-primary-on"
+                      : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary hover:text-on-surface"
                   }`}
                 >
                   {item}
@@ -168,8 +171,8 @@ export default async function ShopPage({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-line pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-          <span className="mr-1 text-[11px] font-medium uppercase tracking-[0.14em] text-stone">
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-outline-variant pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
+          <span className="mr-1 font-mono text-mono-sm uppercase text-on-surface-variant">
             Sort:
           </span>
           {[
@@ -181,10 +184,10 @@ export default async function ShopPage({
             <Link
               key={key}
               href={buildShopUrl({ category, concern, skin, sort: key })}
-              className={`rounded-md px-2.5 py-1 text-xs transition ${
+              className={`rounded-md px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
                 sort === key
-                  ? "bg-ink font-medium text-ivory"
-                  : "text-stone hover:bg-sand hover:text-ink"
+                  ? "bg-on-surface font-medium text-surface"
+                  : "text-on-surface-variant hover:bg-surface-low hover:text-on-surface"
               }`}
             >
               {label}
@@ -193,16 +196,15 @@ export default async function ShopPage({
         </div>
       </div>
 
-      {/* Active filter summary */}
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap items-center gap-2 text-xs">
-          <span className="font-medium uppercase tracking-[0.16em] text-stone">
-            Showing {sorted.length} {sorted.length === 1 ? "formula" : "formulas"}
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex flex-wrap items-center gap-2">
+          <span className="font-mono text-mono-sm uppercase tabular-nums text-on-surface-variant">
+            Showing {sorted.length} {sorted.length === 1 ? "formulation" : "formulations"}
           </span>
           {category ? (
             <Link
               href={buildShopUrl({ concern, skin, sort })}
-              className="rounded-full bg-sand px-2.5 py-1 text-ink hover:bg-line"
+              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
             >
               {categoryName(category)} ×
             </Link>
@@ -210,7 +212,7 @@ export default async function ShopPage({
           {concern ? (
             <Link
               href={buildShopUrl({ category, skin, sort })}
-              className="rounded-full bg-sand px-2.5 py-1 text-ink hover:bg-line"
+              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
             >
               {concernBySlug(concern)?.name ?? concern} ×
             </Link>
@@ -218,39 +220,44 @@ export default async function ShopPage({
           {skin ? (
             <Link
               href={buildShopUrl({ category, concern, sort })}
-              className="rounded-full bg-sand px-2.5 py-1 text-ink hover:bg-line"
+              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
             >
               {skin} skin ×
             </Link>
           ) : null}
         </div>
         {hasFilters ? (
-          <Link href="/shop" className="text-xs font-medium text-clay underline underline-offset-4">
+          <Link
+            href="/shop"
+            className="font-label text-label-sm text-primary underline underline-offset-4"
+          >
             Clear all filters
           </Link>
         ) : null}
       </div>
 
       {sorted.length === 0 ? (
-        <div className="mt-10 rounded-xl border border-line bg-ivory p-10 text-center">
-          <p className="font-serif text-3xl text-ink">No formulas match those exact filters.</p>
-          <p className="mt-2 text-sm text-stone">Try removing one filter or browse our full range.</p>
+        <div className="rounded-xl border border-outline-variant bg-surface-low p-10 text-center">
+          <p className="font-headline text-headline-md text-on-surface">
+            No formulas match those exact filters.
+          </p>
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            Try removing one filter or browse our full range.
+          </p>
           <Link href="/shop" className="btn mt-6">
             View all formulas
           </Link>
         </div>
       ) : (
-        <div className="mt-6 grid gap-6 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
+        <div className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4">
           {sorted.map((product) => (
             <ProductCard key={product.id} product={toCard(product)} />
           ))}
         </div>
       )}
 
-      <div className="mt-12">
-        <RecentlyViewed
-          products={store.products.filter((product) => product.active).map(toCard)}
-        />
+      <div className="mt-4">
+        <RecentlyViewed products={allActive.map(toCard)} />
       </div>
     </div>
   );

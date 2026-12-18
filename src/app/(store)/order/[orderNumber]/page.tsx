@@ -27,7 +27,11 @@ const timeline = [
   { key: "DELIVERED", label: "Delivered" },
 ] as const;
 
-export default async function OrderPage({ params }: { params: Promise<{ orderNumber: string }> }) {
+export default async function OrderPage({
+  params,
+}: {
+  params: Promise<{ orderNumber: string }>;
+}) {
   const { orderNumber } = await params;
   const order = store.orders.find((item) => item.orderNumber === orderNumber);
   if (!order) notFound();
@@ -37,22 +41,22 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNum
   const currentStep = timeline.findIndex((step) => step.key === order.status);
 
   return (
-    <div className="page max-w-3xl py-12">
-      <div className="rounded-2xl border border-line bg-ivory p-6 sm:p-8">
+    <div className="page max-w-3xl py-gutter-xl">
+      <div className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <span className="rounded-full bg-sage px-3 py-1 text-[11px] font-medium uppercase tracking-[0.14em] text-ivory">
+          <span className="rounded-full bg-primary px-3 py-1 font-mono text-[11px] uppercase tracking-[0.14em] text-primary-on">
             {order.paymentStatus === "PENDING"
               ? "Payment pending"
               : cancelled
                 ? "Order cancelled"
                 : "Order confirmed"}
           </span>
-          <span className="text-xs text-stone">
+          <span className="font-label text-label-sm text-on-surface-variant">
             {order.paymentMethod} · {order.paymentStatus}
           </span>
         </div>
 
-        <h1 className="mt-4 font-serif text-4xl tracking-tight text-ink sm:text-5xl">
+        <h1 className="mt-4 font-headline text-headline-lg-mobile tracking-tight text-on-surface lg:text-headline-lg">
           {order.orderNumber}
         </h1>
 
@@ -63,31 +67,33 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNum
             mode={razorpayConfigured() ? "razorpay" : "demo"}
           />
         ) : cancelled ? (
-          <p className="mt-4 text-sm text-clay">
-            This order has been cancelled. Any prepaid amount or Seravia Points are restored automatically.
+          <p className="mt-4 font-body text-body-md text-error">
+            This order has been cancelled. Any prepaid amount or Seravia Points are restored
+            automatically.
           </p>
         ) : (
-          <p className="mt-4 text-sm leading-relaxed text-ink/80">
+          <p className="mt-4 font-body text-body-md leading-relaxed text-on-surface/80">
             Dispatch within 24 working hours. Delivery in 3–6 days to{" "}
             <strong>{address.city}</strong>. A copy of this page is your receipt.
           </p>
         )}
 
-        {/* Order tracking stepper */}
         {!cancelled ? (
-          <div className="mt-8 grid grid-cols-4 gap-2 border-t border-line pt-6">
+          <div className="mt-8 grid grid-cols-4 gap-2 border-t border-outline-variant pt-6">
             {timeline.map((step, index) => {
               const reached = currentStep >= index;
               return (
                 <div key={step.key} className="space-y-2">
                   <div
                     className={`h-1.5 rounded-full ${
-                      reached ? "bg-clay" : "bg-line"
+                      reached ? "bg-primary" : "bg-outline-variant"
                     }`}
                   />
                   <p
-                    className={`text-[11px] uppercase tracking-[0.12em] ${
-                      reached ? "font-semibold text-ink" : "text-stone"
+                    className={`font-mono text-[11px] uppercase tracking-[0.12em] ${
+                      reached
+                        ? "font-semibold text-on-surface"
+                        : "text-on-surface-variant"
                     }`}
                   >
                     {step.label}
@@ -99,62 +105,74 @@ export default async function OrderPage({ params }: { params: Promise<{ orderNum
         ) : null}
       </div>
 
-      <div className="mt-6 grid gap-6 md:grid-cols-[1.3fr_0.9fr]">
-        <div className="rounded-xl border border-line bg-paper p-5">
-          <h2 className="font-serif text-2xl text-ink">Items & summary</h2>
-          <div className="mt-4 divide-y divide-line border-y border-line">
+      <div className="mt-6 grid gap-gutter-lg md:grid-cols-[1.3fr_0.9fr]">
+        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <h2 className="font-title text-title-lg text-on-surface">Items &amp; summary</h2>
+          <div className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {order.items.map((item) => (
-              <div key={item.id} className="flex justify-between py-3 text-sm">
+              <div
+                key={item.id}
+                className="flex justify-between py-3 font-body text-body-md"
+              >
                 <span>
-                  {item.name} <span className="text-stone">× {item.qty}</span>
+                  {item.name}{" "}
+                  <span className="text-on-surface-variant">× {item.qty}</span>
                 </span>
-                <span className="font-medium">{inr(item.price * item.qty)}</span>
+                <span className="font-mono text-mono-md tabular-nums">
+                  {inr(item.price * item.qty)}
+                </span>
               </div>
             ))}
           </div>
-          <div className="mt-4 space-y-2 text-sm">
+          <div className="mt-4 space-y-2 font-body text-body-md">
             <div className="flex justify-between">
-              <span className="text-stone">Discount</span>
+              <span className="text-on-surface-variant">Discount</span>
               <span>{order.discount ? `−${inr(order.discount)}` : "—"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone">Points redeemed</span>
+              <span className="text-on-surface-variant">Points redeemed</span>
               <span>{order.pointsUsed ? `−${inr(order.pointsUsed)}` : "—"}</span>
             </div>
             <div className="flex justify-between">
-              <span className="text-stone">Shipping</span>
-              <span>{order.shipping ? inr(order.shipping) : "Free"}</span>
+              <span className="text-on-surface-variant">Shipping</span>
+              <span>{order.shipping ? inr(order.shipping) : "FREE"}</span>
             </div>
-            <div className="flex justify-between border-t border-line pt-2 text-base font-semibold text-ink">
+            <div className="flex justify-between border-t border-outline-variant pt-2 font-title text-title-md text-on-surface">
               <span>Total</span>
-              <span>{inr(order.total)}</span>
+              <span className="font-mono text-headline-md tabular-nums">
+                {inr(order.total)}
+              </span>
             </div>
             {order.pointsEarned > 0 ? (
-              <p className="pt-1 text-xs font-medium text-sage">
+              <p className="pt-1 font-label text-label-sm text-primary">
                 +{order.pointsEarned} Seravia Points earned on this order
               </p>
             ) : null}
           </div>
         </div>
 
-        <div className="h-fit rounded-xl border border-line bg-ivory p-5 text-sm leading-relaxed">
-          <p className="eyebrow">Shipping address</p>
-          <p className="mt-3 font-medium text-ink">{address.fullName}</p>
-          <p className="text-ink/80">
+        <div className="h-fit rounded-xl border border-outline-variant bg-surface-low p-gutter-lg font-body text-body-md leading-relaxed">
+          <span className="font-mono text-mono-sm text-secondary">SHIPPING ADDRESS</span>
+          <p className="mt-3 font-title text-title-md text-on-surface">{address.fullName}</p>
+          <p className="text-on-surface/80">
             {address.line1}
             {address.line2 ? `, ${address.line2}` : ""}
           </p>
-          <p className="text-ink/80">
+          <p className="text-on-surface/80">
             {address.city}, {address.state} {address.pincode}
           </p>
-          <p className="mt-2 text-stone">{address.phone}</p>
-          <p className="text-stone">{order.email}</p>
+          <p className="mt-2 text-on-surface-variant">{address.phone}</p>
+          <p className="text-on-surface-variant">{order.email}</p>
         </div>
       </div>
 
       <div className="mt-8 flex flex-wrap gap-3">
-        <Link href="/shop" className="btn">Continue shopping</Link>
-        <Link href="/account" className="btn-line">View my account</Link>
+        <Link href="/shop" className="btn">
+          Continue shopping
+        </Link>
+        <Link href="/account" className="btn-line">
+          View my account
+        </Link>
       </div>
     </div>
   );

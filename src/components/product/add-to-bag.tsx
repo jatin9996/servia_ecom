@@ -65,8 +65,11 @@ export function AddToBag({
         <button type="button" className="btn w-full" disabled>
           Currently out of stock
         </button>
-        <form onSubmit={requestRestock} className="space-y-2 rounded-lg border border-line bg-paper p-3.5">
-          <p className="text-xs font-medium text-ink">Notify me when restocked</p>
+        <form
+          onSubmit={requestRestock}
+          className="space-y-2 rounded-lg border border-outline-variant bg-surface-lowest p-3.5"
+        >
+          <p className="font-label text-label-sm text-on-surface">Notify me when restocked</p>
           <div className="flex gap-2">
             <input
               type="email"
@@ -80,7 +83,9 @@ export function AddToBag({
               {restockPending ? "Saving…" : "Notify me"}
             </button>
           </div>
-          {restockNote ? <p className="text-xs font-medium text-sage">{restockNote}</p> : null}
+          {restockNote ? (
+            <p className="font-label text-label-sm text-success">{restockNote}</p>
+          ) : null}
         </form>
       </div>
     );
@@ -89,19 +94,21 @@ export function AddToBag({
   return (
     <div className="space-y-3">
       <div className="flex gap-3">
-        <div className="flex rounded-md border border-line bg-paper">
+        <div className="flex rounded border border-outline-variant bg-surface-lowest">
           <button
             type="button"
-            className="px-3.5 py-3 text-ink transition hover:bg-sand"
+            className="px-3.5 py-3 text-on-surface transition-colors duration-state-change hover:bg-surface-low"
             onClick={() => setQty((value) => Math.max(1, value - 1))}
             aria-label="Decrease quantity"
           >
             −
           </button>
-          <span className="grid w-10 place-items-center text-sm font-medium">{qty}</span>
+          <span className="grid w-10 place-items-center font-mono text-mono-md tabular-nums">
+            {qty}
+          </span>
           <button
             type="button"
-            className="px-3.5 py-3 text-ink transition hover:bg-sand"
+            className="px-3.5 py-3 text-on-surface transition-colors duration-state-change hover:bg-surface-low"
             onClick={() => setQty((value) => Math.min(product.stock, value + 1))}
             aria-label="Increase quantity"
           >
@@ -117,12 +124,12 @@ export function AddToBag({
         </button>
       </div>
       {product.stock > 0 && product.stock < 8 ? (
-        <p className="text-xs font-medium text-clay">
+        <p className="font-label text-label-sm text-secondary">
           Low batch stock: only {product.stock} units remaining.
         </p>
       ) : null}
       {added ? (
-        <p className="text-xs font-medium text-moss">
+        <p className="font-label text-label-sm text-success">
           Added to your bag — open the bag drawer to review or checkout.
         </p>
       ) : null}
