@@ -6,7 +6,7 @@ export default async function CouponsPage() {
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div>
-        <span className="font-mono text-mono-sm text-secondary">OFFERS</span>
+        <span className="font-mono text-mono-sm text-secondary">COUPONS</span>
         <h1 className="mt-1 font-headline text-headline-md text-on-surface">Coupons</h1>
         <p className="mt-1 font-body text-body-md text-on-surface-variant">
           Clinic referral and promo codes for the storefront checkout.

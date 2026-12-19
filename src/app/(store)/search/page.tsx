@@ -26,7 +26,7 @@ export default async function SearchPage({
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <section className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-xl">
+      <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-8">
         <div className="flex flex-col gap-1">
           <span className="font-mono text-mono-sm text-secondary">SEARCH</span>
           <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">

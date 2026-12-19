@@ -177,7 +177,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             />
           </div>
 
-          <div className="flex flex-col gap-gutter-lg rounded-xl border border-outline-variant bg-surface-lowest p-4 sm:p-gutter-lg lg:col-span-6 lg:p-gutter-xl">
+          <div className="flex flex-col gap-gutter-lg lg:col-span-6 lg:pl-4">
             <div className="flex flex-col gap-gutter-sm">
               <div className="flex items-start justify-between gap-gutter-sm">
                 <span className="min-w-0 flex-1 break-words font-mono text-[11px] leading-snug text-secondary sm:text-mono-sm">

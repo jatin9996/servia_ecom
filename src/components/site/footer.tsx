@@ -27,7 +27,7 @@ const legalLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-section-md border-t border-outline-variant bg-surface-low">
+    <footer className="mt-section-md border-t border-outline-variant bg-surface-lowest">
       <div className="page grid gap-gutter-xl py-gutter-xl md:grid-cols-2 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-4">
           <span className="font-title text-title-md text-primary">{BRAND.name.toUpperCase()}</span>

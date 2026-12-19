@@ -2,6 +2,7 @@ import type {
   Address,
   Coupon,
   Inquiry,
+  Offer,
   Order,
   Product,
   Review,
@@ -177,6 +178,31 @@ export async function adminCustomers() {
   >("/admin/customers?limit=100", { auth: true });
   if (!result.ok) return [];
   return result.data;
+}
+
+function mapOffer(offer: Offer): Offer {
+  return {
+    ...offer,
+    startsAt: offer.startsAt ? new Date(offer.startsAt) : new Date(),
+    endsAt: offer.endsAt ? new Date(offer.endsAt) : null,
+    publishedAt: offer.publishedAt ? new Date(offer.publishedAt) : null,
+    createdAt: offer.createdAt ? new Date(offer.createdAt) : undefined,
+    updatedAt: offer.updatedAt ? new Date(offer.updatedAt) : undefined,
+  };
+}
+
+export async function listActiveOffers() {
+  const result = await nestFetch<Offer[]>("/offers/active");
+  if (!result.ok) return [] as Offer[];
+  return result.data.map(mapOffer);
+}
+
+export async function adminOffers() {
+  const result = await nestFetch<Offer[]>("/admin/offers?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) return [] as Offer[];
+  return result.data.map(mapOffer);
 }
 
 export async function adminCoupons() {

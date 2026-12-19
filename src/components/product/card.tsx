@@ -30,7 +30,7 @@ export function ProductCard({ product }: { product: CardProduct }) {
         <div
           className="relative grid aspect-[4/5] place-items-center overflow-hidden sm:aspect-[3/4]"
           style={{
-            background: `linear-gradient(160deg, ${product.accent}22 0%, #f4f3f8 48%, #eeedf2 100%)`,
+            background: "#F7F7F7",
           }}
         >
           {product.badge ? (

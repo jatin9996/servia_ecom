@@ -40,7 +40,7 @@ export function Bottle({
         {/* Label */}
         <rect x="32" y="150" width="76" height="62" rx="3" fill="#FFFFFF" />
         <rect x="32" y="150" width="76" height="62" rx="3" fill="none" stroke="#D6E0EC" strokeWidth="0.8" />
-        <rect x="32" y="150" width="76" height="4" rx="1.5" fill="#1B3F73" />
+        <rect x="32" y="150" width="76" height="4" rx="1.5" fill="#111111" />
         <text
           x="70"
           y="179"
@@ -96,7 +96,7 @@ export function Bottle({
         {/* Label */}
         <rect x="38" y="96" width="64" height="92" rx="3" fill="#FFFFFF" />
         <rect x="38" y="96" width="64" height="92" rx="3" fill="none" stroke="#D6E0EC" strokeWidth="0.8" />
-        <rect x="38" y="96" width="64" height="4" rx="1.5" fill="#1B3F73" />
+        <rect x="38" y="96" width="64" height="4" rx="1.5" fill="#111111" />
         <text
           x="70"
           y="138"
@@ -156,7 +156,7 @@ export function Bottle({
         {/* Label */}
         <rect x="40" y="102" width="60" height="84" rx="3" fill="#FFFFFF" />
         <rect x="40" y="102" width="60" height="84" rx="3" fill="none" stroke="#D6E0EC" strokeWidth="0.8" />
-        <rect x="40" y="102" width="60" height="4" rx="1.5" fill="#1B3F73" />
+        <rect x="40" y="102" width="60" height="4" rx="1.5" fill="#111111" />
         <text
           x="70"
           y="142"
@@ -200,7 +200,7 @@ export function Bottle({
       <path d="M58 6h24a8 8 0 0 1 8 8v15H50V14a8 8 0 0 1 8-8z" fill="#0A192F" />
       <rect x="55" y="10" width="5" height="14" rx="2" fill="#FFFFFF" opacity="0.16" />
       <rect x="46" y="29" width="48" height="13" rx="2" fill="#0F294D" />
-      <rect x="50" y="42" width="40" height="5" fill="#1B3F73" opacity="0.9" />
+      <rect x="50" y="42" width="40" height="5" fill="#111111" opacity="0.9" />
 
       {/* Bottle body */}
       <path
@@ -220,7 +220,7 @@ export function Bottle({
       {/* Clinical label */}
       <rect x="40" y="114" width="60" height="72" rx="3" fill="#FFFFFF" />
       <rect x="40" y="114" width="60" height="72" rx="3" fill="none" stroke="#D6E0EC" strokeWidth="0.8" />
-      <rect x="40" y="114" width="60" height="4" rx="1.5" fill="#1B3F73" />
+      <rect x="40" y="114" width="60" height="4" rx="1.5" fill="#111111" />
 
       <text
         x="70"

@@ -4,14 +4,14 @@
 
 :root {
   color-scheme: light;
-  --seravia-primary: #002555;
-  --seravia-accent: #b5651d;
-  --seravia-surface: #faf9fe;
-  /* Loaded via stylesheet links in layout (avoids next/font Google URL flake on Vercel) */
-  --font-display: "Syne", system-ui, sans-serif;
-  --font-sans: "Commissioner", system-ui, sans-serif;
-  --font-mono: "Spline Sans Mono", ui-monospace, monospace;
-  --font-serif: "Syne", Georgia, serif;
+  --seravia-primary: #111111;
+  --seravia-accent: #d8c8b5;
+  --seravia-promo: #d97706;
+  --seravia-surface: #ffffff;
+  --font-display: "Inter", system-ui, sans-serif;
+  --font-sans: "Inter", system-ui, sans-serif;
+  --font-mono: "Inter", system-ui, sans-serif;
+  --font-serif: "Inter", system-ui, sans-serif;
 }
 
 html {
@@ -20,18 +20,17 @@ html {
 }
 
 body {
-  background: #faf9fe;
-  color: #1a1b1f;
+  background: #ffffff;
+  color: #111111;
   font-family: var(--font-sans), system-ui, sans-serif;
   overflow-x: clip;
 }
 
 ::selection {
-  background: #d7e3f7;
-  color: #002555;
+  background: #d8c8b5;
+  color: #111111;
 }
 
-/* Material Symbols — Stitch icon system */
 .material-symbols-outlined {
   font-family: "Material Symbols Outlined", sans-serif;
   font-weight: normal;
@@ -46,14 +45,14 @@ body {
   direction: ltr;
   font-feature-settings: "liga";
   -webkit-font-smoothing: antialiased;
-  font-variation-settings: "FILL" 0, "wght" 400, "GRAD" 0, "opsz" 24;
+  font-variation-settings: "FILL" 0, "wght" 300, "GRAD" 0, "opsz" 24;
   vertical-align: middle;
   user-select: none;
 }
 
 @layer components {
   .page {
-    @apply mx-auto w-full max-w-page px-4 sm:px-5;
+    @apply mx-auto w-full max-w-page px-4 sm:px-6;
   }
 
   @media (min-width: 1024px) {
@@ -64,31 +63,31 @@ body {
   }
 
   .eyebrow {
-    @apply font-mono text-mono-sm uppercase text-secondary;
+    @apply font-label text-mono-sm uppercase tracking-[0.16em] text-on-surface-variant;
   }
 
   .btn {
-    @apply inline-flex items-center justify-center gap-2 rounded bg-primary px-4 py-2.5 font-label text-label-sm text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-[0.99] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-on-surface-variant disabled:opacity-60 sm:px-5 sm:py-3 sm:text-label-lg;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-primary px-5 py-3 font-label text-label-sm uppercase tracking-[0.08em] text-primary-on transition-colors duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary disabled:cursor-not-allowed disabled:bg-on-surface-variant disabled:opacity-60;
   }
 
   .btn-dark {
-    @apply inline-flex items-center justify-center gap-2 rounded bg-ink px-4 py-2.5 font-label text-label-sm text-white transition-colors duration-state-change ease-state-change hover:bg-primary-container active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-50 sm:px-5 sm:py-3 sm:text-label-lg;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm bg-ink px-5 py-3 font-label text-label-sm uppercase tracking-[0.08em] text-white transition-colors duration-state-change ease-state-change hover:bg-primary-container disabled:cursor-not-allowed disabled:opacity-50;
   }
 
   .btn-line {
-    @apply inline-flex items-center justify-center gap-2 rounded border border-outline-variant bg-surface-lowest px-4 py-2.5 font-label text-label-sm text-primary transition-colors duration-state-change ease-state-change hover:border-primary hover:bg-surface-low sm:px-5 sm:py-3 sm:text-label-lg;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm border border-on-surface bg-transparent px-5 py-3 font-label text-label-sm uppercase tracking-[0.08em] text-on-surface transition-colors duration-state-change ease-state-change hover:bg-surface-low;
   }
 
   .btn-ghost {
-    @apply inline-flex items-center justify-center gap-2 rounded px-4 py-2 font-label text-label-lg text-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-surface-low hover:text-on-surface;
+    @apply inline-flex items-center justify-center gap-2 rounded-sm px-4 py-2 font-label text-label-lg text-on-surface-variant transition-colors duration-state-change ease-state-change hover:bg-surface-low hover:text-on-surface;
   }
 
   .field {
-    @apply w-full rounded border border-outline-variant bg-surface-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface outline-none transition-colors duration-state-change placeholder:text-on-surface-variant focus:border-primary focus:ring-0;
+    @apply w-full rounded-sm border border-outline-variant bg-surface-lowest px-3.5 py-2.5 font-body text-body-md text-on-surface outline-none transition-colors duration-state-change placeholder:text-outline focus:border-on-surface focus:ring-0;
   }
 
   .label {
-    @apply mb-1.5 block font-label text-label-sm uppercase tracking-[0.08em] text-on-surface-variant;
+    @apply mb-1.5 block font-label text-label-sm uppercase tracking-[0.1em] text-on-surface-variant;
   }
 
   .hairline {
@@ -96,22 +95,22 @@ body {
   }
 
   .card {
-    @apply rounded-lg border border-outline-variant bg-surface-lowest transition-colors duration-state-change hover:border-primary/30;
+    @apply rounded-sm border border-outline-variant bg-surface-lowest transition-colors duration-state-change hover:border-on-surface/30;
   }
 
   .chip {
-    @apply inline-flex items-center gap-1.5 rounded-full border border-outline-variant bg-surface-lowest px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary hover:text-primary;
+    @apply inline-flex items-center gap-1.5 border border-outline-variant bg-surface-lowest px-3 py-1.5 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-on-surface;
   }
 
   .chip-active {
-    @apply border-primary bg-primary text-primary-on hover:border-primary hover:bg-primary-container hover:text-primary-on;
+    @apply border-on-surface bg-on-surface text-white hover:border-on-surface hover:bg-primary-container hover:text-white;
   }
 }
 
 @keyframes seravia-hero-rise {
   from {
     opacity: 0;
-    transform: translateY(14px);
+    transform: translateY(12px);
   }
   to {
     opacity: 1;
@@ -120,55 +119,388 @@ body {
 }
 
 .seravia-hero-rise {
-  animation: seravia-hero-rise 0.75s cubic-bezier(0.22, 1, 0.36, 1) both;
+  animation: seravia-hero-rise 0.7s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .seravia-hero-rise-delay {
-  animation-delay: 0.14s;
+  animation-delay: 0.12s;
 }
 
 .seravia-hero-rise-delay-2 {
-  animation-delay: 0.26s;
+  animation-delay: 0.22s;
+}
+
+.seravia-page-enter {
+  animation: seravia-hero-rise 0.45s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .seravia-pipette {
-  height: 3px;
-  border-radius: 999px;
-  background: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--seravia-primary) 18%, transparent) 8%,
-    color-mix(in srgb, var(--seravia-primary) 18%, transparent) 92%,
-    transparent 100%
-  );
+  height: 2px;
+  background: #eaeaea;
   overflow: hidden;
 }
 
 .seravia-pipette > span {
   display: block;
   height: 100%;
-  border-radius: inherit;
-  background: var(--seravia-primary);
+  background: #111111;
   transition: width 260ms ease;
 }
 
-@keyframes seravia-hero-drift {
-  from {
-    transform: scale(1.08) translate3d(0, 0, 0);
-  }
-  to {
-    transform: scale(1.16) translate3d(-1.5%, -1%, 0);
+.seravia-hero-media {
+  transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.group:hover .seravia-hero-media {
+  transform: scale(1.04);
+}
+
+.hero-banner {
+  touch-action: pan-y;
+}
+
+.hero-banner:focus-visible {
+  outline: none;
+}
+
+.hero-banner-frame {
+  height: min(72svh, 560px);
+  min-height: 480px;
+}
+
+@media (min-width: 640px) {
+  .hero-banner-frame {
+    height: min(62svh, 540px);
+    min-height: 420px;
   }
 }
 
-.seravia-hero-media {
-  animation: seravia-hero-drift 22s ease-in-out alternate infinite;
+@media (min-width: 1024px) {
+  .hero-banner-frame {
+    height: min(58vh, 560px);
+    min-height: 440px;
+  }
+}
+
+.hero-banner-track {
+  height: 100%;
   will-change: transform;
 }
 
+.hero-banner-slide {
+  height: 100%;
+}
+
+.hero-banner-media {
+  object-position: var(--hero-pos-mobile, center);
+  transform: scale(1.02);
+  transition: transform 5.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+@media (min-width: 768px) {
+  .hero-banner-media {
+    object-position: var(--hero-pos-desktop, center);
+  }
+}
+
+.hero-banner-slide.is-active .hero-banner-media {
+  transform: scale(1.07);
+}
+
+.hero-banner-scrim-light {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.97) 0%,
+      rgba(255, 255, 255, 0.9) 38%,
+      rgba(255, 255, 255, 0.42) 62%,
+      rgba(255, 255, 255, 0.08) 100%
+    );
+}
+
+@media (min-width: 640px) {
+  .hero-banner-scrim-light {
+    background:
+      linear-gradient(
+        90deg,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.97) 38%,
+        rgba(255, 255, 255, 0.82) 54%,
+        rgba(255, 255, 255, 0.32) 70%,
+        rgba(255, 255, 255, 0.04) 100%
+      );
+  }
+}
+
+.hero-banner-scrim-portrait {
+  background:
+    linear-gradient(
+      180deg,
+      rgba(255, 255, 255, 0.96) 0%,
+      rgba(255, 255, 255, 0.88) 40%,
+      rgba(255, 255, 255, 0.4) 64%,
+      rgba(255, 255, 255, 0.1) 100%
+    );
+}
+
+@media (min-width: 640px) {
+  .hero-banner-scrim-portrait {
+    background:
+      linear-gradient(
+        90deg,
+        #ffffff 0%,
+        rgba(255, 255, 255, 0.96) 34%,
+        rgba(255, 255, 255, 0.8) 50%,
+        rgba(255, 255, 255, 0.28) 68%,
+        rgba(255, 255, 255, 0.06) 100%
+      );
+  }
+}
+
+.hero-banner-copy {
+  opacity: 0;
+  transform: translate3d(18px, 0, 0);
+  transition:
+    opacity 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s,
+    transform 0.55s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+
+.hero-banner-copy.is-active {
+  opacity: 1;
+  transform: translate3d(0, 0, 0);
+}
+
+.hero-banner-arrow {
+  position: absolute;
+  top: 50%;
+  z-index: 20;
+  display: flex;
+  height: 2rem;
+  width: 2rem;
+  align-items: center;
+  justify-content: center;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #111111;
+  box-shadow: 0 6px 18px rgba(17, 17, 17, 0.08);
+  transform: translateY(-50%);
+  transition:
+    transform 0.25s cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 0.25s ease;
+}
+
+.hero-banner-arrow span {
+  font-size: 1.35rem;
+  line-height: 1;
+  transform: translateY(-1px);
+}
+
+.hero-banner-arrow:hover {
+  box-shadow: 0 8px 22px rgba(17, 17, 17, 0.12);
+}
+
+.hero-banner-arrow:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.hero-banner-arrow-prev {
+  left: 0.75rem;
+}
+
+.hero-banner-arrow-next {
+  right: 0.75rem;
+}
+
+@media (max-width: 639px) {
+  .hero-banner-arrow {
+    top: auto;
+    bottom: 2.7rem;
+    transform: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-banner-arrow {
+    height: 2.5rem;
+    width: 2.5rem;
+  }
+
+  .hero-banner-arrow-prev {
+    left: 1.25rem;
+  }
+
+  .hero-banner-arrow-next {
+    right: 1.25rem;
+  }
+}
+
+.hero-banner-dots {
+  position: absolute;
+  left: 50%;
+  bottom: 0.9rem;
+  z-index: 20;
+  display: flex;
+  gap: 0.4rem;
+  transform: translateX(-50%);
+}
+
+.hero-banner-dot {
+  height: 0.4rem;
+  width: 0.4rem;
+  border-radius: 999px;
+  background: rgba(17, 17, 17, 0.28);
+  transition:
+    width 0.35s cubic-bezier(0.22, 1, 0.36, 1),
+    background-color 0.35s ease;
+}
+
+.hero-banner-dot.is-active {
+  width: 1.35rem;
+  background: #111111;
+}
+
+.hero-banner-dot:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.seravia-climate-strip {
+  background: #ffffff;
+}
+
+.coupon-highlight {
+  position: relative;
+  display: inline-flex;
+  max-width: 100%;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 999px;
+  padding: 0.28rem 0.35rem 0.28rem 0.7rem;
+  vertical-align: middle;
+}
+
+.coupon-highlight-light {
+  background: rgba(217, 119, 6, 0.12);
+  box-shadow: inset 0 0 0 1px rgba(217, 119, 6, 0.18);
+}
+
+.coupon-highlight-dark {
+  background: rgba(217, 119, 6, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(251, 191, 36, 0.28);
+}
+
+.coupon-highlight-code {
+  color: var(--seravia-promo);
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  font-size: 0.78rem;
+  line-height: 1.2;
+}
+
+.coupon-highlight-dark .coupon-highlight-code {
+  color: #fbbf24;
+}
+
+.coupon-highlight-copy {
+  border: 0;
+  border-radius: 999px;
+  background: #d97706;
+  color: #fff;
+  font-size: 0.68rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1;
+  padding: 0.38rem 0.55rem;
+  cursor: pointer;
+}
+
+.coupon-highlight-copy:focus-visible {
+  outline: 2px solid #111111;
+  outline-offset: 2px;
+}
+
+.coupon-highlight-feedback {
+  position: absolute;
+  left: 50%;
+  top: calc(100% + 0.35rem);
+  z-index: 5;
+  transform: translate(-50%, 4px);
+  white-space: nowrap;
+  border-radius: 999px;
+  background: #111111;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 600;
+  padding: 0.28rem 0.55rem;
+  opacity: 0;
+  pointer-events: none;
+  transition:
+    opacity 0.18s ease,
+    transform 0.18s ease;
+}
+
+.coupon-highlight-feedback.is-visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.hero-celebration {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  z-index: 20;
+  overflow: hidden;
+}
+
+.hero-celebration-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.hero-celebration-glow {
+  position: absolute;
+  inset: 8% 12%;
+  border-radius: 999px;
+  background: radial-gradient(
+    circle,
+    rgba(212, 175, 55, 0.22) 0%,
+    rgba(217, 119, 6, 0.1) 42%,
+    transparent 72%
+  );
+  animation: hero-celebration-glow 2.4s ease-out forwards;
+}
+
+@keyframes hero-celebration-glow {
+  0% {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.04);
+  }
+}
+
+@media (max-width: 639px) {
+  .coupon-highlight-code {
+    font-size: 0.74rem;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
   .seravia-hero-rise,
   .seravia-hero-media,
+  .seravia-page-enter,
   .seravia-reveal,
   .seravia-stagger > * {
     animation: none !important;
@@ -176,14 +508,38 @@ body {
     opacity: 1 !important;
     transform: none !important;
   }
+
+  .hero-banner-track,
+  .hero-banner-media,
+  .hero-banner-copy,
+  .hero-banner-dot,
+  .hero-banner-arrow {
+    transition: none !important;
+  }
+
+  .hero-banner-copy {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+
+  .hero-banner-slide.is-active .hero-banner-media,
+  .hero-banner-media {
+    transform: none !important;
+  }
+
+  .coupon-highlight-feedback,
+  .hero-celebration-glow {
+    animation: none !important;
+    transition: none !important;
+  }
 }
 
 .seravia-reveal {
   opacity: 0;
-  transform: translateY(18px);
+  transform: translateY(14px);
   transition:
-    opacity 0.7s cubic-bezier(0.22, 1, 0.36, 1),
-    transform 0.7s cubic-bezier(0.22, 1, 0.36, 1);
+    opacity 0.6s cubic-bezier(0.22, 1, 0.36, 1),
+    transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .seravia-reveal.is-visible {
@@ -193,48 +549,28 @@ body {
 
 .seravia-stagger > * {
   opacity: 0;
-  transform: translateY(16px);
-  animation: seravia-hero-rise 0.65s cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform: translateY(12px);
+  animation: seravia-hero-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 .seravia-stagger > *:nth-child(1) {
   animation-delay: 0.04s;
 }
 .seravia-stagger > *:nth-child(2) {
-  animation-delay: 0.1s;
+  animation-delay: 0.08s;
 }
 .seravia-stagger > *:nth-child(3) {
-  animation-delay: 0.16s;
+  animation-delay: 0.12s;
 }
 .seravia-stagger > *:nth-child(4) {
-  animation-delay: 0.22s;
+  animation-delay: 0.16s;
 }
 .seravia-stagger > *:nth-child(5) {
-  animation-delay: 0.28s;
+  animation-delay: 0.2s;
 }
 .seravia-stagger > *:nth-child(6) {
-  animation-delay: 0.34s;
+  animation-delay: 0.24s;
 }
 .seravia-stagger > *:nth-child(n + 7) {
-  animation-delay: 0.4s;
-}
-
-@keyframes seravia-climate-scan {
-  from {
-    background-position: 0% 50%;
-  }
-  to {
-    background-position: 100% 50%;
-  }
-}
-
-.seravia-climate-strip {
-  background-image: linear-gradient(
-    90deg,
-    transparent 0%,
-    color-mix(in srgb, var(--seravia-accent) 10%, transparent) 50%,
-    transparent 100%
-  );
-  background-size: 220% 100%;
-  animation: seravia-climate-scan 10s ease-in-out infinite alternate;
+  animation-delay: 0.28s;
 }

@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import Image from "next/image";
+import { HeroPromotions } from "@/components/home/hero-promotions";
 import { LandingCatalog, type LandingProduct } from "@/components/home/landing-catalog";
 import { LandingCategories } from "@/components/home/landing-categories";
 import { LandingRoutine } from "@/components/home/landing-routine";
@@ -9,7 +9,7 @@ import { LandingNewsletter } from "@/components/home/landing-newsletter";
 import { Reveal } from "@/components/site/reveal";
 import type { BagItem } from "@/components/cart/cart-context";
 import type { Product } from "@/lib/types";
-import { listProducts } from "@/server/data";
+import { listActiveOffers, listProducts } from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
@@ -123,7 +123,7 @@ function toBagBase(product: Product): Omit<BagItem, "qty"> {
 }
 
 export default async function HomePage() {
-  const products = await listProducts();
+  const [products, offers] = await Promise.all([listProducts(), listActiveOffers()]);
 
   const landingProducts = products.map(toLanding);
   const productsBySlug = Object.fromEntries(
@@ -162,72 +162,14 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
       />
 
-      <section className="relative isolate min-h-[min(72svh,36rem)] w-full overflow-hidden bg-primary sm:min-h-[min(78svh,42rem)]">
-        <div className="absolute inset-0 overflow-hidden" aria-hidden="true">
-          <Image
-            src="/stitch/storefront/image_1.png"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="seravia-hero-media object-cover object-[center_30%] sm:object-center"
-          />
-        </div>
-        <div
-          className="absolute inset-0 bg-gradient-to-r from-primary via-primary/90 to-primary/40"
-          aria-hidden="true"
-        />
-        <div
-          className="absolute inset-0 bg-gradient-to-t from-primary/80 via-primary/25 to-primary/30"
-          aria-hidden="true"
-        />
+      <HeroPromotions initialOffers={offers} />
 
-        <div className="page relative z-10 flex min-h-[min(72svh,36rem)] flex-col justify-end pb-8 pt-20 sm:min-h-[min(78svh,42rem)] sm:pb-12 sm:pt-24">
-          <div className="max-w-xl text-primary-on">
-            <div className="seravia-hero-rise">
-              <Image
-                src="/brand/seravia-logo.png"
-                alt="Seravia Lifesciences"
-                width={180}
-                height={200}
-                priority
-                className="h-auto w-[7.5rem] brightness-0 invert sm:w-[9.5rem] lg:w-[11rem]"
-              />
-            </div>
-            <p className="seravia-hero-rise seravia-hero-rise-delay mt-4 font-mono text-[10px] uppercase tracking-[0.18em] text-primary-on/70 sm:text-mono-sm">
-              The art of thoughtful skincare
-            </p>
-            <h1 className="seravia-hero-rise seravia-hero-rise-delay mt-2 max-w-md font-headline text-[1.5rem] leading-snug tracking-tight text-balance text-primary-on/95 sm:text-[1.85rem] sm:leading-snug lg:text-[2.1rem]">
-              Skincare that understands your skin.
-            </h1>
-            <p className="seravia-hero-rise seravia-hero-rise-delay-2 mt-3 max-w-sm font-body text-[0.95rem] leading-relaxed text-pretty text-primary-on/75 sm:text-body-md">
-              Discover thoughtfully crafted skincare designed to make caring for
-              your skin feel effortless, enjoyable and meaningful.
-            </p>
-            <div className="seravia-hero-rise seravia-hero-rise-delay-2 mt-5 flex flex-col gap-2.5 sm:mt-6 sm:flex-row sm:items-center sm:gap-3">
-              <Link
-                href="#catalog"
-                className="inline-flex w-full items-center justify-center rounded bg-surface-lowest px-5 py-2.5 font-label text-label-sm text-primary transition-colors duration-state-change hover:bg-surface-low sm:w-auto sm:text-label-lg"
-              >
-                Shop all products
-              </Link>
-              <Link
-                href="#categories"
-                className="inline-flex w-full items-center justify-center rounded border border-primary-on/35 px-5 py-2.5 font-label text-label-sm text-primary-on transition-colors duration-state-change hover:border-primary-on hover:bg-primary-on/10 sm:w-auto sm:text-label-lg"
-              >
-                Explore our collection
-              </Link>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <div className="seravia-climate-strip border-y border-outline-variant bg-surface-low">
-        <div className="page flex flex-col gap-1 py-3 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-on-surface-variant sm:text-mono-sm">
+      <div className="border-y border-outline-variant bg-surface-lowest">
+        <div className="page flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
+          <p className="font-label text-[11px] uppercase tracking-[0.16em] text-on-surface-variant">
             Your skin · Your ritual · Your Seravia
           </p>
-          <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-secondary sm:text-mono-sm">
+          <p className="font-label text-[11px] uppercase tracking-[0.16em] text-on-surface-variant">
             Quality · Care · Everyday beauty
           </p>
         </div>

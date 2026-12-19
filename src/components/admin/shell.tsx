@@ -14,6 +14,7 @@ const links = [
   { href: "/admin/returns", label: "Returns", icon: "assignment_return" },
   { href: "/admin/notifications", label: "Notifications", icon: "notifications" },
   { href: "/admin/customers", label: "Customers", icon: "group" },
+  { href: "/admin/offers", label: "Offers", icon: "campaign" },
   { href: "/admin/coupons", label: "Coupons", icon: "confirmation_number" },
   { href: "/admin/reviews", label: "Reviews", icon: "rate_review" },
   { href: "/admin/inquiries", label: "Inbox", icon: "inbox" },

@@ -215,7 +215,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           email: String(form.get("email") ?? ""),
           contact: String(form.get("phone") ?? ""),
         },
-        theme: { color: "#1B3F73" },
+        theme: { color: "#111111" },
         handler: async (payload: {
           razorpay_order_id: string;
           razorpay_payment_id: string;

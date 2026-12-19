@@ -23,7 +23,7 @@ export function Logo({
         height={height}
         priority
         className={`object-contain object-left ${
-          tone === "ivory" ? "brightness-0 invert" : ""
+          tone === "ivory" ? "brightness-0 invert" : "brightness-0"
         }`}
         style={{ height, width: "auto" }}
       />

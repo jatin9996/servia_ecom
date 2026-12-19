@@ -112,6 +112,30 @@ export type Coupon = {
   createdAt: Date;
 };
 
+export type OfferStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED" | "EXPIRED";
+export type OfferDiscountType = "PERCENT" | "FLAT";
+export type CelebrationType = "CONFETTI" | "SPARKLE" | "GLOW";
+
+export type Offer = {
+  id: string;
+  campaignId?: string;
+  title: string;
+  description: string;
+  couponCode: string | null;
+  discountType: OfferDiscountType | string;
+  discountValue: number;
+  startsAt: Date | string;
+  endsAt: Date | string | null;
+  status?: OfferStatus | string;
+  celebrationEnabled: boolean;
+  celebrationType: CelebrationType | string;
+  celebrationKey?: string | null;
+  celebrate?: boolean;
+  publishedAt?: Date | string | null;
+  createdAt?: Date | string;
+  updatedAt?: Date | string;
+};
+
 export type OrderAddress = {
   fullName: string;
   phone: string;

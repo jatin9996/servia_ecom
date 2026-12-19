@@ -19,7 +19,7 @@ export function StoreChrome({
   return (
     <>
       {minimal ? null : <Header />}
-      <main>{children}</main>
+      <main className="seravia-page-enter">{children}</main>
       {minimal ? null : <Footer />}
       <CartDrawer upsells={upsells} />
     </>

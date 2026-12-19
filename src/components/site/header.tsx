@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { CONCERNS } from "@/lib/catalog";
 import { inr } from "@/lib/pricing";
 import { Logo } from "@/components/site/logo";
+import { PromoAnnouncement } from "@/components/promo/promo-announcement";
 import { Bottle } from "@/components/product/bottle";
 import { useCart } from "@/components/cart/cart-context";
 import { useAuth } from "@/components/auth/auth-context";
@@ -65,19 +66,12 @@ export function Header() {
   }
 
   return (
-    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-lowest">
-      <div className="bg-primary px-3 py-2 text-center text-primary-on sm:px-gutter-md">
-        <p className="font-label text-[11px] leading-snug tracking-wide text-balance sm:text-label-sm">
-          <span className="sm:hidden">Free shipping above ₹499 · </span>
-          <span className="hidden sm:inline">
-            Skincare, Thoughtfully Yours. · Free shipping above ₹499 ·{" "}
-          </span>
-          Code{" "}
-          <span className="underline decoration-white/60 underline-offset-2">WELCOME10</span>
-        </p>
+    <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur-sm">
+      <div className="bg-on-surface px-3 py-2 text-center text-white sm:px-gutter-md">
+        <PromoAnnouncement />
       </div>
 
-      <div className="page flex min-h-[52px] items-center justify-between gap-2 py-2 sm:min-h-[56px] sm:gap-3 sm:py-2.5">
+      <div className="page flex min-h-[56px] items-center justify-between gap-2 py-2 sm:min-h-[64px] sm:gap-3 sm:py-3">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-3">
           <button
             type="button"
@@ -97,19 +91,19 @@ export function Header() {
           >
             <Link
               href="/shop"
-              className="font-label text-label-lg text-on-surface transition-colors duration-state-change hover:text-primary"
+              className="font-label text-label-sm uppercase tracking-[0.12em] text-on-surface transition-colors duration-state-change hover:text-on-surface-variant"
             >
               Shop
             </Link>
             <Link
               href="/#regimen"
-              className="font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+              className="font-label text-label-sm uppercase tracking-[0.12em] text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
             >
               Routine
             </Link>
             <Link
               href="/about"
-              className="hidden font-label text-label-lg text-on-surface-variant transition-colors duration-state-change hover:text-primary xl:inline-block"
+              className="hidden font-label text-label-sm uppercase tracking-[0.12em] text-on-surface-variant transition-colors duration-state-change hover:text-on-surface xl:inline-block"
             >
               About
             </Link>
@@ -133,7 +127,7 @@ export function Header() {
               onFocus={() => setSearchFocused(true)}
               onBlur={() => window.setTimeout(() => setSearchFocused(false), 180)}
               placeholder="What are you looking for?"
-              className="w-44 rounded-full border border-outline-variant bg-surface-low py-1.5 pl-3 pr-8 font-body text-label-sm text-on-surface outline-none transition-all duration-state-change placeholder:text-on-surface-variant focus:w-56 focus:border-primary focus:bg-surface-lowest"
+              className="w-44 rounded-sm border border-outline-variant bg-surface-low py-1.5 pl-3 pr-8 font-body text-label-sm text-on-surface outline-none transition-all duration-state-change placeholder:text-on-surface-variant focus:w-56 focus:border-on-surface focus:bg-surface-lowest"
               aria-label="Search products"
             />
             <button
@@ -146,7 +140,7 @@ export function Header() {
               </span>
             </button>
             {searchFocused && query.trim().length >= 2 ? (
-              <div className="absolute right-0 top-full z-40 mt-2 w-80 rounded-xl border border-outline-variant bg-surface-lowest p-2 shadow-sheet">
+              <div className="absolute right-0 top-full z-40 mt-2 w-80 border border-outline-variant bg-surface-lowest p-2 shadow-sheet">
                 {results.length === 0 ? (
                   <p className="px-3 py-3 font-body text-label-sm text-on-surface-variant">
                     No formulas found for &ldquo;{query.trim()}&rdquo;.
@@ -193,21 +187,21 @@ export function Header() {
 
           <Link
             href="/#clinical-proof"
-            className="hidden items-center gap-gutter-xs rounded-full bg-surface-low px-gutter-md py-2 text-on-surface transition-colors duration-state-change hover:bg-surface-container sm:inline-flex"
+            className="hidden items-center gap-gutter-xs px-2 py-2 text-on-surface transition-colors duration-state-change hover:text-on-surface-variant sm:inline-flex"
           >
-            <span className="material-symbols-outlined text-title-md text-primary" aria-hidden="true">
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               verified
             </span>
-            <span className="font-label text-label-sm">Clinical Data</span>
+            <span className="font-label text-label-sm uppercase tracking-[0.08em]">Clinical Data</span>
           </Link>
 
           {savedIds.length > 0 ? (
             <Link
               href="/account#saved"
-              className="hidden items-center gap-1 rounded-full border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary md:inline-flex"
+              className="hidden items-center gap-1 px-2 py-1.5 font-label text-label-sm text-on-surface hover:text-on-surface-variant md:inline-flex"
               aria-label={`${savedIds.length} saved formulas`}
             >
-              <span className="material-symbols-outlined !text-[16px] text-primary" aria-hidden="true">
+              <span className="material-symbols-outlined !text-[18px]" aria-hidden="true">
                 favorite
               </span>
               <span className="tabular-nums">{savedIds.length}</span>
@@ -216,7 +210,7 @@ export function Header() {
 
           <Link
             href={user ? "/account" : "/login"}
-            className="hidden rounded px-2.5 py-1.5 font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:bg-surface-low hover:text-primary md:inline-block"
+            className="hidden px-2 py-1.5 font-label text-label-sm uppercase tracking-[0.08em] text-on-surface-variant transition-colors duration-state-change hover:text-on-surface md:inline-block"
           >
             {user ? user.name.split(" ")[0] : "Sign in"}
           </Link>
@@ -224,29 +218,28 @@ export function Header() {
           <button
             type="button"
             onClick={() => setOpen(true)}
-            className={`inline-flex shrink-0 items-center justify-center gap-1.5 rounded bg-primary px-2.5 py-2 text-primary-on transition-all duration-state-change ease-state-change hover:bg-primary-container focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary sm:gap-gutter-sm sm:px-gutter-md sm:py-2.5 ${
-              bagPulse ? "scale-105 shadow-sheet" : "scale-100"
+            className={`relative inline-flex h-10 w-10 shrink-0 items-center justify-center text-on-surface transition-opacity duration-state-change hover:opacity-70 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary ${
+              bagPulse ? "opacity-80" : "opacity-100"
             }`}
             aria-label={`Open cart with ${count} items`}
           >
             <span
-              className={`material-symbols-outlined text-title-md transition-transform duration-state-change ${
+              className={`material-symbols-outlined text-[22px] transition-transform duration-state-change ${
                 bagPulse ? "scale-110" : "scale-100"
               }`}
               aria-hidden="true"
             >
               shopping_bag
             </span>
-            <span className="hidden font-label text-label-lg tabular-nums sm:inline">
-              Bag ({count})
+            <span className="absolute -right-0.5 -top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-on-surface px-1 font-label text-[9px] tabular-nums text-white">
+              {count}
             </span>
-            <span className="font-label text-label-sm tabular-nums sm:hidden">{count}</span>
           </button>
         </div>
       </div>
 
       {menu ? (
-        <div className="border-t border-outline-variant bg-surface-lowest px-gutter-md py-gutter-lg lg:hidden">
+        <div className="seravia-hero-rise border-t border-outline-variant bg-surface-lowest px-gutter-md py-gutter-lg lg:hidden">
           <form onSubmit={search} className="mb-4 flex gap-2">
             <input
               value={query}

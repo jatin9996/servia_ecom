@@ -43,7 +43,7 @@ export function ProductGallery({
 
   return (
     <div className="flex flex-col gap-gutter-md lg:sticky lg:top-36">
-      <div className="aspect-[4/3] overflow-hidden rounded-xl border border-outline-variant bg-surface-low">
+      <div className="aspect-[4/3] overflow-hidden bg-surface-low">
         {tab === "bottle" ? (
           <div className="grid h-full place-items-center py-6">
             <Bottle accent={accent} mark={mark} size={300} title={name} category={category} />

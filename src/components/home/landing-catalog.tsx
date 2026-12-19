@@ -83,7 +83,7 @@ export function LandingCatalog({ products }: { products: LandingProduct[] }) {
               href={`/shop/${product.slug}`}
               className="grid aspect-[3/4] w-full place-items-center overflow-hidden sm:aspect-[4/5]"
               style={{
-                background: `linear-gradient(160deg, ${product.accent}22 0%, #f4f3f8 48%, #eeedf2 100%)`,
+                background: "#F7F7F7",
               }}
             >
               <div className="transition duration-300 ease-out group-hover:scale-[1.04]">
