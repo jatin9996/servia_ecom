@@ -57,6 +57,7 @@ export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
         // Keep the last known promotions if the API is briefly unavailable.
       }
     };
+    void load();
     const timer = window.setInterval(() => {
       if (!document.hidden) void load();
     }, POLL_MS);

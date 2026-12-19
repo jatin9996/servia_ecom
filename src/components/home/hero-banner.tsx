@@ -245,7 +245,7 @@ export function HeroBanner({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
                       : "hero-banner-scrim-light"
                   }`}
                 />
-                <div className="page relative z-10 flex h-full items-start pb-16 pt-10 sm:items-center sm:pb-14 sm:pt-8 lg:pb-12">
+                <div className="page relative z-10 flex h-full items-start pb-20 pt-10 sm:items-center sm:pb-20 sm:pt-8 lg:pb-12">
                   <div
                     className={`hero-banner-copy max-w-[22rem] sm:max-w-sm lg:max-w-lg ${
                       active ? "is-active" : ""
