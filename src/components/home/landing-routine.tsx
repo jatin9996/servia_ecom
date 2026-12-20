@@ -5,6 +5,8 @@ import Link from "next/link";
 import { inr } from "@/lib/pricing";
 import { useCart, type BagItem } from "@/components/cart/cart-context";
 import { useToast } from "@/components/site/toast-context";
+import { Bottle } from "@/components/product/bottle";
+import { SectionHeading } from "@/components/home/section-heading";
 
 type RoutineStepInfo = {
   tag: string;
@@ -86,18 +88,19 @@ export function LandingRoutine({
   const savings = Math.max(0, mrpTotal - total);
 
   return (
-    <section id="regimen" className="page py-section-md">
-      <div className="rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
+    <section id="regimen" className="page scroll-mt-36 py-section-md">
+      <SectionHeading
+        kicker="AM Defense · PM Renewal"
+        title="Build your skincare routine"
+        copy="A simple morning or evening ritual with thoughtfully sequenced steps. Code WELCOME10 for 10% off."
+      />
+
+      <div className="rounded-md border border-outline-variant bg-surface-low p-4 sm:p-gutter-lg lg:p-gutter-xl">
         <div className="mb-gutter-xl flex flex-col justify-between gap-gutter-lg md:flex-row md:items-center">
-          <div className="flex flex-col gap-gutter-xs">
-            <h2 className="font-headline text-[1.45rem] leading-snug text-on-surface sm:text-[1.75rem]">
-              Build your skincare routine
-            </h2>
-            <p className="max-w-md font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-              A simple morning or evening ritual with thoughtfully sequenced
-              steps. Code WELCOME10 for 10% off.
-            </p>
-          </div>
+          <p className="max-w-md font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
+            Switch between the morning defence ritual and the evening renewal
+            ritual. Product steps and add-to-cart behaviour stay the same.
+          </p>
 
           <div className="inline-flex self-start rounded-full border border-outline-variant bg-surface-lowest p-1 md:self-auto">
             {(["am", "pm"] as const).map((tab) => {
@@ -125,21 +128,34 @@ export function LandingRoutine({
           key={mode}
           className="seravia-stagger mb-gutter-xl grid grid-cols-1 gap-gutter-lg md:grid-cols-3"
         >
-          {current.steps.map((step) => (
-            <Link
-              key={step.tag}
-              href={`/shop/${step.slug}`}
-              className="flex flex-col gap-gutter-sm border-t border-outline-variant pt-gutter-md transition-colors duration-state-change hover:border-primary"
-            >
-              <header>
-                <span className="font-mono text-mono-sm text-secondary">{step.tag}</span>
+          {current.steps.map((step) => {
+            const product = productsBySlug[step.slug];
+            return (
+              <Link
+                key={step.tag}
+                href={`/shop/${step.slug}`}
+                className="card flex h-full flex-col p-4"
+              >
+                <div className="grid aspect-[4/3] place-items-center rounded-md bg-surface-lowest">
+                  {product ? (
+                    <Bottle
+                      accent={product.accent}
+                      mark={product.mark}
+                      size={110}
+                      category={product.category}
+                    />
+                  ) : null}
+                </div>
+                <span className="mt-4 font-mono text-mono-sm text-secondary">{step.tag}</span>
                 <h3 className="mt-1 font-title text-title-lg text-on-surface underline-offset-4 hover:underline">
                   {step.name}
                 </h3>
-              </header>
-              <p className="font-body text-body-md text-on-surface-variant">{step.desc}</p>
-            </Link>
-          ))}
+                <p className="mt-2 font-body text-sm text-on-surface-variant sm:text-body-md">
+                  {step.desc}
+                </p>
+              </Link>
+            );
+          })}
         </div>
 
         <div className="flex flex-col justify-between gap-gutter-md border-t border-outline-variant pt-gutter-lg sm:flex-row sm:items-center">
@@ -157,7 +173,7 @@ export function LandingRoutine({
               bundleItems.forEach((item) => add(item, 1));
               show(`Added ${current.title} to cart`);
             }}
-            className="inline-flex items-center justify-center gap-gutter-sm rounded bg-primary px-gutter-lg py-3 font-label text-label-lg text-primary-on transition-colors duration-state-change hover:bg-primary-container"
+            className="btn"
           >
             <span className="material-symbols-outlined text-title-md" aria-hidden="true">
               shopping_bag

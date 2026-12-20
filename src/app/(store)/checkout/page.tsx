@@ -43,8 +43,8 @@ export default async function CheckoutPage() {
 
       <div className="mx-auto max-w-[1120px] px-gutter-md py-gutter-xl lg:px-page-margin">
         <div className="mb-gutter-lg">
-          <span className="font-mono text-mono-sm text-secondary">SECURE CHECKOUT</span>
-          <h1 className="mt-1 font-headline text-headline-md text-on-surface">
+          <span className="section-kicker">Secure checkout</span>
+          <h1 className="section-title">
             Delivery and payment
           </h1>
         </div>

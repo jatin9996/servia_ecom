@@ -115,6 +115,7 @@ export type Coupon = {
 export type OfferStatus = "DRAFT" | "SCHEDULED" | "PUBLISHED" | "EXPIRED";
 export type OfferDiscountType = "PERCENT" | "FLAT";
 export type CelebrationType = "CONFETTI" | "SPARKLE" | "GLOW";
+export type PopupFrequency = "SESSION" | "ONCE" | "ALWAYS";
 
 export type Offer = {
   id: string;
@@ -131,6 +132,11 @@ export type Offer = {
   celebrationType: CelebrationType | string;
   celebrationKey?: string | null;
   celebrate?: boolean;
+  popupEnabled?: boolean;
+  displayPriority?: number;
+  popupDelayMs?: number;
+  popupFrequency?: PopupFrequency | string;
+  imageUrl?: string | null;
   publishedAt?: Date | string | null;
   createdAt?: Date | string;
   updatedAt?: Date | string;

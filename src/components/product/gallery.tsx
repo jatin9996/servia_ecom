@@ -43,10 +43,15 @@ export function ProductGallery({
 
   return (
     <div className="flex flex-col gap-gutter-md lg:sticky lg:top-36">
-      <div className="aspect-[4/3] overflow-hidden bg-surface-low">
+      <div className="group relative aspect-[4/3] overflow-hidden rounded-md bg-surface-low">
         {tab === "bottle" ? (
           <div className="grid h-full place-items-center py-6">
-            <Bottle accent={accent} mark={mark} size={300} title={name} category={category} />
+            <div className="transition duration-500 ease-out group-hover:scale-[1.08]">
+              <Bottle accent={accent} mark={mark} size={300} title={name} category={category} />
+            </div>
+            <p className="absolute bottom-3 left-1/2 hidden -translate-x-1/2 font-label text-[10px] uppercase tracking-[0.14em] text-on-surface-variant sm:block">
+              Hover to zoom
+            </p>
           </div>
         ) : null}
 

@@ -28,8 +28,8 @@ export default function CartPage() {
 
   return (
     <div className="page py-gutter-xl">
-      <span className="font-mono text-mono-sm text-secondary">YOUR CART</span>
-      <h1 className="mt-2 font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+      <span className="section-kicker">Your cart</span>
+      <h1 className="section-title">
         You&apos;re one step away.
       </h1>
 
@@ -165,7 +165,7 @@ export default function CartPage() {
                 <span className="font-mono text-mono-md tabular-nums">{inr(subtotal)}</span>
               </div>
               {savings > 0 ? (
-                <div className="flex justify-between text-primary">
+                <div className="flex justify-between text-promo">
                   <span>MRP savings</span>
                   <span className="font-mono text-mono-sm tabular-nums">−{inr(savings)}</span>
                 </div>
@@ -187,7 +187,8 @@ export default function CartPage() {
               Proceed to checkout →
             </Link>
             <p className="mt-3 text-center font-label text-label-sm text-on-surface-variant">
-              Coupon codes &amp; Seravia Points apply at checkout.
+              Coupon codes such as <span className="font-semibold text-promo">WELCOME10</span> and
+              Seravia Points apply at checkout.
             </p>
           </aside>
         </div>

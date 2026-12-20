@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { LandingNewsletter } from "@/components/home/landing-newsletter";
+import { Logo } from "@/components/site/logo";
 import { BRAND } from "@/lib/brand";
+import { CATEGORIES } from "@/lib/catalog";
 
 const quickLinks = [
   { href: "/", label: "Home" },
   { href: "/shop", label: "Shop" },
+  { href: "/bundles", label: "Combo kits" },
   { href: "/about", label: "About Us" },
   { href: "/why-seravia", label: "Why Seravia" },
   { href: "/guide", label: "Skincare Guide" },
@@ -27,10 +30,10 @@ const legalLinks = [
 
 export function Footer() {
   return (
-    <footer className="mt-section-md border-t border-outline-variant bg-surface-lowest">
+    <footer className="mt-section-md border-t border-outline-variant bg-surface-low">
       <div className="page grid gap-gutter-xl py-gutter-xl md:grid-cols-2 lg:grid-cols-12">
         <div className="flex flex-col gap-3 lg:col-span-4">
-          <span className="font-title text-title-md text-primary">{BRAND.name.toUpperCase()}</span>
+          <Logo compact />
           <p className="font-label text-label-sm text-secondary">{BRAND.tagline}</p>
           <p className="max-w-sm font-body text-sm text-pretty text-on-surface-variant">
             Thoughtful skincare. Everyday confidence. Discover a considered approach to skincare
@@ -47,9 +50,27 @@ export function Footer() {
           >
             {BRAND.supportEmail}
           </a>
+          <p className="font-label text-label-sm text-on-surface-variant">{BRAND.hours}</p>
         </div>
 
         <div className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:col-span-5">
+          <div>
+            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+              Products
+            </p>
+            <ul className="mt-3 space-y-2">
+              {CATEGORIES.map((category) => (
+                <li key={category.slug}>
+                  <Link
+                    href={`/shop?category=${category.slug}`}
+                    className="font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-primary"
+                  >
+                    {category.name}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
           <div>
             <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
               Quick links
@@ -83,9 +104,7 @@ export function Footer() {
                 </li>
               ))}
             </ul>
-          </div>
-          <div>
-            <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
+            <p className="mt-6 font-mono text-[10px] uppercase tracking-[0.14em] text-secondary">
               Legal
             </p>
             <ul className="mt-3 space-y-2">
@@ -115,7 +134,7 @@ export function Footer() {
             inbox.
           </p>
           <div className="mt-3 [&_button]:w-full [&_form]:max-w-none [&_form]:flex-col">
-            <LandingNewsletter />
+            <LandingNewsletter idPrefix="footer-newsletter" />
           </div>
         </div>
       </div>

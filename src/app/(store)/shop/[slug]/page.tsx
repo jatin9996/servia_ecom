@@ -3,7 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryName, concernBySlug } from "@/lib/catalog";
 import { CATEGORY_FORM } from "@/lib/brand";
-import { getProductBySlug, listProducts, listReviewsForSlug } from "@/server/data";
+import { getProductBySlug, listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
+import { CouponHighlight } from "@/components/promo/coupon-highlight";
 import { FREE_SHIPPING_AT, inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
 import { ProductGallery } from "@/components/product/gallery";
@@ -54,10 +55,11 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [found, reviewPayload, catalog] = await Promise.all([
+  const [found, reviewPayload, catalog, offers] = await Promise.all([
     getProductBySlug(slug),
     listReviewsForSlug(slug),
     listProducts(),
+    listActiveOffers(),
   ]);
   if (!found) notFound();
 
@@ -201,9 +203,19 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 <h1 className="font-headline text-headline-lg-mobile text-balance text-on-surface lg:text-headline-lg">
                   {product.name}
                 </h1>
-                <span className="font-mono text-headline-md tabular-nums text-on-surface">
-                  {inr(product.price)}
-                </span>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-mono text-headline-md tabular-nums text-on-surface">
+                    {inr(product.price)}
+                  </span>
+                  {product.mrp > product.price ? (
+                    <>
+                      <span className="font-mono text-mono-sm text-on-surface-variant line-through">
+                        {inr(product.mrp)}
+                      </span>
+                      <span className="promo-chip">−{discountPct}%</span>
+                    </>
+                  ) : null}
+                </div>
               </div>
 
               <p className="font-body text-body-lg text-pretty text-on-surface-variant">
@@ -272,13 +284,24 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               <WishlistButton productId={product.id} label />
             </div>
 
-            <div className="rounded-lg border border-outline-variant bg-surface-low p-4">
+            <div className="rounded-md border border-outline-variant bg-surface-low p-4 shadow-card">
               <AddToBag product={toCard(product)} />
               <p className="mt-3 font-label text-label-sm text-on-surface-variant">
                 {product.price >= FREE_SHIPPING_AT
                   ? "Qualifies for free shipping across serviceable locations in India."
                   : `Free shipping on orders above ${inr(FREE_SHIPPING_AT)} · Cash on Delivery available.`}
               </p>
+              {offers[0]?.couponCode ? (
+                <p className="mt-3 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
+                  <span>{offers[0].title}</span>
+                  <CouponHighlight code={offers[0].couponCode} />
+                </p>
+              ) : (
+                <p className="mt-3 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
+                  <span>First-order offer</span>
+                  <CouponHighlight code="WELCOME10" />
+                </p>
+              )}
             </div>
 
             <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
@@ -410,7 +433,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <h2 className="mt-2 font-headline text-[1.35rem] text-on-surface sm:text-[1.55rem]">
             Common questions
           </h2>
-          <div className="mt-6 space-y-5">
+          <div className="mt-6 divide-y divide-outline-variant border-y border-outline-variant">
             {[
               {
                 q: "Is this product suitable for all skin types?",
@@ -429,10 +452,17 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 a: "Results vary depending on the product, individual skin characteristics and consistency of use. Avoid expecting guaranteed outcomes.",
               },
             ].map((item) => (
-              <div key={item.q}>
-                <h3 className="font-label text-label-lg text-on-surface">{item.q}</h3>
-                <p className="mt-1 font-body text-body-md text-on-surface-variant">{item.a}</p>
-              </div>
+              <details key={item.q} className="group py-4">
+                <summary className="cursor-pointer list-none font-label text-label-lg text-on-surface marker:content-none">
+                  <span className="flex items-center justify-between gap-3">
+                    {item.q}
+                    <span className="material-symbols-outlined text-on-surface-variant transition group-open:rotate-180" aria-hidden="true">
+                      expand_more
+                    </span>
+                  </span>
+                </summary>
+                <p className="mt-2 font-body text-body-md text-on-surface-variant">{item.a}</p>
+              </details>
             ))}
           </div>
         </div>

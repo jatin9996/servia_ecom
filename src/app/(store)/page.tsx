@@ -1,15 +1,27 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { HeroPromotions } from "@/components/home/hero-promotions";
 import { LandingCatalog, type LandingProduct } from "@/components/home/landing-catalog";
 import { LandingCategories } from "@/components/home/landing-categories";
-import { LandingRoutine } from "@/components/home/landing-routine";
+import { LandingCombos, type LandingKit } from "@/components/home/landing-combos";
 import { LandingDoctors } from "@/components/home/landing-doctors";
+import { LandingGallery } from "@/components/home/landing-gallery";
+import { LandingIngredients } from "@/components/home/landing-ingredients";
 import { LandingNewsletter } from "@/components/home/landing-newsletter";
+import { LandingPromo } from "@/components/home/landing-promo";
+import { LandingRoutine } from "@/components/home/landing-routine";
+import {
+  LandingTestimonials,
+  type LandingReview,
+} from "@/components/home/landing-testimonials";
+import { SectionHeading } from "@/components/home/section-heading";
 import { Reveal } from "@/components/site/reveal";
+import { BUNDLES } from "@/lib/bundles";
+import { toCard } from "@/lib/dto";
 import type { BagItem } from "@/components/cart/cart-context";
 import type { Product } from "@/lib/types";
-import { listActiveOffers, listProducts } from "@/server/data";
+import { listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
@@ -55,54 +67,16 @@ const differencePoints = [
   },
   {
     n: "04",
-    title: "Skincare Made Simple",
+    title: "Transparent Information",
     copy: "Clear product information and easy shopping help you make choices with confidence.",
   },
 ] as const;
 
-const trustPoints = [
-  {
-    icon: "lock",
-    title: "Secure Payments",
-    copy: "Shop with confidence through secure payment options.",
-  },
-  {
-    icon: "local_shipping",
-    title: "Convenient Delivery",
-    copy: "Get your skincare essentials delivered to your doorstep.",
-  },
-  {
-    icon: "shopping_bag",
-    title: "Easy Ordering",
-    copy: "A smooth and convenient online shopping experience.",
-  },
-  {
-    icon: "support_agent",
-    title: "Customer Support",
-    copy: "We're here to help with your questions and concerns.",
-  },
-] as const;
-
 function toLanding(product: Product): LandingProduct {
-  const topActive = product.ingredients[0];
   return {
-    productId: product.id,
-    slug: product.slug,
-    name: product.name,
-    concernLine: product.concernLine,
-    price: product.price,
-    mrp: product.mrp,
-    accent: product.accent,
-    mark: product.mark,
-    size: product.size,
-    stock: product.stock,
-    category: product.category,
+    ...toCard(product),
     description: product.description,
-    whenToUse: product.whenToUse,
     concerns: product.concerns,
-    activeLabel: topActive
-      ? `${topActive.concentration} ${topActive.name}`.toUpperCase()
-      : product.mark,
   };
 }
 
@@ -122,13 +96,44 @@ function toBagBase(product: Product): Omit<BagItem, "qty"> {
   };
 }
 
+async function homepageReviews(products: Product[]): Promise<LandingReview[]> {
+  const rated = products.filter((product) => product.ratingCount > 0).slice(0, 6);
+  const batches = await Promise.all(
+    rated.map(async (product) => {
+      const payload = await listReviewsForSlug(product.slug);
+      return payload.reviews.slice(0, 1).map((review) => ({
+        id: review.id,
+        author: review.author,
+        rating: review.rating,
+        title: review.title,
+        body: review.body,
+        productName: product.name,
+        productSlug: product.slug,
+        verified: review.verified,
+      }));
+    }),
+  );
+  return batches.flat();
+}
+
 export default async function HomePage() {
   const [products, offers] = await Promise.all([listProducts(), listActiveOffers()]);
+  const reviews = await homepageReviews(products);
 
   const landingProducts = products.map(toLanding);
   const productsBySlug = Object.fromEntries(
     products.map((product) => [product.slug, toBagBase(product)]),
   );
+  const cardsBySlug = new Map(products.map((product) => [product.slug, toCard(product)]));
+  const kits: LandingKit[] = BUNDLES.map((bundle) => ({
+    slug: bundle.slug,
+    name: bundle.name,
+    tagline: bundle.tagline,
+    whenToUse: bundle.whenToUse,
+    products: bundle.productSlugs
+      .map((slug) => cardsBySlug.get(slug))
+      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
+  })).filter((kit) => kit.products.length > 0);
 
   const orgLd = {
     "@context": "https://schema.org",
@@ -167,7 +172,7 @@ export default async function HomePage() {
       <div className="border-y border-outline-variant bg-surface-lowest">
         <div className="page flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
           <p className="font-label text-[11px] uppercase tracking-[0.16em] text-on-surface-variant">
-            Your skin · Your ritual · Your Seravia
+            Named actives · Clear guidance · Everyday wear
           </p>
           <p className="font-label text-[11px] uppercase tracking-[0.16em] text-on-surface-variant">
             Quality · Care · Everyday beauty
@@ -175,166 +180,29 @@ export default async function HomePage() {
         </div>
       </div>
 
-      <section id="brand" className="page py-section-md">
-        <Reveal>
-          <div className="mx-auto max-w-2xl text-center">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-              Seravia Lifesciences
-            </p>
-            <h2 className="mt-2 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-              More than skincare. A commitment to your skin.
-            </h2>
-            <p className="mt-4 font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-              At Seravia Lifesciences, we believe skincare should be more than a
-              daily routine. It should be an experience built around
-              understanding your skin and choosing products with care.
-            </p>
-            <p className="mt-3 font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-              Our approach brings together thoughtful product selection,
-              quality-focused standards and a passion for helping people feel
-              confident in their skin. Because beautiful skincare begins with
-              making informed choices.
-            </p>
-          </div>
-        </Reveal>
-      </section>
-
       <LandingCategories />
       <LandingCatalog products={landingProducts} />
+      <LandingCombos kits={kits} />
 
-      <section id="difference" className="border-y border-outline-variant bg-surface-low">
-        <div className="page py-section-md">
-          <Reveal>
-            <div className="mb-8 max-w-2xl">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-                Why choose Seravia
-              </p>
-              <h2 className="mt-1.5 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-                The Seravia difference.
-              </h2>
-              <p className="mt-2 max-w-xl font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                We believe confidence comes from knowing what you choose for
-                your skin. Every part of the Seravia experience is guided by our
-                commitment to thoughtful skincare and customer trust.
-              </p>
-            </div>
-          </Reveal>
-          <Reveal delayMs={60}>
-            <div className="seravia-stagger grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-              {differencePoints.map((point) => (
-                <article key={point.n} className="flex flex-col gap-2 border-t border-outline-variant pt-4">
-                  <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">
-                    {point.n}
-                  </span>
-                  <h3 className="font-title text-[1.05rem] text-on-surface sm:text-title-lg">
-                    {point.title}
-                  </h3>
-                  <p className="font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                    {point.copy}
-                  </p>
-                </article>
-              ))}
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <section id="philosophy" className="page py-section-md">
+      <section id="difference" className="page py-section-md">
         <Reveal>
-          <div className="grid grid-cols-1 items-end gap-gutter-xl lg:grid-cols-12">
-            <div className="lg:col-span-7">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-                Our philosophy
-              </p>
-              <h2 className="mt-1.5 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-                Good skincare begins with understanding.
-              </h2>
-              <p className="mt-4 max-w-xl font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                Every skin journey is different. Your routine should reflect your
-                skin&apos;s individual needs, lifestyle and preferences.
-              </p>
-              <p className="mt-3 max-w-xl font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                At Seravia Lifesciences, we believe in making skincare more
-                approachable through thoughtful choices, meaningful product
-                experiences and a commitment to customer awareness. No
-                unnecessary complexity. Just a more considered approach to
-                everyday skincare.
-              </p>
-            </div>
-            <div className="lg:col-span-5 lg:pb-1">
-              <Link
-                href="/about"
-                className="inline-flex items-center justify-center rounded bg-primary px-5 py-2.5 font-label text-label-sm text-primary-on transition-colors duration-state-change hover:bg-primary-container sm:text-label-lg"
-              >
-                Discover our story
-              </Link>
-            </div>
-          </div>
-        </Reveal>
-      </section>
-
-      <section id="everyday" className="border-y border-outline-variant bg-surface-low">
-        <div className="page py-section-md">
-          <Reveal>
-            <div className="mb-8 max-w-2xl">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-                Skincare for every day
-              </p>
-              <h2 className="mt-1.5 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-                Make every day a good skin day.
-              </h2>
-              <p className="mt-2 max-w-xl font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                From your first morning cleanse to your evening skincare ritual,
-                the little moments of care can make a difference in how you feel.
-                Discover products that fit naturally into your routine and make
-                looking after your skin something to look forward to.
-              </p>
-              <Link
-                href="#regimen"
-                className="mt-5 inline-flex items-center font-label text-label-lg text-primary underline underline-offset-4 hover:text-primary-container"
-              >
-                Build your skincare routine →
-              </Link>
-            </div>
-          </Reveal>
-        </div>
-      </section>
-
-      <Reveal>
-        <LandingRoutine productsBySlug={productsBySlug} />
-      </Reveal>
-      <Reveal delayMs={80}>
-        <LandingDoctors />
-      </Reveal>
-
-      <section id="trust" className="page py-section-md">
-        <Reveal>
-          <div className="mb-8 max-w-2xl">
-            <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-              Shopping with Seravia
-            </p>
-            <h2 className="mt-1.5 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-              A better way to shop skincare.
-            </h2>
-          </div>
+          <SectionHeading
+            kicker="Why choose Seravia"
+            title="The Seravia difference."
+            copy="We believe confidence comes from knowing what you choose for your skin. Every part of the Seravia experience is guided by thoughtful skincare and customer trust."
+          />
         </Reveal>
         <Reveal delayMs={60}>
-          <div className="seravia-stagger grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-            {trustPoints.map((point) => (
-              <article
-                key={point.title}
-                className="flex flex-col gap-2 border-t border-outline-variant pt-4"
-              >
-                <span
-                  className="material-symbols-outlined text-[1.35rem] text-secondary"
-                  aria-hidden="true"
-                >
-                  {point.icon}
+          <div className="seravia-stagger grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            {differencePoints.map((point) => (
+              <article key={point.n} className="card p-5">
+                <span className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary">
+                  {point.n}
                 </span>
-                <h3 className="font-title text-[1.05rem] text-on-surface sm:text-title-lg">
+                <h3 className="mt-3 font-title text-[1.05rem] text-on-surface sm:text-title-lg">
                   {point.title}
                 </h3>
-                <p className="font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
+                <p className="mt-2 font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
                   {point.copy}
                 </p>
               </article>
@@ -343,45 +211,72 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      <section id="newsletter" className="border-y border-outline-variant bg-surface-low">
+      <LandingIngredients products={products} />
+
+      <Reveal>
+        <LandingRoutine productsBySlug={productsBySlug} />
+      </Reveal>
+
+      <section id="philosophy" className="border-y border-outline-variant bg-surface-low">
         <div className="page py-section-md">
           <Reveal>
-            <div className="max-w-2xl">
-              <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-secondary sm:text-mono-sm">
-                Stay in touch
-              </p>
-              <h2 className="mt-1.5 font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-                A little more care in your inbox.
-              </h2>
-              <p className="mt-2 font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-                Be the first to discover new launches, skincare insights, product
-                updates and exclusive offers from Seravia Lifesciences.
-              </p>
-              <LandingNewsletter />
+            <div className="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
+              <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface-container lg:col-span-5 lg:aspect-[4/4.6]">
+                <Image
+                  src="/stitch/storefront/image_7.png"
+                  alt="Seravia brand philosophy"
+                  fill
+                  sizes="(min-width: 1024px) 40vw, 100vw"
+                  className="object-cover object-[center_18%]"
+                />
+              </div>
+              <div className="lg:col-span-7 lg:pl-6">
+                <p className="section-kicker">Our philosophy</p>
+                <h2 className="section-title">Good skincare begins with understanding.</h2>
+                <p className="section-copy">
+                  Every skin journey is different. Your routine should reflect your
+                  skin&apos;s individual needs, lifestyle and preferences.
+                </p>
+                <p className="section-copy">
+                  At Seravia Lifesciences, we believe in making skincare more
+                  approachable through thoughtful choices, meaningful product
+                  experiences and a commitment to customer awareness. No
+                  unnecessary complexity. Just a more considered approach to
+                  everyday skincare.
+                </p>
+                <Link href="/about" className="btn mt-6">
+                  Discover our story
+                </Link>
+              </div>
             </div>
           </Reveal>
         </div>
       </section>
 
-      <section id="start" className="page py-section-md">
-        <Reveal>
-          <div className="mx-auto flex max-w-2xl flex-col items-center text-center">
-            <h2 className="font-headline text-[1.5rem] leading-snug text-balance text-on-surface sm:text-[1.85rem] lg:text-[2rem]">
-              Your skincare journey starts here.
-            </h2>
-            <p className="mt-3 font-body text-sm text-pretty text-on-surface-variant sm:text-body-md">
-              Discover a more thoughtful approach to everyday skincare. Find the
-              products that complement your routine and make every step of
-              self-care count.
-            </p>
-            <Link
-              href="/shop"
-              className="mt-6 inline-flex items-center justify-center rounded bg-primary px-6 py-3 font-label text-label-sm text-primary-on transition-colors duration-state-change hover:bg-primary-container sm:text-label-lg"
-            >
-              Shop the collection
-            </Link>
-          </div>
-        </Reveal>
+      <Reveal delayMs={80}>
+        <LandingDoctors />
+      </Reveal>
+
+      <LandingTestimonials reviews={reviews} />
+      <LandingPromo />
+      <LandingGallery />
+
+      <section id="newsletter" className="border-y border-outline-variant bg-surface-low">
+        <div className="page py-section-md">
+          <Reveal>
+            <div className="mx-auto max-w-2xl text-center">
+              <p className="section-kicker">Stay in touch</p>
+              <h2 className="section-title">A little more care in your inbox.</h2>
+              <p className="section-copy mx-auto">
+                Be the first to discover new launches, skincare insights, product
+                updates and exclusive offers from Seravia Lifesciences.
+              </p>
+              <div className="mt-2 flex justify-center">
+                <LandingNewsletter idPrefix="home-newsletter" />
+              </div>
+            </div>
+          </Reveal>
+        </div>
       </section>
     </>
   );

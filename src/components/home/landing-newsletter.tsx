@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 
-export function LandingNewsletter() {
+export function LandingNewsletter({ idPrefix = "newsletter" }: { idPrefix?: string }) {
   const [message, setMessage] = useState("");
   const [isError, setIsError] = useState(false);
   const [pending, setPending] = useState(false);
@@ -41,11 +41,11 @@ export function LandingNewsletter() {
       onSubmit={onSubmit}
       className="mt-6 flex w-full max-w-xl flex-col gap-3 sm:flex-row sm:items-stretch"
     >
-      <label className="sr-only" htmlFor="newsletter-email">
+      <label className="sr-only" htmlFor={`${idPrefix}-email`}>
         Email address
       </label>
       <input
-        id="newsletter-email"
+        id={`${idPrefix}-email`}
         name="email"
         type="email"
         required
@@ -56,15 +56,16 @@ export function LandingNewsletter() {
       <button
         type="submit"
         disabled={pending}
-        className="inline-flex shrink-0 items-center justify-center rounded bg-primary px-5 py-2.5 font-label text-label-sm text-primary-on transition-colors duration-state-change hover:bg-primary-container disabled:opacity-70 sm:text-label-lg"
+        className="btn shrink-0 disabled:opacity-70"
       >
-        {pending ? "Joining…" : "Join the Seravia community"}
+        {pending ? "Joining…" : "Subscribe"}
       </button>
       {message ? (
         <p
           className={`font-label text-label-sm sm:basis-full ${
             isError ? "text-error" : "text-success"
           }`}
+          role="status"
         >
           {message}
         </p>

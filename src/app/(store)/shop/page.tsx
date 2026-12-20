@@ -55,13 +55,13 @@ export default async function ShopPage({
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
       <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-8">
         <div className="flex flex-col gap-1">
-          <span className="font-mono text-mono-sm text-secondary">SHOP</span>
+          <span className="section-kicker">Shop</span>
           <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
             <div>
-              <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+              <h1 className="section-title">
                 Discover skincare that fits your everyday.
               </h1>
-              <p className="mt-2 max-w-xl font-body text-body-md text-on-surface-variant">
+              <p className="section-copy">
                 Explore our collection of skincare essentials and find products that complement your
                 personal routine. Every skincare journey begins with understanding what your skin
                 needs.
@@ -113,7 +113,11 @@ export default async function ShopPage({
         </div>
       </section>
 
-      <div className="grid gap-4 rounded-lg border border-outline-variant bg-surface-lowest p-4 lg:grid-cols-[1fr_auto] lg:items-center">
+      <details className="rounded-md border border-outline-variant bg-surface-lowest p-4 lg:open" open>
+        <summary className="cursor-pointer font-label text-label-lg text-on-surface lg:hidden">
+          Filter and sort
+        </summary>
+        <div className="mt-4 grid gap-4 lg:mt-0 lg:grid-cols-[1fr_auto] lg:items-center">
         <div className="space-y-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
@@ -192,7 +196,8 @@ export default async function ShopPage({
             </Link>
           ))}
         </div>
-      </div>
+        </div>
+      </details>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap items-center gap-2">

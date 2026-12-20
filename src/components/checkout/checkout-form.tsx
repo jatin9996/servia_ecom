@@ -517,11 +517,11 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                   onClick={() => void applyCoupon(promo.code)}
                   className={`rounded-full border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
                     coupon?.code === promo.code
-                      ? "border-primary bg-primary font-medium text-primary-on"
-                      : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
+                      ? "border-promo bg-promo font-medium text-white"
+                      : "border-promo/30 bg-promo/10 text-promo hover:border-promo"
                   }`}
                 >
-                  {promo.code} · <span className="opacity-75">{promo.label}</span>
+                  {promo.code} · <span className="opacity-80">{promo.label}</span>
                 </button>
               ))}
             </div>
@@ -566,7 +566,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               <dd
                 className={
                   priced.discount
-                    ? "font-mono text-mono-md tabular-nums text-primary"
+                    ? "font-mono text-mono-md tabular-nums text-promo"
                     : "text-on-surface-variant"
                 }
               >

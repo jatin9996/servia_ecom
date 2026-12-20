@@ -16,6 +16,7 @@ function toLocalInput(value?: Date | string | null) {
 function payloadFromForm(form: FormData) {
   const endsAt = String(form.get("endsAt") || "");
   const couponCode = String(form.get("couponCode") || "").trim();
+  const imageUrl = String(form.get("imageUrl") || "").trim();
   return {
     title: String(form.get("title") || "").trim(),
     description: String(form.get("description") || "").trim(),
@@ -27,7 +28,63 @@ function payloadFromForm(form: FormData) {
     status: String(form.get("status") || "DRAFT"),
     celebrationEnabled: form.get("celebrationEnabled") === "on",
     celebrationType: String(form.get("celebrationType") || "CONFETTI"),
+    popupEnabled: form.get("popupEnabled") === "on",
+    displayPriority: Number(form.get("displayPriority") || 0),
+    popupDelayMs: Number(form.get("popupDelayMs") || 3000),
+    popupFrequency: String(form.get("popupFrequency") || "SESSION"),
+    imageUrl: imageUrl || undefined,
   };
+}
+
+function PopupFields({ offer }: { offer?: Offer }) {
+  return (
+    <>
+      <input
+        name="imageUrl"
+        placeholder="Promotional image URL (optional)"
+        className="field sm:col-span-2"
+        defaultValue={offer?.imageUrl ?? ""}
+      />
+      <input
+        name="displayPriority"
+        type="number"
+        min={0}
+        max={100}
+        defaultValue={offer?.displayPriority ?? 0}
+        placeholder="Display priority"
+        className="field"
+        aria-label="Display priority"
+      />
+      <input
+        name="popupDelayMs"
+        type="number"
+        min={0}
+        max={15000}
+        step={500}
+        defaultValue={offer?.popupDelayMs ?? 3000}
+        placeholder="Popup delay (ms)"
+        className="field"
+        aria-label="Popup delay in milliseconds"
+      />
+      <select
+        name="popupFrequency"
+        className="field"
+        defaultValue={String(offer?.popupFrequency ?? "SESSION")}
+      >
+        <option value="SESSION">Show once per session</option>
+        <option value="ONCE">Show once per browser</option>
+        <option value="ALWAYS">Show until closed this session</option>
+      </select>
+      <label className="flex items-center gap-2 font-label text-label-sm text-on-surface">
+        <input
+          name="popupEnabled"
+          type="checkbox"
+          defaultChecked={offer ? offer.popupEnabled !== false : true}
+        />
+        Enable promotional popup
+      </label>
+    </>
+  );
 }
 
 export function OfferForm() {
@@ -90,8 +147,9 @@ export function OfferForm() {
       </select>
       <label className="flex items-center gap-2 font-label text-label-sm text-on-surface">
         <input name="celebrationEnabled" type="checkbox" defaultChecked />
-        Celebration animation
+        Celebration after coupon copy
       </label>
+      <PopupFields />
       <button className="btn">Save offer</button>
       {error ? (
         <p className="font-body text-body-md text-error sm:col-span-2 lg:col-span-4">{error}</p>
@@ -115,6 +173,7 @@ export function OfferEditor({ offer }: { offer: Offer }) {
         ...body,
         couponCode: body.couponCode ?? null,
         endsAt: body.endsAt ?? null,
+        imageUrl: body.imageUrl ?? null,
       }),
     });
     const data = (await response.json()) as { error?: string };
@@ -225,8 +284,9 @@ export function OfferEditor({ offer }: { offer: Offer }) {
               type="checkbox"
               defaultChecked={offer.celebrationEnabled}
             />
-            Celebration animation
+            Celebration after coupon copy
           </label>
+          <PopupFields offer={offer} />
           <button className="btn">Update offer</button>
           {error ? <p className="font-body text-body-md text-error sm:col-span-2">{error}</p> : null}
         </form>

@@ -56,14 +56,14 @@ export const CouponHighlight = memo(function CouponHighlight({
         }}
         aria-label={`Copy coupon code ${code}`}
       >
-        {copied ? "Copied" : "Copy"}
+        {copied ? "Copied!" : "Copy"}
       </button>
       <span
         className={`coupon-highlight-feedback ${copied ? "is-visible" : ""}`}
         role="status"
         aria-live="polite"
       >
-        Copied Successfully!
+        Copied!
       </span>
     </span>
   );

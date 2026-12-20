@@ -25,7 +25,7 @@ export function Logo({
         className={`object-contain object-left ${
           tone === "ivory" ? "brightness-0 invert" : "brightness-0"
         }`}
-        style={{ height, width: "auto" }}
+        style={{ height, width: Math.round(height * 0.92) }}
       />
     </Link>
   );

@@ -26,15 +26,15 @@ export default async function BundlesPage() {
 
   return (
     <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <section className="rounded-xl border border-outline-variant bg-surface-low p-gutter-xl">
-        <span className="font-mono text-mono-sm text-secondary">CURATED KITS</span>
+      <section className="rounded-md border border-outline-variant bg-surface-low p-gutter-xl">
+        <span className="section-kicker">Exclusive combos</span>
         <div className="mt-2 flex flex-wrap items-end justify-between gap-4">
           <div>
-            <h1 className="font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+            <h1 className="section-title">
               Routine kits &amp; combos
             </h1>
-            <p className="mt-3 max-w-2xl font-body text-body-md text-on-surface-variant">
-              Compatible formulas paired by our founding dermatologist so you never have to guess
+            <p className="section-copy">
+              Compatible formulas paired so you never have to guess
               which active goes with what.
             </p>
           </div>
