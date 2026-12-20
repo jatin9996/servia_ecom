@@ -1,9 +1,8 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { celebrationMouth } from "@/lib/offer-popup";
 
-type Kind = "rect" | "ribbon" | "streamer" | "star" | "paper" | "sparkle";
+type Kind = "rect" | "foil" | "ribbon" | "streamer" | "star" | "paper" | "sparkle";
 
 type Particle = {
   kind: Kind;
@@ -22,6 +21,7 @@ type Particle = {
   life: number;
   curl: number;
   spin: number;
+  wobble: number;
 };
 
 const COLORS = [
@@ -33,7 +33,7 @@ const COLORS = [
   { fill: "#E0B33A", shine: "#FFF1B0" },
 ];
 
-const KINDS: Kind[] = ["rect", "ribbon", "streamer", "star", "paper", "sparkle"];
+const KINDS: Kind[] = ["rect", "foil", "ribbon", "streamer", "star", "paper", "sparkle"];
 
 function starPath(ctx: CanvasRenderingContext2D, size: number) {
   ctx.beginPath();
@@ -51,34 +51,44 @@ function spawnParticles(
   originX: number,
   originY: number,
   speedBoost: number,
+  spread: number,
 ): Particle[] {
   return Array.from({ length: count }, (_, index) => {
     const palette = COLORS[index % COLORS.length];
     const kind = KINDS[index % KINDS.length];
-    const angle = -Math.PI * 0.98 + Math.random() * Math.PI * 0.92;
-    const speed = speedBoost + Math.random() * 14.8;
+    const angle = -Math.PI + Math.random() * Math.PI * spread;
+    const speed = speedBoost + Math.random() * 16.4;
+    const foil = kind === "foil";
     return {
       kind,
-      x: originX + (Math.random() - 0.5) * 16,
-      y: originY + (Math.random() - 0.5) * 10,
-      vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 4.2,
-      w: kind === "ribbon" || kind === "streamer" ? 5 + Math.random() * 4 : 8 + Math.random() * 11,
+      x: originX + (Math.random() - 0.5) * 28,
+      y: originY + (Math.random() - 0.5) * 16,
+      vx: Math.cos(angle) * speed * (0.72 + Math.random() * 0.7),
+      vy: Math.sin(angle) * speed - 5.4 - Math.random() * 3.2,
+      w:
+        kind === "ribbon" || kind === "streamer"
+          ? 4.5 + Math.random() * 4
+          : kind === "sparkle"
+            ? 5 + Math.random() * 6
+            : 7 + Math.random() * (foil ? 12 : 11),
       h:
         kind === "ribbon"
-          ? 24 + Math.random() * 22
+          ? 22 + Math.random() * 24
           : kind === "streamer"
-            ? 30 + Math.random() * 26
-            : 6 + Math.random() * 10,
+            ? 32 + Math.random() * 28
+            : kind === "sparkle"
+              ? 5 + Math.random() * 6
+              : 6 + Math.random() * 10,
       rot: Math.random() * Math.PI,
-      vr: (Math.random() - 0.5) * 0.3,
-      color: palette.fill,
-      shine: palette.shine,
-      gravity: 0.12 + Math.random() * 0.09,
-      drag: 0.984 + Math.random() * 0.01,
+      vr: (Math.random() - 0.5) * 0.34,
+      color: foil ? "#E0B33A" : palette.fill,
+      shine: foil ? "#FFF6C8" : palette.shine,
+      gravity: 0.11 + Math.random() * 0.1,
+      drag: 0.982 + Math.random() * 0.012,
       life: 1,
-      curl: 0.8 + Math.random() * 1.8,
+      curl: 0.7 + Math.random() * 2.1,
       spin: Math.random() * Math.PI,
+      wobble: Math.random() * Math.PI * 2,
     };
   });
 }
@@ -110,13 +120,14 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
     };
     resize();
 
-    const mouth = celebrationMouth(width, height);
-    const primaryCount = width < 640 ? 130 : 210;
-    const particles = spawnParticles(primaryCount, mouth.x, mouth.y, 8.4);
+    const origin = () => ({ x: width * 0.5, y: height * 0.38 });
+    const mobile = width < 640;
+    const start = origin();
+    const particles = spawnParticles(mobile ? 118 : 196, start.x, start.y, 9.2, 1.92);
     let secondary = false;
 
     const started = performance.now();
-    const burstAt = 400;
+    const burstAt = 40;
     const duration = 3450;
     let frame = 0;
 
@@ -125,20 +136,20 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
       context.save();
       context.translate(particle.x, particle.y);
       context.rotate(particle.rot);
-      context.scale(Math.max(0.18, flip), 1);
+      context.scale(Math.max(0.16, flip), 1);
       context.globalAlpha = Math.max(0, particle.life);
 
       if (particle.kind === "sparkle") {
         context.beginPath();
-        context.arc(0, 0, particle.w * 0.28, 0, Math.PI * 2);
+        context.arc(0, 0, particle.w * 0.26, 0, Math.PI * 2);
         context.fillStyle = particle.shine;
         context.fill();
-        context.globalAlpha *= 0.75;
+        context.globalAlpha *= 0.8;
         context.fillStyle = particle.color;
-        context.fillRect(-0.7, -particle.w * 0.7, 1.4, particle.w * 1.4);
-        context.fillRect(-particle.w * 0.7, -0.7, particle.w * 1.4, 1.4);
+        context.fillRect(-0.7, -particle.w * 0.72, 1.4, particle.w * 1.44);
+        context.fillRect(-particle.w * 0.72, -0.7, particle.w * 1.44, 1.4);
       } else if (particle.kind === "star") {
-        starPath(context, particle.w * 0.72);
+        starPath(context, particle.w * 0.74);
         context.fillStyle = particle.color;
         context.fill();
         context.strokeStyle = particle.shine;
@@ -147,9 +158,14 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
       } else if (particle.kind === "streamer") {
         context.beginPath();
         context.moveTo(0, -particle.h / 2);
-        context.quadraticCurveTo(particle.curl * 9, 0, 0, particle.h / 2);
+        context.quadraticCurveTo(
+          Math.sin(particle.wobble) * particle.curl * 10,
+          0,
+          0,
+          particle.h / 2,
+        );
         context.strokeStyle = particle.color;
-        context.lineWidth = 2.4;
+        context.lineWidth = 2.5;
         context.stroke();
         context.strokeStyle = particle.shine;
         context.lineWidth = 0.9;
@@ -159,6 +175,19 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
         gradient.addColorStop(0, particle.color);
         gradient.addColorStop(0.5, particle.shine);
         gradient.addColorStop(1, particle.color);
+        context.fillStyle = gradient;
+        context.beginPath();
+        context.moveTo(-particle.w / 2, -particle.h / 2);
+        context.quadraticCurveTo(particle.curl * 4, 0, -particle.w / 2, particle.h / 2);
+        context.lineTo(particle.w / 2, particle.h / 2);
+        context.quadraticCurveTo(-particle.curl * 4, 0, particle.w / 2, -particle.h / 2);
+        context.closePath();
+        context.fill();
+      } else if (particle.kind === "foil") {
+        const gradient = context.createLinearGradient(-particle.w, -particle.h, particle.w, particle.h);
+        gradient.addColorStop(0, particle.color);
+        gradient.addColorStop(0.45, particle.shine);
+        gradient.addColorStop(1, "#C8961A");
         context.fillStyle = gradient;
         context.fillRect(-particle.w / 2, -particle.h / 2, particle.w, particle.h);
       } else {
@@ -176,9 +205,11 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
       context.clearRect(0, 0, width, height);
 
       if (elapsed >= burstAt) {
-        if (!secondary && elapsed >= 560) {
-          const nextMouth = celebrationMouth(width, height);
-          particles.push(...spawnParticles(width < 640 ? 48 : 72, nextMouth.x, nextMouth.y, 6.2));
+        if (!secondary && elapsed >= 380) {
+          const next = origin();
+          particles.push(
+            ...spawnParticles(mobile ? 42 : 68, next.x, next.y, 6.6, 1.85),
+          );
           secondary = true;
         }
         const fadeStart = duration - 900;
@@ -188,7 +219,8 @@ export function ConfettiCelebration({ active }: { active: boolean }) {
           particle.vx *= particle.drag;
           particle.vy = particle.vy * particle.drag + particle.gravity;
           particle.rot += particle.vr;
-          particle.spin += particle.vr * 1.4;
+          particle.spin += particle.vr * 1.45;
+          particle.wobble += 0.12;
           particle.life = elapsed > fadeStart ? Math.max(0, 1 - (elapsed - fadeStart) / 900) : 1;
           drawParticle(particle);
         }

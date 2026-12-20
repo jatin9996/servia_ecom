@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import { CouponSuccessMessage } from "@/components/promo/coupon-success-message";
 import { copyText } from "@/lib/clipboard";
 
 export function CouponCopyButton({
@@ -13,17 +14,11 @@ export function CouponCopyButton({
   onFailed: () => void;
 }) {
   const [status, setStatus] = useState<"idle" | "copied" | "error">("idle");
+  const copiedRef = useRef(false);
   const busyRef = useRef(false);
-  const timerRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    return () => {
-      if (timerRef.current) window.clearTimeout(timerRef.current);
-    };
-  }, []);
 
   const copy = useCallback(async () => {
-    if (busyRef.current) return;
+    if (busyRef.current || copiedRef.current) return;
     busyRef.current = true;
     const copied = await copyText(code);
     if (!copied) {
@@ -32,14 +27,16 @@ export function CouponCopyButton({
       busyRef.current = false;
       return;
     }
+    copiedRef.current = true;
     setStatus("copied");
     onCopied();
-    if (timerRef.current) window.clearTimeout(timerRef.current);
-    timerRef.current = window.setTimeout(() => {
-      setStatus("idle");
-      busyRef.current = false;
-    }, 2200);
+    busyRef.current = false;
   }, [code, onCopied, onFailed]);
+
+  useEffect(() => {
+    copiedRef.current = false;
+    setStatus("idle");
+  }, [code]);
 
   return (
     <div className="offer-copy-block">
@@ -47,7 +44,7 @@ export function CouponCopyButton({
         type="button"
         className={`offer-copy-button ${status === "copied" ? "is-copied" : ""}`}
         onClick={() => void copy()}
-        aria-label={`Copy coupon code ${code}`}
+        aria-label={status === "copied" ? `Coupon code ${code} copied` : `Copy coupon code ${code}`}
       >
         {status === "copied" ? (
           <>
@@ -60,18 +57,7 @@ export function CouponCopyButton({
           "COPY COUPON CODE"
         )}
       </button>
-      <p
-        className={`offer-copy-feedback ${status !== "idle" ? "is-visible" : ""} ${
-          status === "error" ? "is-error" : ""
-        }`}
-        role="status"
-      >
-        {status === "copied"
-          ? "Coupon copied successfully!"
-          : status === "error"
-            ? "Could not copy the coupon. Please copy the code manually."
-            : ""}
-      </p>
+      <CouponSuccessMessage status={status} />
     </div>
   );
 }

@@ -121,6 +121,7 @@ export type Offer = {
   id: string;
   campaignId?: string;
   title: string;
+  subtitle?: string | null;
   description: string;
   couponCode: string | null;
   discountType: OfferDiscountType | string;

@@ -16,7 +16,7 @@ export default async function OffersPage() {
           Offers & promotions
         </h1>
         <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Publish homepage campaigns, coupon highlights, popup display, and celebration settings.
+          Publish homepage campaigns, hero popup display, coupon highlights, and celebration settings.
         </p>
       </div>
       <OfferForm />
@@ -52,7 +52,7 @@ export default async function OffersPage() {
                   {offer.celebrationEnabled
                     ? ` · ${offer.celebrationType} celebration`
                     : " · celebration off"}
-                  {offer.popupEnabled === false ? " · popup off" : " · popup on"}
+                  {offer.popupEnabled === false ? " · hero popup off" : " · hero popup on"}
                   {` · priority ${offer.displayPriority ?? 0}`}
                   {` · ${offer.popupFrequency ?? "SESSION"}`}
                 </p>

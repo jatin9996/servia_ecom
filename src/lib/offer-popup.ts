@@ -65,10 +65,9 @@ export function formatOfferValue(offer: Offer) {
   return `Get ${offer.discountValue}% OFF`;
 }
 
-export function celebrationMouth(width: number, height: number) {
-  const mobile = width < 640;
-  return {
-    x: mobile ? width * 0.42 : width * 0.58,
-    y: mobile ? height * 0.46 : height * 0.5,
-  };
+export function formatOfferDiscount(offer: Offer) {
+  if (String(offer.discountType) === "FLAT") {
+    return { amount: `₹${offer.discountValue}`, suffix: "OFF" };
+  }
+  return { amount: `${offer.discountValue}%`, suffix: "OFF" };
 }

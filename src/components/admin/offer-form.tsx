@@ -17,8 +17,10 @@ function payloadFromForm(form: FormData) {
   const endsAt = String(form.get("endsAt") || "");
   const couponCode = String(form.get("couponCode") || "").trim();
   const imageUrl = String(form.get("imageUrl") || "").trim();
+  const subtitle = String(form.get("subtitle") || "").trim();
   return {
     title: String(form.get("title") || "").trim(),
+    subtitle: subtitle || undefined,
     description: String(form.get("description") || "").trim(),
     couponCode: couponCode || undefined,
     discountType: String(form.get("discountType") || "PERCENT"),
@@ -39,6 +41,12 @@ function payloadFromForm(form: FormData) {
 function PopupFields({ offer }: { offer?: Offer }) {
   return (
     <>
+      <input
+        name="subtitle"
+        placeholder="Offer subtitle"
+        className="field sm:col-span-2"
+        defaultValue={offer?.subtitle ?? ""}
+      />
       <input
         name="imageUrl"
         placeholder="Promotional image URL (optional)"
@@ -81,7 +89,7 @@ function PopupFields({ offer }: { offer?: Offer }) {
           type="checkbox"
           defaultChecked={offer ? offer.popupEnabled !== false : true}
         />
-        Enable promotional popup
+        Enable hero popup
       </label>
     </>
   );
@@ -173,6 +181,7 @@ export function OfferEditor({ offer }: { offer: Offer }) {
         ...body,
         couponCode: body.couponCode ?? null,
         endsAt: body.endsAt ?? null,
+        subtitle: body.subtitle ?? null,
         imageUrl: body.imageUrl ?? null,
       }),
     });

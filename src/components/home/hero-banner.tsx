@@ -25,7 +25,13 @@ function wrapIndex(index: number, count: number) {
   return ((index % count) + count) % count;
 }
 
-export function HeroBanner({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
+export function HeroBanner({
+  slides = HERO_SLIDES,
+  pausedExternally = false,
+}: {
+  slides?: HeroSlide[];
+  pausedExternally?: boolean;
+}) {
   const count = slides.length;
   const loopSlides = useMemo<LoopSlide[]>(() => {
     if (count === 0) return [];
@@ -132,13 +138,13 @@ export function HeroBanner({ slides = HERO_SLIDES }: { slides?: HeroSlide[] }) {
   }, []);
 
   useEffect(() => {
-    if (count < 2 || paused || reducedMotion) return;
+    if (count < 2 || paused || pausedExternally || reducedMotion) return;
     const timer = window.setInterval(() => {
       if (document.hidden) return;
       goBy(1, false);
     }, AUTOPLAY_MS);
     return () => window.clearInterval(timer);
-  }, [autoplayEpoch, count, goBy, paused, reducedMotion]);
+  }, [autoplayEpoch, count, goBy, paused, pausedExternally, reducedMotion]);
 
   useEffect(() => {
     if (!transitioningRef.current) return;

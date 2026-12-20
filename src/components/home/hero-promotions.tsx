@@ -3,12 +3,14 @@
 import { useEffect, useMemo, useState } from "react";
 import { HeroBanner } from "@/components/home/hero-banner";
 import { slidesFromOffers } from "@/components/home/hero-slides";
+import { SpecialOfferHeroHost } from "@/components/promo/special-offer-hero-host";
 import type { Offer } from "@/lib/types";
 
-const POLL_MS = 45_000;
+const POLL_MS = 30_000;
 
 export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
   const [offers, setOffers] = useState(initialOffers);
+  const [offerOpen, setOfferOpen] = useState(false);
   const slides = useMemo(() => slidesFromOffers(offers), [offers]);
 
   useEffect(() => {
@@ -39,7 +41,8 @@ export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
 
   return (
     <div className="relative">
-      <HeroBanner slides={slides} />
+      <HeroBanner slides={slides} pausedExternally={offerOpen} />
+      <SpecialOfferHeroHost offers={offers} onOpenChange={setOfferOpen} />
     </div>
   );
 }
