@@ -1,0 +1,89 @@
+"use client";
+
+import { useState } from "react";
+import { useRouter } from "next/navigation";
+
+export function ShippingSettingsForm({
+  initial,
+}: {
+  initial: Record<string, string | number | boolean>;
+}) {
+  const router = useRouter();
+  const [values, setValues] = useState(initial);
+  const [error, setError] = useState("");
+  const [pending, setPending] = useState(false);
+
+  function set(key: string, value: string | number | boolean) {
+    setValues((current) => ({ ...current, [key]: value }));
+  }
+
+  async function onSubmit(event: React.FormEvent) {
+    event.preventDefault();
+    setPending(true);
+    setError("");
+    const response = await fetch("/api/admin/shipping/settings", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        pickupLocation: values.pickupLocation,
+        pickupPincode: values.pickupPincode,
+        pickupName: values.pickupName,
+        pickupPhone: values.pickupPhone,
+        pickupEmail: values.pickupEmail,
+        pickupAddress: values.pickupAddress,
+        pickupCity: values.pickupCity,
+        pickupState: values.pickupState,
+        packagingWeightGrams: Number(values.packagingWeightGrams),
+        paddingCm: Number(values.paddingCm),
+        maxPackageKg: Number(values.maxPackageKg),
+        autoSync: Boolean(values.autoSync),
+      }),
+    });
+    const data = (await response.json()) as { error?: string };
+    setPending(false);
+    if (!response.ok) {
+      setError(data.error ?? "Could not save settings.");
+      return;
+    }
+    router.refresh();
+  }
+
+  return (
+    <form onSubmit={onSubmit} className="grid max-w-3xl gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+      {[
+        ["pickupLocation", "Pickup location nickname"],
+        ["pickupPincode", "Pickup PIN code"],
+        ["pickupName", "Pickup contact name"],
+        ["pickupPhone", "Pickup phone"],
+        ["pickupEmail", "Pickup email"],
+        ["pickupAddress", "Pickup address"],
+        ["pickupCity", "Pickup city"],
+        ["pickupState", "Pickup state"],
+        ["packagingWeightGrams", "Packaging weight (g)"],
+        ["paddingCm", "Padding (cm)"],
+        ["maxPackageKg", "Max package (kg)"],
+      ].map(([key, label]) => (
+        <label key={key} className="block">
+          <span className="label">{label}</span>
+          <input
+            className="field"
+            value={String(values[key] ?? "")}
+            onChange={(event) => set(key, event.target.value)}
+          />
+        </label>
+      ))}
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={Boolean(values.autoSync)}
+          onChange={(event) => set("autoSync", event.target.checked)}
+        />
+        Auto-sync paid and COD orders
+      </label>
+      {error ? <p className="font-body text-body-md text-error">{error}</p> : null}
+      <button className="btn w-fit" disabled={pending}>
+        {pending ? "Saving…" : "Save settings"}
+      </button>
+    </form>
+  );
+}

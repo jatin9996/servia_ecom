@@ -27,9 +27,11 @@ export function CustomerOrderActions({
   const canReturn = allowManage && status === "DELIVERED";
   const showInvoice = paymentStatus === "PAID" || paymentStatus === "COD" || paymentStatus === "REFUNDED" || paymentStatus === "PARTIALLY_REFUNDED";
 
-  const invoiceQuery = new URLSearchParams({ format: "html" });
+  const invoiceQuery = new URLSearchParams();
   if (email) invoiceQuery.set("email", email);
-  const invoiceHref = `/api/orders/${encodeURIComponent(orderNumber)}/invoice?${invoiceQuery}`;
+  const invoiceHref = `/api/orders/${encodeURIComponent(orderNumber)}/invoice${
+    invoiceQuery.size ? `?${invoiceQuery}` : ""
+  }`;
 
   async function submit() {
     setPending(true);
@@ -63,7 +65,7 @@ export function CustomerOrderActions({
       <div className="flex flex-wrap justify-end gap-2">
         {showInvoice ? (
           <a href={invoiceHref} className="btn-line" target="_blank" rel="noreferrer">
-            Invoice
+            Download Invoice
           </a>
         ) : null}
         {canCancel ? (

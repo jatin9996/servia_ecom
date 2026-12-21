@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { SavedFormulas } from "@/components/account/saved-formulas";
 import { AddressBook } from "@/components/account/address-book";
 import { CustomerOrderActions } from "@/components/account/order-actions";
+import { PhoneVerify } from "@/components/account/phone-verify";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -78,6 +79,11 @@ export default async function AccountPage() {
       </div>
 
       <SavedFormulas products={activeProducts} />
+
+      <PhoneVerify
+        phone={user.phone ?? null}
+        phoneVerified={Boolean(user.phoneVerified)}
+      />
 
       <AddressBook initial={user.addresses} />
 

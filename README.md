@@ -6,8 +6,9 @@ Doctor-owned skincare commerce for Indian skin. Next.js storefront and admin des
 
 - **Next.js** storefront and admin (App Router)
 - **Nest API** at `API_URL` (default `http://localhost:4000/api/v1`)
-- Payments, shipping, OTP, and notifications are **simulated on the Nest backend**. This app does not use live Shiprocket or MSG91 keys.
-- **Razorpay** for live UPI, cards, netbanking and wallets when keys are set on the API
+- Payments stay on **Razorpay test mode**. Shipping and notifications stay simulated until live credentials are added.
+- Phone verification uses **Firebase Authentication**. Local test mode uses the Firebase Auth emulator and does not send SMS.
+- **Razorpay** for UPI, cards, netbanking and wallets when the API is in `test` or `live` mode
 - **Seravia Pay sandbox** (`/payments/simulate-capture`) when payments are simulated, so checkout still completes
 
 ## Run
@@ -29,14 +30,21 @@ Optional: set `NEXT_PUBLIC_SITE_URL` for canonical / Open Graph URLs (defaults t
 
 Mira’s account has Seravia Points and past orders. Codes: `WELCOME10`, `CLINIC200`, `SPF50`.
 
-## Live payments
+## Razorpay test payments
 
-Set these in `.env`, then restart:
+Put the test keys on the Nest API, not in the browser:
 
 ```
-RAZORPAY_KEY_ID=
-RAZORPAY_KEY_SECRET=
-NEXT_PUBLIC_RAZORPAY_KEY_ID=
+RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_KEY_SECRET=...
+NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
+PAYMENTS_MODE=test
 ```
 
-Use Razorpay test keys on the Nest API first. Checkout opens Razorpay Checkout when the API is in live mode. Without live keys, confirming payment calls Nest `POST /payments/simulate-capture` and never charges a card.
+Restart Nest after changing those values. Checkout then opens Razorpay Checkout in test mode, verifies the payment signature, and does not charge a real card. Without test keys, confirming payment still calls Nest `POST /payments/simulate-capture`.
+
+Optional: set `RAZORPAY_WEBHOOK_SECRET` and point the Razorpay dashboard webhook at `POST /api/v1/payments/razorpay-webhook`.
+
+## Firebase phone verification (test mode)
+
+Start the Nest API and the Firebase Auth emulator, then sign in with Login with OTP. The emulator does not send SMS. After you create a Firebase project, add the web config and Admin SDK credentials on the API and switch `PHONE_AUTH_MODE` to `firebase`.

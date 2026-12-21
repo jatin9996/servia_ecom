@@ -1,50 +1,41 @@
-import Link from "next/link";
-import { listShipments } from "@/server/data";
-import { AdvanceShipment } from "@/components/admin/shipping-actions";
+import { ShippingNav } from "@/components/admin/shipping-nav";
+import { shippingDashboard } from "@/server/data";
 
-export default async function AdminShippingPage() {
-  const shipments = await listShipments();
+const cards = [
+  ["total", "Total shipments"],
+  ["pending", "Pending shipments"],
+  ["awbPending", "AWB pending"],
+  ["pickupPending", "Pickup pending"],
+  ["inTransit", "In transit"],
+  ["delivered", "Delivered"],
+  ["failed", "Failed deliveries"],
+  ["ndr", "NDR"],
+  ["rto", "RTO"],
+  ["returns", "Returns"],
+] as const;
+
+export default async function AdminShippingDashboardPage() {
+  const stats = await shippingDashboard();
   return (
     <div className="flex flex-col gap-gutter-lg">
       <div>
-        <span className="font-mono text-mono-sm text-secondary">DISPATCH</span>
-        <h1 className="mt-1 font-headline text-headline-md text-on-surface">Shipping</h1>
+        <span className="font-mono text-mono-sm text-secondary">SHIPPING & LOGISTICS</span>
+        <h1 className="mt-1 font-headline text-headline-md text-on-surface">Shipping dashboard</h1>
         <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Simulated courier shipments. Create one from an order, then advance it through delivery.
+          {stats?.live
+            ? "Shiprocket is connected. Sync orders after payment, then approve courier, AWB, label, and pickup."
+            : "Simulated fulfilment is active until Shiprocket API credentials are configured."}
         </p>
       </div>
-      {shipments.length === 0 ? (
-        <p className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg font-body text-body-md text-on-surface-variant">
-          No shipments yet.
-        </p>
-      ) : null}
-      <div className="space-y-3">
-        {shipments.map((shipment) => (
-          <article
-            key={shipment.id}
-            className="flex flex-wrap items-center justify-between gap-4 rounded-xl border border-outline-variant bg-surface-lowest p-4"
-          >
-            <div>
-              <p className="font-title text-title-md text-on-surface">
-                {shipment.awb ?? "AWB pending"}
-              </p>
-              <p className="mt-1 font-body text-body-md text-on-surface-variant">
-                {shipment.order ? (
-                  <Link href={`/admin/orders/${shipment.orderId}`} className="text-primary underline">
-                    {shipment.order.orderNumber}
-                  </Link>
-                ) : (
-                  shipment.orderId
-                )}
-                {" · "}
-                {shipment.courierName ?? "Courier"} · {shipment.status}
-              </p>
-              {shipment.order?.email ? (
-                <p className="font-label text-label-sm text-on-surface-variant">{shipment.order.email}</p>
-              ) : null}
-            </div>
-            <AdvanceShipment id={shipment.id} status={shipment.status} />
-          </article>
+      <ShippingNav />
+      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-5">
+        {cards.map(([key, label]) => (
+          <div key={key} className="rounded-xl border border-outline-variant bg-surface-lowest p-4">
+            <p className="font-label text-label-sm text-on-surface-variant">{label}</p>
+            <p className="mt-2 font-headline text-headline-md text-on-surface">
+              {stats ? stats[key] : "—"}
+            </p>
+          </div>
         ))}
       </div>
     </div>

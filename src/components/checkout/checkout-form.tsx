@@ -9,6 +9,7 @@ import { useAuth } from "@/components/auth/auth-context";
 import { useCart } from "@/components/cart/cart-context";
 import { Bottle } from "@/components/product/bottle";
 import { trackEvent } from "@/lib/analytics";
+import { openRazorpayCheckout } from "@/lib/razorpay-checkout";
 
 type Address = {
   fullName: string;
@@ -19,12 +20,6 @@ type Address = {
   state: string;
   pincode: string;
 };
-
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
-  }
-}
 
 const promoSuggestions = [
   { code: "WELCOME10", label: "10% off ₹499+" },
@@ -59,6 +54,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     email: string;
   } | null>(null);
   const [payTab, setPayTab] = useState<"UPI" | "Card" | "Netbanking" | "Wallet">("UPI");
+  const [payMode, setPayMode] = useState<"simulated" | "test" | "live">("simulated");
 
   useEffect(() => {
     const pin = pincode.trim();
@@ -106,10 +102,19 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   }, [pincode]);
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
+    let cancelled = false;
+    void fetch("/api/payments/mode")
+      .then(async (response) => {
+        if (!response.ok || cancelled) return;
+        const data = (await response.json()) as { mode?: string };
+        if (data.mode === "test" || data.mode === "live" || data.mode === "simulated") {
+          setPayMode(data.mode);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const priced = useMemo(
@@ -202,45 +207,60 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       return;
     }
 
-    if (data.mode === "razorpay" && data.razorpayOrderId && window.Razorpay) {
-      const checkout = new window.Razorpay({
-        key: data.key,
-        amount: data.amount,
-        currency: data.currency,
-        name: "Seravia",
-        description: `Order ${data.orderNumber}`,
-        order_id: data.razorpayOrderId,
-        prefill: {
+    if (data.mode === "razorpay" && data.razorpayOrderId && data.key && data.amount) {
+      const checkoutEmail = String(form.get("email") ?? "");
+      setPending(true);
+      try {
+        const payload = await openRazorpayCheckout({
+          key: data.key,
+          amount: data.amount,
+          currency: data.currency ?? "INR",
+          orderId: data.razorpayOrderId,
+          orderNumber: data.orderNumber,
           name: String(form.get("fullName") ?? ""),
-          email: String(form.get("email") ?? ""),
+          email: checkoutEmail,
           contact: String(form.get("phone") ?? ""),
-        },
-        theme: { color: "#111111" },
-        handler: async (payload: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => {
-          const verify = await fetch("/api/payments/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderNumber: data.orderNumber, ...payload }),
-          });
-          if (!verify.ok) {
-            setError(
-              "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life."
-            );
-            return;
-          }
-          clear();
-          await refresh();
-          const checkoutEmail = String(form.get("email") ?? "");
-          router.push(
-            `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
+        });
+        if (!payload) {
+          setError("Payment was cancelled. Continue to pay to open Razorpay again.");
+          return;
+        }
+        const verify = await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber: data.orderNumber, ...payload }),
+        });
+        if (!verify.ok) {
+          setError(
+            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life."
           );
-        },
-      });
-      checkout.open();
+          return;
+        }
+        trackEvent("purchase", {
+          orderNumber: data.orderNumber,
+          total: data.total ?? priced.total,
+          method: "RAZORPAY",
+        });
+        idempotencyKey.current = null;
+        clear();
+        await refresh();
+        router.push(
+          `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
+        );
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Razorpay checkout could not open. Refresh and try again.",
+        );
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+
+    if (data.mode === "razorpay") {
+      setError("Razorpay checkout could not start. Refresh and try again.");
       return;
     }
 
@@ -424,7 +444,11 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                     </span>
                   </div>
                   <span className="mt-1 block font-body text-body-md text-on-surface-variant">
-                    Seravia Pay — Razorpay when live keys are set, or local sandbox checkout.
+                    {payMode === "test"
+                      ? "Razorpay test checkout. UPI, cards, and wallets open in test mode and no real charge is made."
+                      : payMode === "live"
+                        ? "Pay securely with Razorpay using UPI, cards, netbanking, or wallets."
+                        : "Seravia Pay sandbox checkout. Add Razorpay test keys to open Razorpay Checkout."}
                   </span>
                 </div>
               </label>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-context";
+import { PhoneAuthPanel } from "@/components/auth/phone-auth";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
@@ -12,9 +13,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const [tab, setTab] = useState<"password" | "otp">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
-  const [phone, setPhone] = useState("");
-  const [code, setCode] = useState("");
-  const [otpSent, setOtpSent] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
@@ -46,47 +44,38 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify(payload),
     });
-    const data = (await response.json()) as { error?: string; user?: { role: string } };
+    const data = (await response.json()) as {
+      error?: string;
+      created?: boolean;
+      user?: { role: string } | null;
+    };
     setPending(false);
     if (!response.ok) {
       setError(data.error ?? "Could not continue.");
+      return;
+    }
+    if (mode === "register" && !data.user) {
+      setError("If that email is new, the account is ready. If you already have an account, sign in.");
       return;
     }
     await refresh();
     finish(data.user?.role);
   }
 
-  async function requestOtp() {
-    setPending(true);
-    setError("");
-    const response = await fetch("/api/auth/otp/request", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone }),
-    });
-    const data = (await response.json()) as { error?: string };
-    setPending(false);
-    if (!response.ok) {
-      setError(data.error ?? "Could not send the OTP.");
+  async function finishPhoneLogin(idToken: string) {
+    if (!idToken) {
+      await refresh();
+      finish();
       return;
     }
-    setOtpSent(true);
-  }
-
-  async function verifyOtp(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    setPending(true);
-    setError("");
-    const response = await fetch("/api/auth/otp/verify", {
+    const response = await fetch("/api/auth/otp/firebase", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ phone, code }),
+      body: JSON.stringify({ idToken }),
     });
     const data = (await response.json()) as { error?: string; user?: { role: string } };
-    setPending(false);
     if (!response.ok) {
-      setError(data.error ?? "Could not verify the OTP.");
-      return;
+      throw new Error(data.error ?? "Could not verify the OTP.");
     }
     await refresh();
     finish(data.user?.role);
@@ -135,52 +124,10 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         ) : null}
 
         {mode === "login" && tab === "otp" ? (
-          <form onSubmit={verifyOtp} className="mt-4">
-            <label className="label">Mobile number</label>
-            <input
-              required
-              value={phone}
-              onChange={(event) => setPhone(event.target.value)}
-              pattern="[6-9][0-9]{9}"
-              inputMode="numeric"
-              className="field"
-              placeholder="10-digit mobile"
-            />
-            <button
-              type="button"
-              className="btn-line mt-3"
-              disabled={pending || !/^[6-9]\d{9}$/.test(phone)}
-              onClick={() => void requestOtp()}
-            >
-              {otpSent ? "Resend OTP" : "Send OTP"}
-            </button>
-            {otpSent ? (
-              <>
-                <p className="mt-3 font-label text-label-sm text-on-surface-variant">
-                  Simulated OTP. The code is stored under Admin → Notifications and in the Nest log.
-                  It is valid for 5 minutes.
-                </p>
-                <label className="label mt-3">6-digit code</label>
-                <input
-                  required
-                  value={code}
-                  onChange={(event) => setCode(event.target.value)}
-                  pattern="\d{6}"
-                  inputMode="numeric"
-                  className="field"
-                  placeholder="000000"
-                />
-              </>
-            ) : null}
-            {error ? (
-              <p className="mt-4 rounded-md border border-error/30 bg-error/5 px-3 py-2 font-body text-body-md text-error">
-                {error}
-              </p>
-            ) : null}
-            <button className="btn mt-5 w-full py-3.5" disabled={pending || !otpSent}>
-              {pending ? "Please wait…" : "Verify and sign in →"}
-            </button>
-          </form>
+          <PhoneAuthPanel
+            submitLabel="Verify and sign in →"
+            onVerified={finishPhoneLogin}
+          />
         ) : (
           <form onSubmit={onSubmit}>
         {mode === "register" ? (
@@ -206,13 +153,23 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
         <div className="mt-4">
           <div className="flex items-center justify-between">
             <label className="label">Password</label>
-            <button
-              type="button"
-              onClick={() => setShowPassword((value) => !value)}
-              className="mb-1.5 font-label text-label-sm text-primary hover:underline"
-            >
-              {showPassword ? "Hide" : "Show"}
-            </button>
+            <div className="mb-1.5 flex items-center gap-3">
+              {mode === "login" ? (
+                <Link
+                  href="/forgot-password"
+                  className="font-label text-label-sm text-primary hover:underline"
+                >
+                  Forgot password?
+                </Link>
+              ) : null}
+              <button
+                type="button"
+                onClick={() => setShowPassword((value) => !value)}
+                className="font-label text-label-sm text-primary hover:underline"
+              >
+                {showPassword ? "Hide" : "Show"}
+              </button>
+            </div>
           </div>
           <input
             name="password"

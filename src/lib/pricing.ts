@@ -9,6 +9,7 @@ export type CouponRule = {
   type: "PERCENT" | "FLAT";
   value: number;
   minOrder: number;
+  maxDiscount?: number | null;
 };
 
 export function inr(amount: number) {
@@ -26,10 +27,15 @@ export function shippingFor(merchandise: number) {
 
 export function couponDiscount(subtotal: number, coupon: CouponRule | null) {
   if (!coupon || subtotal < coupon.minOrder) return 0;
-  if (coupon.type === "PERCENT") {
-    return Math.min(subtotal, Math.round((subtotal * coupon.value) / 100));
-  }
-  return Math.min(subtotal, coupon.value);
+  const raw =
+    coupon.type === "PERCENT"
+      ? Math.round((subtotal * coupon.value) / 100)
+      : coupon.value;
+  const capped =
+    coupon.maxDiscount != null && coupon.maxDiscount > 0
+      ? Math.min(raw, coupon.maxDiscount)
+      : raw;
+  return Math.min(subtotal, capped);
 }
 
 export function maxRedeemablePoints(subtotal: number, discount: number, available: number) {

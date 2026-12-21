@@ -98,6 +98,15 @@ export async function listReviewsForSlug(slug: string) {
   };
 }
 
+export async function getPaymentsMode() {
+  const result = await nestFetch<{
+    mode: string;
+    razorpay: boolean;
+  }>("/payments/mode");
+  if (!result.ok) return { mode: "simulated", razorpay: false };
+  return result.data;
+}
+
 export async function getOrderByNumber(orderNumber: string, email?: string) {
   const qs = email ? `?email=${encodeURIComponent(email)}` : "";
   const result = await nestFetch<Order>(`/orders/${orderNumber}${qs}`, {
@@ -123,6 +132,8 @@ export async function meProfile() {
       name: string;
       role: "ADMIN" | "CUSTOMER";
       points: number;
+      phone: string | null;
+      phoneVerified: boolean;
     };
     addresses: User["addresses"];
   }>("/auth/me", { auth: true });
@@ -240,8 +251,10 @@ export async function listAddresses() {
 }
 
 export type InvoiceDocument = {
+  id?: string;
   invoiceNumber: string;
   issuedAt: string;
+  invoiceDate?: string;
   pdfUrl: string | null;
   orderNumber: string;
   email: string;
@@ -251,6 +264,8 @@ export type InvoiceDocument = {
   shipping: number;
   gstAmount: number;
   total: number;
+  paymentMethod?: string;
+  paymentStatus?: string;
   billTo: {
     fullName: string;
     phone: string;
@@ -262,6 +277,39 @@ export type InvoiceDocument = {
   } | null;
   items: { name: string; qty: number; price: number; hsn: string; lineTotal: number }[];
 };
+
+export type AdminInvoiceRow = {
+  id: string;
+  invoiceNumber: string;
+  issuedAt: string;
+  orderNumber: string;
+  customerEmail: string;
+  total: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  emailStatus: string;
+  emailAttempts: number;
+  emailLastError: string | null;
+};
+
+export async function adminInvoices(query: { q?: string; emailStatus?: string } = {}) {
+  const params = new URLSearchParams({ limit: "50" });
+  if (query.q) params.set("q", query.q);
+  if (query.emailStatus) params.set("emailStatus", query.emailStatus);
+  const result = await nestFetch<AdminInvoiceRow[]>(`/admin/invoices?${params}`, {
+    auth: true,
+  });
+  if (!result.ok) return [] as AdminInvoiceRow[];
+  return result.data;
+}
+
+export async function adminInvoice(id: string) {
+  const result = await nestFetch<InvoiceDocument & AdminInvoiceRow>(`/admin/invoices/${id}`, {
+    auth: true,
+  });
+  if (!result.ok) return null;
+  return result.data;
+}
 
 export async function getInvoice(orderNumber: string, email?: string) {
   const qs = email ? `?email=${encodeURIComponent(email)}` : "";
@@ -296,18 +344,71 @@ export type ShipmentRow = {
   status: string;
   trackingUrl?: string | null;
   freightCharge?: number;
+  labelUrl?: string | null;
+  invoiceUrl?: string | null;
+  manifestUrl?: string | null;
+  pickupStatus?: string | null;
+  syncStatus?: string;
+  syncError?: string | null;
+  isReturn?: boolean;
   createdAt?: string;
   order?: { orderNumber: string; email: string; status: string };
   events?: { id: string; status: string; message?: string | null; occurredAt: string }[];
 };
 
-export async function listShipments() {
+export async function listShipments(query: { view?: string; q?: string } = {}) {
+  const params = new URLSearchParams({ limit: "100" });
+  if (query.view) params.set("view", query.view);
+  if (query.q) params.set("q", query.q);
   const result = await nestFetch<ShipmentRow[]>(
-    "/admin/shipping/shipments?limit=100",
+    `/admin/shipping/shipments?${params}`,
     { auth: true },
   );
   if (!result.ok) return [] as ShipmentRow[];
   return result.data;
+}
+
+export async function shippingDashboard() {
+  const result = await nestFetch<{
+    live: boolean;
+    configured: boolean;
+    total: number;
+    pending: number;
+    awbPending: number;
+    pickupPending: number;
+    inTransit: number;
+    delivered: number;
+    failed: number;
+    ndr: number;
+    rto: number;
+    returns: number;
+  }>("/admin/shipping/dashboard", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function shippingSettings() {
+  const result = await nestFetch<Record<string, string | number | boolean>>(
+    "/admin/shipping/settings",
+    { auth: true },
+  );
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function listNdr() {
+  const result = await nestFetch<{
+    local: Array<{
+      id: string;
+      awb: string;
+      reason: string | null;
+      status: string;
+      lastAction: string | null;
+      shipment?: { order?: { orderNumber: string; email: string } };
+    }>;
+  }>("/admin/shipping/ndr", { auth: true });
+  if (!result.ok) return [];
+  return result.data.local ?? [];
 }
 
 export type TrackingView = {
@@ -316,6 +417,7 @@ export type TrackingView = {
   courierName: string | null;
   trackingUrl: string | null;
   freightCharge: number;
+  estimatedDelivery?: string | null;
   orderNumber: string;
   orderStatus: string;
   destination: { city: string; pincode: string } | null;

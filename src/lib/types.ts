@@ -57,6 +57,13 @@ export type Product = {
   stock: number;
   imageUrl?: string | null;
   hsn?: string;
+  weightGrams?: number;
+  lengthCm?: number;
+  breadthCm?: number;
+  heightCm?: number;
+  gstPercent?: number;
+  shippingType?: string;
+  fragile?: boolean;
   category: string;
   concerns: string[];
   skinTypes: string[];
@@ -164,11 +171,19 @@ export type OrderItem = {
 export type OrderShipment = {
   id: string;
   orderId: string;
+  providerOrderId?: string | null;
+  shipmentId?: string | null;
   awb: string | null;
   courierName: string | null;
   status: string;
   trackingUrl?: string | null;
   freightCharge?: number;
+  estimatedDelivery?: string | null;
+  pickupStatus?: string | null;
+  labelUrl?: string | null;
+  invoiceUrl?: string | null;
+  manifestUrl?: string | null;
+  syncStatus?: string;
   events?: {
     id: string;
     status: string;
@@ -200,6 +215,26 @@ export type Order = {
   address: OrderAddress;
   items: OrderItem[];
   shipments?: OrderShipment[];
+  statusHistory?: {
+    id: string;
+    fromStatus: string | null;
+    toStatus: string;
+    paymentStatus: string | null;
+    reason: string | null;
+    source: string;
+    createdAt: string;
+  }[];
+  invoice?: {
+    id: string;
+    invoiceNumber: string;
+    issuedAt: string;
+    invoiceDate?: string;
+    total: number;
+    gstAmount: number;
+    paymentMethod: string;
+    paymentStatus: string;
+    pdfUrl: null;
+  } | null;
   createdAt: Date;
 };
 

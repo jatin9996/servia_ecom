@@ -31,6 +31,18 @@ export default async function TrackOrderPage({
                   ? ` · ${shipment.destination.city} ${shipment.destination.pincode}`
                   : ""}
               </p>
+              {shipment.trackingUrl ? (
+                <p className="mt-1 font-body text-body-md">
+                  <a className="text-primary underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                    Open courier tracking
+                  </a>
+                </p>
+              ) : null}
+              {shipment.estimatedDelivery ? (
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">
+                  Estimated delivery {new Date(shipment.estimatedDelivery).toLocaleDateString("en-IN")}
+                </p>
+              ) : null}
               <ul className="mt-3 space-y-1 font-label text-label-sm text-on-surface-variant">
                 {shipment.events.map((event) => (
                   <li key={event.id}>
