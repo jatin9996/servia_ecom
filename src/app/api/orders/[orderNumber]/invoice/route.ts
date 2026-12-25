@@ -34,7 +34,11 @@ export async function GET(
   const { orderNumber } = await context.params;
   const url = new URL(request.url);
   const email = url.searchParams.get("email");
-  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+  const token = url.searchParams.get("token");
+  const params = new URLSearchParams();
+  if (token) params.set("token", token);
+  else if (email) params.set("email", email);
+  const qs = params.size ? `?${params}` : "";
   if (url.searchParams.get("format") === "json") {
     const result = await nestFetch<InvoiceDocument>(
       `/orders/${encodeURIComponent(orderNumber)}/invoice${qs}`,

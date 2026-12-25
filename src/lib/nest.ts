@@ -83,7 +83,10 @@ export async function tryRefresh(): Promise<string | null> {
 export async function nestFetch<T>(
   path: string,
   init: RequestInit & { auth?: boolean; optionalAuth?: boolean } = {},
-): Promise<{ ok: true; status: number; data: T; meta?: Record<string, unknown> } | { ok: false; status: number; error: string }> {
+): Promise<
+  | { ok: true; status: number; data: T; meta?: Record<string, unknown> }
+  | { ok: false; status: number; error: string; details?: Record<string, unknown> }
+> {
   const { auth, optionalAuth, headers: initHeaders, ...rest } = init;
   const headers = new Headers(initHeaders);
   if (!headers.has("Content-Type") && rest.body) {
@@ -127,10 +130,20 @@ export async function nestFetch<T>(
 
   const json = (await response.json().catch(() => null)) as NestEnvelope<T> | null;
   if (!response.ok || !json?.success) {
+    const raw = (json ?? {}) as Record<string, unknown>;
     return {
       ok: false,
       status: response.status || 400,
       error: json?.message || "Request failed.",
+      details: {
+        applicationStatus: raw.applicationStatus ?? raw.statusCode ?? response.status,
+        upstreamStatus: raw.upstreamStatus ?? null,
+        failureKind: raw.failureKind ?? null,
+        providerMessage: raw.providerMessage ?? null,
+        providerCode: raw.providerCode ?? null,
+        durationMs: raw.durationMs ?? null,
+        requestedAt: raw.requestedAt ?? null,
+      },
     };
   }
   return { ok: true, status: response.status, data: json.data, meta: json.meta };

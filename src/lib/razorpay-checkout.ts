@@ -73,7 +73,8 @@ export async function openRazorpayCheckout(input: {
     throw new Error("Razorpay checkout failed to load.");
   }
 
-  return new Promise((resolve) => {
+  return new Promise((resolve, reject) => {
+    let failedMessage = "";
     const checkout = new window.Razorpay!({
       key: input.key,
       amount: input.amount,
@@ -90,8 +91,19 @@ export async function openRazorpayCheckout(input: {
       theme: { color: "#111111" },
       handler: (payload: RazorpaySuccess) => resolve(payload),
       modal: {
-        ondismiss: () => resolve(null),
+        ondismiss: () => {
+          if (failedMessage) {
+            reject(new Error(failedMessage));
+            return;
+          }
+          resolve(null);
+        },
       },
+    });
+    checkout.on("payment.failed", (response) => {
+      failedMessage =
+        response.error?.description ||
+        "Payment failed. You can try again from this order.";
     });
     checkout.open();
   });

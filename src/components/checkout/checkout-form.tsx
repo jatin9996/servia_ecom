@@ -52,13 +52,14 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     orderNumber: string;
     total: number;
     email: string;
+    accessToken?: string;
   } | null>(null);
   const [payTab, setPayTab] = useState<"UPI" | "Card" | "Netbanking" | "Wallet">("UPI");
   const [payMode, setPayMode] = useState<"simulated" | "test" | "live">("simulated");
 
   useEffect(() => {
     const pin = pincode.trim();
-    if (!/^\d{6}$/.test(pin)) {
+    if (!/^\d{6}$/.test(pin) || items.length === 0) {
       setService(null);
       setServiceState("idle");
       return;
@@ -66,7 +67,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     setServiceState("loading");
     let cancelled = false;
     const handle = window.setTimeout(() => {
-      void fetch(`/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}`)
+      void fetch(
+        `/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}&cod=${method === "COD" ? "true" : "false"}&declaredValue=${encodeURIComponent(String(subtotal))}&items=${encodeURIComponent(items.map((item) => `${item.productId}:${item.qty}`).join(","))}`,
+      )
         .then(async (response) => {
           if (cancelled) return;
           const data = (await response.json()) as {
@@ -99,7 +102,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [pincode]);
+  }, [pincode, method, subtotal, items]);
 
   useEffect(() => {
     let cancelled = false;
@@ -189,6 +192,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       currency?: string;
       razorpayOrderId?: string | null;
       total?: number;
+      accessToken?: string;
     };
     setPending(false);
     if (!response.ok || !data.orderNumber) {
@@ -201,9 +205,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       clear();
       await refresh();
       const checkoutEmail = String(form.get("email") ?? "");
-      router.push(
-        `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
-      );
+      const access = data.accessToken
+        ? `token=${encodeURIComponent(data.accessToken)}`
+        : `email=${encodeURIComponent(checkoutEmail)}`;
+      router.push(`/order/${data.orderNumber}?${access}`);
       return;
     }
 
@@ -222,7 +227,11 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           contact: String(form.get("phone") ?? ""),
         });
         if (!payload) {
-          setError("Payment was cancelled. Continue to pay to open Razorpay again.");
+          setError("Payment was cancelled. You can retry from the order page.");
+          const access = data.accessToken
+            ? `token=${encodeURIComponent(data.accessToken)}`
+            : `email=${encodeURIComponent(checkoutEmail)}`;
+          router.push(`/order/${data.orderNumber}?${access}`);
           return;
         }
         const verify = await fetch("/api/payments/verify", {
@@ -244,9 +253,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         idempotencyKey.current = null;
         clear();
         await refresh();
-        router.push(
-          `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
-        );
+        const access = data.accessToken
+          ? `token=${encodeURIComponent(data.accessToken)}`
+          : `email=${encodeURIComponent(checkoutEmail)}`;
+        router.push(`/order/${data.orderNumber}?${access}`);
       } catch (err) {
         setError(
           err instanceof Error
@@ -268,6 +278,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       orderNumber: data.orderNumber,
       total: data.total ?? priced.total,
       email: String(form.get("email") ?? ""),
+      accessToken: data.accessToken,
     });
   }
 
@@ -291,9 +302,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     idempotencyKey.current = null;
     clear();
     await refresh();
-    router.push(
-      `/order/${demo.orderNumber}?email=${encodeURIComponent(demo.email)}`,
-    );
+    const access = demo.accessToken
+      ? `token=${encodeURIComponent(demo.accessToken)}`
+      : `email=${encodeURIComponent(demo.email)}`;
+    router.push(`/order/${demo.orderNumber}?${access}`);
   }
 
   if (!ready) {
@@ -389,7 +401,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                   </p>
                 ) : service?.serviceable ? (
                   <p className="rounded-md border border-outline-variant bg-surface-low px-3 py-2.5 font-label text-label-sm text-success">
-                    {service.courier} · {service.etaDays} days · freight {inr(service.freight)}
+                    {service.courier} · {service.etaDays} days · courier estimate {inr(service.freight)}. Checkout still charges the store shipping fee.
                   </p>
                 ) : validPin && service && !service.serviceable ? (
                   <p className="rounded-md border border-error/30 bg-error/5 px-3 py-2.5 font-label text-label-sm text-error">
@@ -489,7 +501,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
 
             <button className="btn mt-2 w-full py-3.5" disabled={pending}>
               {pending
-                ? "Placing order…"
+                ? method === "COD"
+                  ? "Placing order…"
+                  : "Confirming payment…"
                 : method === "COD"
                   ? `Place COD order · ${inr(priced.total)}`
                   : `Continue to pay · ${inr(priced.total)}`}

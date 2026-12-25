@@ -64,6 +64,7 @@ export type Product = {
   gstPercent?: number;
   shippingType?: string;
   fragile?: boolean;
+  physical?: boolean;
   category: string;
   concerns: string[];
   skinTypes: string[];
@@ -183,7 +184,9 @@ export type OrderShipment = {
   labelUrl?: string | null;
   invoiceUrl?: string | null;
   manifestUrl?: string | null;
+  cancelProviderMessage?: string | null;
   syncStatus?: string;
+  simulated?: boolean;
   events?: {
     id: string;
     status: string;
@@ -201,6 +204,7 @@ export type Order = {
   status: OrderStatus;
   paymentMethod: string;
   paymentStatus: string;
+  paymentExpiresAt?: string | null;
   razorpayOrderId: string | null;
   razorpayPaymentId: string | null;
   subtotal: number;

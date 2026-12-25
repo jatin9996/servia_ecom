@@ -1,9 +1,10 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { adminDashboard } from "@/server/data";
+import { adminDashboard, shippingDashboard } from "@/server/data";
 
 export default async function AdminHome() {
   const dash = await adminDashboard();
+  const shipping = await shippingDashboard();
   const summary = dash.ok ? dash.data : null;
   const orders = summary?.recentOrders ?? [];
   const low = summary?.lowStockProducts ?? [];
@@ -26,6 +27,19 @@ export default async function AdminHome() {
           <p className="mt-1 font-body text-body-md text-on-surface-variant">
             Live desk metrics from paid &amp; COD orders.
           </p>
+          {shipping && (!shipping.pickupReady || shipping.failedOps > 0) ? (
+            <p className="mt-2 font-body text-body-md text-error">
+              {!shipping.pickupReady
+                ? "Pickup settings still contain placeholders or missing warehouse details. "
+                : ""}
+              {shipping.failedOps > 0
+                ? `${shipping.failedOps} failed shipping operation${shipping.failedOps === 1 ? "" : "s"} ${shipping.failedOps === 1 ? "needs" : "need"} review.`
+                : "Shipping is blocked until a real pickup address is saved."}{" "}
+              <Link href="/admin/shipping/failed" className="underline">
+                Open failed shipments
+              </Link>
+            </p>
+          ) : null}
         </div>
         <Link href="/admin/products/new" className="btn">
           <span className="material-symbols-outlined text-title-md" aria-hidden="true">

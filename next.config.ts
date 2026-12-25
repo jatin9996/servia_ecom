@@ -1,8 +1,7 @@
 import type { NextConfig } from "next";
 
-const razorpayScript = "https://checkout.razorpay.com";
-const razorpayApi = "https://api.razorpay.com";
-const razorpayFrames = "https://api.razorpay.com https://checkout.razorpay.com";
+const razorpayHosts =
+  "https://*.razorpay.com https://*.razorpay.in https://checkout.razorpay.com https://api.razorpay.com";
 const firebaseScripts =
   "https://www.google.com https://www.gstatic.com https://www.recaptcha.net https://apis.google.com";
 const firebaseConnect =
@@ -13,15 +12,15 @@ const firebaseFrames =
 const contentSecurityPolicy = [
   "default-src 'self'",
   "base-uri 'self'",
-  "form-action 'self'",
+  `form-action 'self' ${razorpayHosts}`,
   "frame-ancestors 'none'",
   "object-src 'none'",
-  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${razorpayScript} ${firebaseScripts}`,
-  "style-src 'self' 'unsafe-inline' https://www.gstatic.com https://fonts.googleapis.com",
+  `script-src 'self' 'unsafe-inline' 'unsafe-eval' ${razorpayHosts} ${firebaseScripts}`,
+  "style-src 'self' 'unsafe-inline' https://www.gstatic.com https://fonts.googleapis.com https://*.razorpay.com",
   "img-src 'self' data: blob: https:",
-  "font-src 'self' data: https://fonts.gstatic.com",
-  `connect-src 'self' ${razorpayApi} https://lumberjack.razorpay.com ${firebaseConnect}`,
-  `frame-src ${razorpayFrames} ${firebaseFrames}`,
+  "font-src 'self' data: https://fonts.gstatic.com https://*.razorpay.com",
+  `connect-src 'self' ${razorpayHosts} ${firebaseConnect}`,
+  `frame-src ${razorpayHosts} ${firebaseFrames}`,
 ].join("; ");
 
 const nextConfig: NextConfig = {

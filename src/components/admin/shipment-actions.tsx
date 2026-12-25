@@ -18,6 +18,8 @@ export function ShipmentActions({
   labelUrl,
   invoiceUrl,
   manifestUrl,
+  simulated = true,
+  failed = false,
 }: {
   shipmentId?: string;
   orderId: string;
@@ -26,6 +28,8 @@ export function ShipmentActions({
   labelUrl?: string | null;
   invoiceUrl?: string | null;
   manifestUrl?: string | null;
+  simulated?: boolean;
+  failed?: boolean;
 }) {
   const router = useRouter();
   const [error, setError] = useState("");
@@ -36,7 +40,9 @@ export function ShipmentActions({
   const [breadthCm, setBreadthCm] = useState("");
   const [heightCm, setHeightCm] = useState("");
   const [pickupDate, setPickupDate] = useState("");
+  const [ewayBillNumber, setEwayBillNumber] = useState("");
   const closed = status === "DELIVERED" || status === "CANCELLED" || status === "RTO_DELIVERED";
+  const cancellationPending = status === "CANCELLATION_REQUESTED";
 
   function override() {
     return {
@@ -94,31 +100,41 @@ export function ShipmentActions({
       ) : null}
       <div className="flex flex-wrap gap-2">
         <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`orders/${orderId}/sync`, override())}>
-          {pending.includes("/sync") ? "Syncing…" : "Sync with Shiprocket"}
+          {pending.includes("/sync") ? "Syncing…" : simulated ? "Create simulated shipment" : "Sync with Shiprocket"}
         </button>
+        {failed && shipmentId ? (
+          <button className="btn-line" disabled={Boolean(pending)} onClick={() => void call(`shipments/${shipmentId}/retry`)}>
+            Retry failed operation
+          </button>
+        ) : null}
         <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void loadCouriers()}>
           {pending === "couriers" ? "Checking…" : "Check courier availability"}
         </button>
         {shipmentId && awb ? (
           <>
-            <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/label`)}>
+            <button className="btn-line" disabled={Boolean(pending) || closed || cancellationPending} onClick={() => void call(`shipments/${shipmentId}/label`)}>
               Generate label
             </button>
             <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/invoice`)}>
-              Generate invoice
+              {invoiceUrl ? "Refresh invoice" : "Generate invoice"}
             </button>
-            <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/pickup`, pickupDate ? { pickupDate } : {})}>
+            <button className="btn-line" disabled={Boolean(pending) || closed || cancellationPending} onClick={() => void call(`shipments/${shipmentId}/pickup`, { ...(pickupDate ? { pickupDate } : {}), ...(ewayBillNumber ? { ewayBillNumber } : {}) })}>
               Schedule pickup
             </button>
-            <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/manifest`)}>
+            <button className="btn-line" disabled={Boolean(pending) || closed || cancellationPending} onClick={() => void call(`shipments/${shipmentId}/manifest`)}>
               Generate manifest
             </button>
             <button className="btn-line" disabled={Boolean(pending)} onClick={() => void call(`shipments/${shipmentId}/track`)}>
               Track shipment
             </button>
             <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/cancel`)}>
-              Cancel shipment
+              {cancellationPending ? "Check cancellation" : "Cancel shipment"}
             </button>
+            {simulated ? (
+              <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/advance`)}>
+                Advance simulated tracking
+              </button>
+            ) : null}
           </>
         ) : null}
         {status === "DELIVERED" ? (
@@ -128,12 +144,26 @@ export function ShipmentActions({
         ) : null}
       </div>
       {shipmentId && awb && !closed ? (
-        <input
-          className="field max-w-xs"
-          type="date"
-          value={pickupDate}
-          onChange={(event) => setPickupDate(event.target.value)}
-        />
+        <div className="grid max-w-md gap-2">
+          <input
+            className="field"
+            type="date"
+            value={pickupDate}
+            onChange={(event) => setPickupDate(event.target.value)}
+          />
+          <input
+            className="field"
+            inputMode="numeric"
+            placeholder="E-way bill number if required"
+            value={ewayBillNumber}
+            onChange={(event) => setEwayBillNumber(event.target.value)}
+          />
+        </div>
+      ) : null}
+      {cancellationPending ? (
+        <p className="font-label text-label-sm text-on-surface-variant">
+          Cancellation is requested. The shipment stays open until Shiprocket confirms it.
+        </p>
       ) : null}
       {couriers.length > 0 && shipmentId && !awb ? (
         <div className="overflow-x-auto rounded-lg border border-outline-variant">
@@ -194,6 +224,11 @@ export function ShipmentActions({
           </a>
         ) : null}
       </div>
+      {simulated ? (
+        <p className="font-label text-label-sm text-on-surface-variant">
+          Simulated mode: courier, AWB, labels, invoices, and tracking are local test operations, not live Shiprocket bookings.
+        </p>
+      ) : null}
       {error ? <p className="font-body text-body-md text-error">{error}</p> : null}
     </div>
   );

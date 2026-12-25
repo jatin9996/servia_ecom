@@ -6,12 +6,13 @@ import { useRouter } from "next/navigation";
 export function ShippingSettingsForm({
   initial,
 }: {
-  initial: Record<string, string | number | boolean>;
+  initial: Record<string, string | number | boolean | string[]>;
 }) {
   const router = useRouter();
   const [values, setValues] = useState(initial);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const issues = Array.isArray(initial.issues) ? initial.issues : [];
 
   function set(key: string, value: string | number | boolean) {
     setValues((current) => ({ ...current, [key]: value }));
@@ -80,6 +81,13 @@ export function ShippingSettingsForm({
         />
         Auto-sync paid and COD orders
       </label>
+      {issues.length ? (
+        <ul className="list-disc space-y-1 pl-5 font-body text-body-md text-error">
+          {issues.map((issue) => (
+            <li key={issue}>{issue}</li>
+          ))}
+        </ul>
+      ) : null}
       {error ? <p className="font-body text-body-md text-error">{error}</p> : null}
       <button className="btn w-fit" disabled={pending}>
         {pending ? "Saving…" : "Save settings"}

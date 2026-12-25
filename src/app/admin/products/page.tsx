@@ -1,10 +1,13 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { listProducts } from "@/server/data";
+import { listProducts, productShippingGaps } from "@/server/data";
 import { Bottle } from "@/components/product/bottle";
 
 export default async function AdminProducts() {
-  const products = await listProducts({ admin: true });
+  const [products, gaps] = await Promise.all([
+    listProducts({ admin: true }),
+    productShippingGaps(),
+  ]);
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -25,6 +28,36 @@ export default async function AdminProducts() {
           New formulation
         </Link>
       </div>
+
+      {gaps.length ? (
+        <section className="rounded-xl border border-error/40 bg-surface-lowest p-4">
+          <h2 className="font-title text-title-md text-on-surface">
+            Products needing shipping confirmation
+          </h2>
+          <p className="mt-1 font-body text-body-md text-on-surface-variant">
+            Review SKU, HSN, GST, weight, and dimensions before live shipping.
+            Historical catalog values were left unchanged and still need warehouse confirmation.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {gaps.map((product) => (
+              <li key={product.id} className="font-body text-body-md text-on-surface">
+                <Link
+                  href={`/admin/products/${product.id}`}
+                  className="text-primary underline underline-offset-4"
+                >
+                  {product.name}
+                </Link>
+                <span className="ml-2 font-mono text-mono-sm text-on-surface-variant">
+                  {product.sku}
+                </span>
+                <span className="mt-0.5 block text-on-surface-variant">
+                  {product.issues.join(" ")}
+                </span>
+              </li>
+            ))}
+          </ul>
+        </section>
+      ) : null}
 
       <div className="overflow-auto rounded-xl border border-outline-variant bg-surface-lowest">
         <table className="w-full min-w-[720px] text-left">

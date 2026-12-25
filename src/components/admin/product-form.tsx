@@ -26,6 +26,7 @@ export type ProductFormValues = {
   gstPercent: number;
   shippingType: string;
   fragile: boolean;
+  physical: boolean;
   category: string;
   concerns: string[];
   skinTypes: string[];
@@ -53,13 +54,14 @@ const empty: ProductFormValues = {
   stock: 40,
   imageUrl: "",
   hsn: "3304",
-  weightGrams: 200,
-  lengthCm: 12,
-  breadthCm: 8,
-  heightCm: 6,
+  weightGrams: 0,
+  lengthCm: 0,
+  breadthCm: 0,
+  heightCm: 0,
   gstPercent: 18,
   shippingType: "SURFACE",
   fragile: false,
+  physical: true,
   category: "serum",
   concerns: ["pigmentation"],
   skinTypes: ["Combination"],
@@ -140,10 +142,10 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
         </div>
       </div>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        <div><label className="label">Weight (g)</label><input type="number" className="field" value={values.weightGrams} onChange={(event) => set("weightGrams", Number(event.target.value))} /></div>
-        <div><label className="label">Length (cm)</label><input type="number" className="field" value={values.lengthCm} onChange={(event) => set("lengthCm", Number(event.target.value))} /></div>
-        <div><label className="label">Breadth (cm)</label><input type="number" className="field" value={values.breadthCm} onChange={(event) => set("breadthCm", Number(event.target.value))} /></div>
-        <div><label className="label">Height (cm)</label><input type="number" className="field" value={values.heightCm} onChange={(event) => set("heightCm", Number(event.target.value))} /></div>
+        <div><label className="label">Weight (g)</label><input type="number" min={1} className="field" value={values.weightGrams || ""} onChange={(event) => set("weightGrams", Number(event.target.value))} required={values.physical} /></div>
+        <div><label className="label">Length (cm)</label><input type="number" min={0.5} step="0.1" className="field" value={values.lengthCm || ""} onChange={(event) => set("lengthCm", Number(event.target.value))} required={values.physical} /></div>
+        <div><label className="label">Breadth (cm)</label><input type="number" min={0.5} step="0.1" className="field" value={values.breadthCm || ""} onChange={(event) => set("breadthCm", Number(event.target.value))} required={values.physical} /></div>
+        <div><label className="label">Height (cm)</label><input type="number" min={0.5} step="0.1" className="field" value={values.heightCm || ""} onChange={(event) => set("heightCm", Number(event.target.value))} required={values.physical} /></div>
         <div><label className="label">GST %</label><input type="number" className="field" value={values.gstPercent} onChange={(event) => set("gstPercent", Number(event.target.value))} /></div>
         <div>
           <label className="label">Shipping type</label>
@@ -155,6 +157,10 @@ export function ProductForm({ initial, id }: { initial?: ProductFormValues; id?:
       <label className="flex items-center gap-2 text-sm">
         <input type="checkbox" checked={values.fragile} onChange={(event) => set("fragile", event.target.checked)} />
         Fragile product
+      </label>
+      <label className="flex items-center gap-2 text-sm">
+        <input type="checkbox" checked={values.physical} onChange={(event) => set("physical", event.target.checked)} />
+        Physical product that needs shipping
       </label>
       <label className="label">Concern line</label>
       <input className="field" value={values.concernLine} onChange={(event) => set("concernLine", event.target.value)} required />

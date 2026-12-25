@@ -1,4 +1,4 @@
-import { nestFetch, jsonError } from "@/lib/nest";
+import { nestFetch } from "@/lib/nest";
 
 async function proxy(
   request: Request,
@@ -16,7 +16,12 @@ async function proxy(
     auth: true,
     body: body || undefined,
   });
-  if (!result.ok) return jsonError(result.error, result.status);
+  if (!result.ok) {
+    return Response.json(
+      { error: result.error, ...(result.details ?? {}) },
+      { status: result.status },
+    );
+  }
   return Response.json(result.data);
 }
 

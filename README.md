@@ -32,12 +32,12 @@ Mira’s account has Seravia Points and past orders. Codes: `WELCOME10`, `CLINIC
 
 ## Razorpay test payments
 
-Put the test keys on the Nest API, not in the browser:
+Put the test keys on the Nest API only. The Key Secret and webhook secret must stay backend-only. The storefront may receive the public Key ID from checkout.
 
 ```
 RAZORPAY_KEY_ID=rzp_test_...
 RAZORPAY_KEY_SECRET=...
-NEXT_PUBLIC_RAZORPAY_KEY_ID=rzp_test_...
+RAZORPAY_WEBHOOK_SECRET=...
 PAYMENTS_MODE=test
 ```
 

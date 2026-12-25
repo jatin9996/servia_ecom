@@ -16,7 +16,9 @@ const links = [
   { href: "/admin/shipping/returns", label: "Returns" },
   { href: "/admin/shipping/ndr", label: "NDR" },
   { href: "/admin/shipping/rto", label: "RTO" },
+  { href: "/admin/shipping/failed", label: "Failed" },
   { href: "/admin/shipping/couriers", label: "Couriers" },
+  { href: "/admin/shipping/account", label: "Account" },
   { href: "/admin/shipping/settings", label: "Settings" },
 ] as const;
 

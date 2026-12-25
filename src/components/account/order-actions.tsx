@@ -9,6 +9,7 @@ export function CustomerOrderActions({
   status,
   paymentStatus,
   email,
+  token,
   allowManage = true,
 }: {
   orderId: string;
@@ -16,6 +17,7 @@ export function CustomerOrderActions({
   status: string;
   paymentStatus: string;
   email?: string;
+  token?: string;
   allowManage?: boolean;
 }) {
   const router = useRouter();
@@ -28,7 +30,8 @@ export function CustomerOrderActions({
   const showInvoice = paymentStatus === "PAID" || paymentStatus === "COD" || paymentStatus === "REFUNDED" || paymentStatus === "PARTIALLY_REFUNDED";
 
   const invoiceQuery = new URLSearchParams();
-  if (email) invoiceQuery.set("email", email);
+  if (token) invoiceQuery.set("token", token);
+  else if (email) invoiceQuery.set("email", email);
   const invoiceHref = `/api/orders/${encodeURIComponent(orderNumber)}/invoice${
     invoiceQuery.size ? `?${invoiceQuery}` : ""
   }`;

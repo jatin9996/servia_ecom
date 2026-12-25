@@ -8,6 +8,7 @@ export function TrackOrderForm() {
   const router = useRouter();
   const [orderNumber, setOrderNumber] = useState("");
   const [email, setEmail] = useState("");
+  const [token, setToken] = useState("");
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
 
@@ -19,7 +20,10 @@ export function TrackOrderForm() {
     const response = await fetch("/api/orders/track", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ orderNumber, email }),
+      body: JSON.stringify({
+        orderNumber,
+        ...(token.trim() ? { token: token.trim() } : { email }),
+      }),
     });
     const data = (await response.json()) as {
       error?: string;
@@ -32,9 +36,10 @@ export function TrackOrderForm() {
       return;
     }
 
-    router.push(
-      `/order/${data.orderNumber}?email=${encodeURIComponent(email.trim())}`,
-    );
+    const query = token.trim()
+      ? `token=${encodeURIComponent(token.trim())}`
+      : `email=${encodeURIComponent(email.trim())}`;
+    router.push(`/order/${data.orderNumber}?${query}`);
   }
 
   return (
@@ -45,7 +50,7 @@ export function TrackOrderForm() {
       <span className="font-mono text-mono-sm text-secondary">ORDER LOOKUP</span>
       <h1 className="mt-2 font-headline text-headline-md text-on-surface">Track your order</h1>
       <p className="mt-2 font-body text-body-md text-on-surface-variant">
-        Enter the order number and email address used at checkout.
+        Enter the order number and the access code from checkout. Older orders can still use the checkout email.
       </p>
 
       <div className="mt-5">
@@ -60,10 +65,20 @@ export function TrackOrderForm() {
       </div>
 
       <div className="mt-4">
-        <label className="label">Checkout email</label>
+        <label className="label">Access code</label>
+        <input
+          value={token}
+          onChange={(event) => setToken(event.target.value)}
+          placeholder="From your order confirmation"
+          className="field"
+        />
+      </div>
+
+      <div className="mt-4">
+        <label className="label">Checkout email, for older orders</label>
         <input
           type="email"
-          required
+          required={!token.trim()}
           value={email}
           onChange={(event) => setEmail(event.target.value)}
           placeholder="you@example.com"
