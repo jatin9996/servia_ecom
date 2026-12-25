@@ -47,6 +47,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   const [serviceState, setServiceState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const idempotencyKey = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const assessmentKey = useRef("");
+  const [formTick, setFormTick] = useState(0);
   const [pending, setPending] = useState(false);
   const [demo, setDemo] = useState<{
     orderNumber: string;
@@ -103,6 +106,63 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       window.clearTimeout(handle);
     };
   }, [pincode, method, subtotal, items]);
+
+  useEffect(() => {
+    const form = formRef.current;
+    if (!form || items.length === 0) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const data = new FormData(form);
+      const email = String(data.get("email") ?? "").trim();
+      const address = {
+        fullName: String(data.get("fullName") ?? "").trim(),
+        phone: String(data.get("phone") ?? "").trim(),
+        line1: String(data.get("line1") ?? "").trim(),
+        line2: String(data.get("line2") ?? "").trim(),
+        city: String(data.get("city") ?? "").trim(),
+        state: String(data.get("state") ?? "").trim(),
+        pincode: String(data.get("pincode") ?? pincode).trim(),
+      };
+      if (
+        !email ||
+        address.fullName.length < 2 ||
+        !/^[6-9]\d{9}$/.test(address.phone) ||
+        address.line1.length < 4 ||
+        address.city.length < 2 ||
+        address.state.length < 2 ||
+        !/^\d{6}$/.test(address.pincode)
+      ) {
+        return;
+      }
+      const key = JSON.stringify({
+        items: items.map((item) => [item.productId, item.qty]),
+        email,
+        address,
+        coupon: coupon?.code ?? "",
+        points: usePoints ? user?.points ?? 0 : 0,
+      });
+      if (assessmentKey.current === key) return;
+      assessmentKey.current = key;
+      void fetch("/api/checkout/rto-assessment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: items.map((item) => ({ productId: item.productId, qty: item.qty })),
+          email,
+          address,
+          couponCode: coupon?.code,
+          pointsToUse: usePoints ? user?.points ?? 0 : 0,
+          source: window.location.search.slice(0, 255),
+        }),
+      }).catch(() => {
+        if (!cancelled) assessmentKey.current = "";
+      });
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [items, coupon, usePoints, user?.points, pincode, formTick]);
 
   useEffect(() => {
     let cancelled = false;
@@ -336,7 +396,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   return (
     <>
       <form
+        ref={formRef}
         onSubmit={place}
+        onInput={() => setFormTick((tick) => tick + 1)}
         className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12"
       >
         <div className="flex flex-col gap-gutter-lg lg:col-span-7">

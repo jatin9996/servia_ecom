@@ -116,7 +116,7 @@ export function ShipmentActions({
               Generate label
             </button>
             <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/invoice`)}>
-              {invoiceUrl ? "Refresh invoice" : "Generate invoice"}
+              {invoiceUrl ? "Refresh shipping invoice" : "Generate shipping invoice"}
             </button>
             <button className="btn-line" disabled={Boolean(pending) || closed || cancellationPending} onClick={() => void call(`shipments/${shipmentId}/pickup`, { ...(pickupDate ? { pickupDate } : {}), ...(ewayBillNumber ? { ewayBillNumber } : {}) })}>
               Schedule pickup
@@ -215,7 +215,7 @@ export function ShipmentActions({
         ) : null}
         {invoiceUrl ? (
           <a className="text-primary underline" href={invoiceUrl} target="_blank" rel="noreferrer">
-            Download invoice
+            Download shipping invoice
           </a>
         ) : null}
         {manifestUrl ? (

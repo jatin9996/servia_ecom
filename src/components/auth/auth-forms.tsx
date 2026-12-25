@@ -1,33 +1,33 @@
 "use client";
 
-import { useState } from "react";
+import { useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { useAuth } from "@/components/auth/auth-context";
 import { PhoneAuthPanel } from "@/components/auth/phone-auth";
+import { sanitizeNextPath } from "@/lib/auth-redirect";
 
 export function AuthForm({ mode }: { mode: "login" | "register" }) {
   const router = useRouter();
   const params = useSearchParams();
   const { refresh } = useAuth();
+  const submittingRef = useRef(false);
   const [tab, setTab] = useState<"password" | "otp">("password");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
-  const next = params.get("next") || "/account";
+  const rawNext = params.get("next");
 
   function finish(role?: string) {
-    if (role === "ADMIN" && (next === "/account" || next.startsWith("/admin"))) {
-      router.push("/admin");
-      return;
-    }
-    router.push(next);
+    router.push(sanitizeNextPath(rawNext, role));
   }
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    if (submittingRef.current) return;
+    submittingRef.current = true;
     setPending(true);
     setError("");
     const form = new FormData(event.currentTarget);
@@ -39,46 +39,61 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             email,
             password,
           };
-    const response = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payload),
-    });
-    const data = (await response.json()) as {
-      error?: string;
-      created?: boolean;
-      user?: { role: string } | null;
-    };
-    setPending(false);
-    if (!response.ok) {
-      setError(data.error ?? "Could not continue.");
-      return;
+    try {
+      const response = await fetch(mode === "login" ? "/api/auth/login" : "/api/auth/register", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        created?: boolean;
+        user?: { role: string } | null;
+      } | null;
+      if (!response.ok || !data) {
+        setError(data?.error ?? "Could not continue.");
+        return;
+      }
+      if (mode === "register" && !data.user) {
+        setError("If that email is new, the account is ready. If you already have an account, sign in.");
+        return;
+      }
+      await refresh();
+      finish(data.user?.role);
+    } catch {
+      setError("Network error. Please try again.");
+    } finally {
+      submittingRef.current = false;
+      setPending(false);
     }
-    if (mode === "register" && !data.user) {
-      setError("If that email is new, the account is ready. If you already have an account, sign in.");
-      return;
-    }
-    await refresh();
-    finish(data.user?.role);
   }
 
   async function finishPhoneLogin(idToken: string) {
-    if (!idToken) {
+    if (submittingRef.current) return;
+    submittingRef.current = true;
+    try {
+      if (!idToken) {
+        await refresh();
+        finish();
+        return;
+      }
+      const response = await fetch("/api/auth/otp/firebase", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ idToken }),
+      });
+      const data = (await response.json().catch(() => null)) as {
+        error?: string;
+        user?: { role: string };
+      } | null;
+      if (!response.ok || !data) {
+        throw new Error(data?.error ?? "Could not verify the OTP.");
+      }
       await refresh();
-      finish();
-      return;
+      finish(data.user?.role);
+    } finally {
+      submittingRef.current = false;
     }
-    const response = await fetch("/api/auth/otp/firebase", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ idToken }),
-    });
-    const data = (await response.json()) as { error?: string; user?: { role: string } };
-    if (!response.ok) {
-      throw new Error(data.error ?? "Could not verify the OTP.");
-    }
-    await refresh();
-    finish(data.user?.role);
   }
 
   return (
@@ -201,7 +216,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
             <div className="mt-2 flex flex-wrap gap-2">
               <button
                 type="button"
-                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary"
+                disabled={pending}
+                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary disabled:opacity-50"
                 onClick={() => {
                   setEmail("mira@seravia.life");
                   setPassword("Seravia#Care1");
@@ -211,7 +227,8 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
               </button>
               <button
                 type="button"
-                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary"
+                disabled={pending}
+                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary disabled:opacity-50"
                 onClick={() => {
                   setEmail("admin@seravia.life");
                   setPassword("Seravia#Admin1");

@@ -21,12 +21,17 @@ export default async function AdminProducts() {
             {products.length} formulations in the clinical catalog
           </p>
         </div>
-        <Link href="/admin/products/new" className="btn">
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-            add
-          </span>
-          New formulation
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link href="/admin/products/shipping" className="btn">
+            Shipping data
+          </Link>
+          <Link href="/admin/products/new" className="btn">
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              add
+            </span>
+            New formulation
+          </Link>
+        </div>
       </div>
 
       {gaps.length ? (

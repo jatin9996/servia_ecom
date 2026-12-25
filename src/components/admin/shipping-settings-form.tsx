@@ -37,6 +37,11 @@ export function ShippingSettingsForm({
         packagingWeightGrams: Number(values.packagingWeightGrams),
         paddingCm: Number(values.paddingCm),
         maxPackageKg: Number(values.maxPackageKg),
+        packagingType: String(values.packagingType ?? "STANDARD_CARTON"),
+        packagingActive: values.packagingActive !== false,
+        packagingLengthCm: Number(values.packagingLengthCm ?? 0),
+        packagingBreadthCm: Number(values.packagingBreadthCm ?? 0),
+        packagingHeightCm: Number(values.packagingHeightCm ?? 0),
         autoSync: Boolean(values.autoSync),
       }),
     });
@@ -60,9 +65,13 @@ export function ShippingSettingsForm({
         ["pickupAddress", "Pickup address"],
         ["pickupCity", "Pickup city"],
         ["pickupState", "Pickup state"],
+        ["packagingType", "Packaging type"],
         ["packagingWeightGrams", "Packaging weight (g)"],
         ["paddingCm", "Padding (cm)"],
         ["maxPackageKg", "Max package (kg)"],
+        ["packagingLengthCm", "Optional carton length (cm)"],
+        ["packagingBreadthCm", "Optional carton breadth (cm)"],
+        ["packagingHeightCm", "Optional carton height (cm)"],
       ].map(([key, label]) => (
         <label key={key} className="block">
           <span className="label">{label}</span>
@@ -73,6 +82,18 @@ export function ShippingSettingsForm({
           />
         </label>
       ))}
+      <p className="font-body text-body-md text-on-surface-variant">
+        Packed shipment size is product measurements plus padding. Optional carton
+        dimensions are stored centrally and stay separate from product size.
+      </p>
+      <label className="flex items-center gap-2 text-sm">
+        <input
+          type="checkbox"
+          checked={values.packagingActive !== false}
+          onChange={(event) => set("packagingActive", event.target.checked)}
+        />
+        Packaging profile active
+      </label>
       <label className="flex items-center gap-2 text-sm">
         <input
           type="checkbox"

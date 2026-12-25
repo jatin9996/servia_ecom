@@ -12,6 +12,7 @@ const links = [
   { href: "/admin/orders", label: "Orders", icon: "receipt_long" },
   { href: "/admin/invoices", label: "Invoices", icon: "request_quote" },
   { href: "/admin/shipping", label: "Shipping & Logistics", icon: "local_shipping" },
+  { href: "/admin/gokwik", label: "GoKwik RTO", icon: "policy" },
   { href: "/admin/returns", label: "Returns", icon: "assignment_return" },
   { href: "/admin/notifications", label: "Notifications", icon: "notifications" },
   { href: "/admin/customers", label: "Customers", icon: "group" },

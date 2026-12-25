@@ -403,7 +403,14 @@ export type ShipmentRow = {
   volumetricWeightKg?: number | null;
   chargeableWeightKg?: number | null;
   cancelProviderMessage?: string | null;
-  order?: { orderNumber: string; email: string; status: string };
+  order?: {
+    orderNumber: string;
+    email: string;
+    status: string;
+    paymentMethod?: string;
+    paymentStatus?: string;
+    invoice?: { id: string; invoiceNumber: string } | null;
+  };
   events?: { id: string; status: string; message?: string | null; occurredAt: string }[];
   packages?: Array<{
     id: string;
@@ -424,6 +431,8 @@ export type ShipmentRow = {
     error?: string | null;
     createdAt: string;
   }>;
+  ndrCases?: Array<{ id: string; status: string; reason?: string | null }>;
+  rtoCases?: Array<{ id: string; status: string; reason?: string | null }>;
 };
 
 export async function listShipments(query: {
@@ -493,10 +502,169 @@ export async function productShippingGaps() {
       heightCm: number;
       gstPercent: number;
       active: boolean;
+      measurementStatus?: string;
       issues: string[];
     }>
   >("/admin/products/shipping-gaps", { auth: true });
   if (!result.ok) return [];
+  return result.data;
+}
+
+export type ProductShippingRow = {
+  id: string;
+  name: string;
+  sku: string;
+  physical: boolean;
+  active: boolean;
+  weightGrams: number;
+  lengthCm: number;
+  breadthCm: number;
+  heightCm: number;
+  hsn: string;
+  gstPercent: number;
+  measurementStatus: string;
+  measurementsUpdatedAt: string | Date | null;
+  measurementsUpdatedBy: string | null;
+  measurementsVerifiedAt: string | Date | null;
+  measurementsVerifiedBy: string | null;
+  readyForLiveShipping: boolean;
+  issues: string[];
+};
+
+export async function productShippingData() {
+  const result = await nestFetch<ProductShippingRow[]>(
+    "/admin/products/shipping-data",
+    { auth: true },
+  );
+  if (!result.ok) return [];
+  return result.data;
+}
+
+export type MeasurementImportBatchRow = {
+  id: string;
+  batchCode: string;
+  actorId: string | null;
+  importedBy: string | null;
+  source: string;
+  fileName: string;
+  fileHash: string;
+  mode: "STRICT" | "VALID_ONLY" | string;
+  status: "COMPLETED" | "PARTIAL" | "REJECTED" | string;
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  updatedProducts: number;
+  failedProducts: number;
+  note: string | null;
+  createdAt: string;
+};
+
+export type MeasurementImportRowDetail = {
+  id: string;
+  rowNumber: number;
+  productId: string | null;
+  sku: string;
+  status: string;
+  errors: string[];
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  notes: string | null;
+  createdAt: string;
+};
+
+export type MeasurementImportBatchDetail = MeasurementImportBatchRow & {
+  rows: MeasurementImportRowDetail[];
+};
+
+export async function measurementImportHistory(page = 1, limit = 25) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  const result = await nestFetch<MeasurementImportBatchRow[]>(
+    `/admin/products/measurement-imports?${params}`,
+    { auth: true },
+  );
+  if (!result.ok) return { batches: [] as MeasurementImportBatchRow[], meta: null };
+  return { batches: result.data, meta: result.meta ?? null };
+}
+
+export async function shippingReadiness() {
+  const result = await nestFetch<{
+    mode: string;
+    live: boolean;
+    simulated: boolean;
+    packaging: {
+      source: string;
+      packagingType: string;
+      packagingActive: boolean;
+      packagingWeightGrams: number;
+      paddingCm: number;
+      maxPackageKg: number;
+      packagingLengthCm: number;
+      packagingBreadthCm: number;
+      packagingHeightCm: number;
+      note: string;
+    };
+    totals: {
+      activePhysical: number;
+      verified: number;
+      unverified: number;
+      needsReview: number;
+      readyForLiveShipping: number;
+      blockedFromLiveShipping: number;
+    };
+    products: Array<{
+      id: string;
+      name: string;
+      sku: string;
+      measurementStatus: string;
+      weightGrams: number;
+      lengthCm: number;
+      breadthCm: number;
+      heightCm: number;
+      hsn: string;
+      gstPercent: number;
+      packedWeightKg: number | null;
+      packedLengthCm: number | null;
+      packedBreadthCm: number | null;
+      packedHeightCm: number | null;
+      readyForLiveShipping: boolean;
+      issues: string[];
+    }>;
+  }>("/admin/shipping/readiness", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function shippingCostAnalysis() {
+  const result = await nestFetch<{
+    checkoutRulesUnchanged: boolean;
+    note: string;
+    absorbedTotal: number;
+    scenarios: Array<{
+      label: string;
+      orderValue: number;
+      paymentMethod: string;
+      checkoutShippingFee: number;
+      courierFreightEstimate: number;
+      absorbedBySeravia: number;
+      difference: number;
+      packageWeightKg: number;
+    }>;
+    orders: Array<{
+      orderId: string;
+      orderNumber: string;
+      orderValue: number;
+      paymentMethod: string;
+      checkoutShippingFee: number;
+      courierFreightEstimate: number;
+      absorbedBySeravia: number;
+      difference: number;
+      packageWeightKg: number;
+    }>;
+  }>("/admin/shipping/cost-analysis", { auth: true });
+  if (!result.ok) return null;
   return result.data;
 }
 

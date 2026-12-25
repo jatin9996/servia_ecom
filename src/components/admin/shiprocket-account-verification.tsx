@@ -1,7 +1,11 @@
 "use client";
 
 import { useMemo, useState } from "react";
-import { DIAGNOSTIC_CHECK_LABELS } from "@/lib/shiprocket-diagnostic";
+import {
+  DIAGNOSTIC_CHECK_LABELS,
+  DIAGNOSTIC_STATUSES,
+  READINESS_CHECK_LABELS,
+} from "@/lib/shiprocket-diagnostic";
 
 type CheckMap = Record<string, string>;
 
@@ -14,6 +18,16 @@ type Overview = {
   checks: CheckMap;
   verifiedAt?: Record<string, string>;
   details?: Record<string, unknown>;
+  readiness?: {
+    authentication: string;
+    registeredPickupLocation: string;
+    pickupConfiguration: string;
+    pickupPinMatch: string;
+    walletBalance: string;
+    serviceabilityVerification: string;
+    liveShipmentReadiness: string;
+    explanations: string[];
+  };
 };
 
 export function ShiprocketAccountVerification({ overview }: { overview: Overview }) {
@@ -22,6 +36,8 @@ export function ShiprocketAccountVerification({ overview }: { overview: Overview
   const [pending, setPending] = useState("");
   const [error, setError] = useState("");
   const [detail, setDetail] = useState<unknown>(overview.details ?? null);
+  const [readiness, setReadiness] = useState(overview.readiness);
+  const [explanations, setExplanations] = useState<string[]>(overview.readiness?.explanations ?? []);
   const [deliveryPincode, setDeliveryPincode] = useState("");
   const [declaredValue, setDeclaredValue] = useState("499");
   const [weightKg, setWeightKg] = useState("0.5");
@@ -95,14 +111,19 @@ export function ShiprocketAccountVerification({ overview }: { overview: Overview
     for (const [key, value] of Object.entries(data)) {
       if (
         typeof value === "string" &&
-        ["PASS", "FAIL", "MATCH", "MISMATCH", "AVAILABLE", "UNAVAILABLE", "NOT TESTED"].includes(
-          value,
-        )
+        DIAGNOSTIC_STATUSES.includes(value as (typeof DIAGNOSTIC_STATUSES)[number])
       ) {
         nextChecks[key] = value;
       }
     }
     setChecks((current) => ({ ...current, ...nextChecks }));
+    if (data.readiness && typeof data.readiness === "object") {
+      const nextReadiness = data.readiness as Overview["readiness"];
+      setReadiness(nextReadiness);
+      setExplanations(nextReadiness?.explanations ?? []);
+    } else {
+      void refreshOverview();
+    }
     const stamp = typeof data.verifiedAt === "string" ? data.verifiedAt : new Date().toISOString();
     setVerifiedAt((current) => {
       const next = { ...current };
@@ -110,6 +131,25 @@ export function ShiprocketAccountVerification({ overview }: { overview: Overview
       return next;
     });
   }
+
+  async function refreshOverview() {
+    const response = await fetch("/api/admin/shipping/diagnostics", { method: "GET" });
+    const json = (await response.json().catch(() => null)) as Overview | null;
+    if (!response.ok || !json) return;
+    setChecks(json.checks);
+    setVerifiedAt(json.verifiedAt ?? {});
+    setReadiness(json.readiness);
+    setExplanations(json.readiness?.explanations ?? []);
+  }
+
+  const readinessRows = READINESS_CHECK_LABELS.map(([key, label]) => ({
+    key,
+    label,
+    value:
+      readiness && key in readiness
+        ? String(readiness[key as keyof typeof readiness] ?? "NOT TESTED")
+        : "NOT TESTED",
+  }));
 
   return (
     <section className="rounded-xl border border-outline-variant bg-surface-lowest p-4">
@@ -127,6 +167,35 @@ export function ShiprocketAccountVerification({ overview }: { overview: Overview
         Live shipping active: {overview.liveShippingActive ? "yes" : "no"}. MPS enabled:{" "}
         {overview.mpsEnabled ? "yes" : "no"}.
       </p>
+      <div className="mt-4 overflow-x-auto">
+        <h3 className="font-headline text-headline-sm text-on-surface">Live shipment readiness</h3>
+        <p className="mt-1 font-body text-body-md text-on-surface-variant">
+          Read-only operational checks. LIVE READY is shown only when every mandatory requirement has passed.
+        </p>
+        <table className="mt-3 min-w-full text-left">
+          <thead>
+            <tr className="font-label text-label-sm text-on-surface-variant">
+              <th className="py-2 pr-4">Check</th>
+              <th className="py-2">Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {readinessRows.map((row) => (
+              <tr key={row.key} className="border-t border-outline-variant">
+                <td className="py-2 pr-4 font-body text-body-md text-on-surface">{row.label}</td>
+                <td className="py-2 font-label text-label-sm text-on-surface">{row.value}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        {explanations.length ? (
+          <ul className="mt-3 list-disc space-y-1 pl-5 font-body text-body-md text-on-surface-variant">
+            {explanations.map((item) => (
+              <li key={item}>{item}</li>
+            ))}
+          </ul>
+        ) : null}
+      </div>
       <div className="mt-4 overflow-x-auto">
         <table className="min-w-full text-left">
           <thead>

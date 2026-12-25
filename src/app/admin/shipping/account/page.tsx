@@ -12,6 +12,16 @@ export default async function Page() {
     checks: Record<string, string>;
     verifiedAt?: Record<string, string>;
     details?: Record<string, unknown>;
+    readiness?: {
+      authentication: string;
+      registeredPickupLocation: string;
+      pickupConfiguration: string;
+      pickupPinMatch: string;
+      walletBalance: string;
+      serviceabilityVerification: string;
+      liveShipmentReadiness: string;
+      explanations: string[];
+    };
   }>("/admin/shipping/diagnostics", { auth: true });
 
   return (

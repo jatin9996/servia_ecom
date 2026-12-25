@@ -32,7 +32,9 @@ export default async function AdminShippingDashboardPage() {
         </p>
         {stats && !stats.pickupReady ? (
           <p className="mt-2 font-body text-body-md text-error">
-            Save a real pickup address, phone, and PIN code in shipping settings before creating shipments.
+            {stats.live
+              ? "Save a registered Shiprocket pickup nickname, matching PIN, real warehouse address, and phone before live shipment processing."
+              : "Pickup settings still use placeholders. Simulated shipments can continue, but live Shiprocket processing stays blocked until a real warehouse is saved."}
           </p>
         ) : null}
         {stats?.simulated ? (

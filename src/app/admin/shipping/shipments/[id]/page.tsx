@@ -26,14 +26,45 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
       <dl className="grid gap-2 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg font-body text-body-md text-on-surface-variant sm:grid-cols-2">
         <div>Order: {shipment.order?.orderNumber ?? shipment.orderId}</div>
         <div>Customer: {shipment.order?.email ?? "—"}</div>
-        <div>Status: {shipment.status}</div>
+        <div>Payment: {shipment.order?.paymentMethod ?? "—"} · {shipment.order?.paymentStatus ?? "—"}</div>
+        <div>Order status: {shipment.order?.status ?? "—"}</div>
+        <div>Provider: {simulated ? "SIMULATED" : shipment.provider ?? "SHIPROCKET"}</div>
+        <div>Shipping status: {shipment.status}</div>
         <div>Courier: {shipment.courierName ?? "Pending"}</div>
+        <div>AWB: {shipment.awb ?? "Pending"}</div>
+        <div>Pickup: {shipment.pickupStatus ?? "Not scheduled"}</div>
+        <div>Manifest: {shipment.manifestUrl ? "Generated" : "Not generated"}</div>
         <div>Shipping charge: ₹{shipment.freightCharge ?? 0}</div>
         <div>Sync: {shipment.syncStatus ?? "—"}</div>
         <div>Package weight: {shipment.packageWeightKg ?? "—"} kg</div>
         <div>Chargeable weight: {shipment.chargeableWeightKg ?? "—"} kg</div>
+        <div>
+          Seravia tax invoice:{" "}
+          {shipment.order?.invoice?.invoiceNumber ? (
+            <Link className="text-primary underline" href={`/admin/invoices/${shipment.order.invoice.id}`}>
+              {shipment.order.invoice.invoiceNumber}
+            </Link>
+          ) : (
+            "Not issued"
+          )}
+        </div>
+        <div>Shiprocket shipping invoice: {shipment.invoiceUrl ? "Available" : "Not generated"}</div>
+        <div>
+          Retry:{" "}
+          {shipment.lastFailedOperation || shipment.syncStatus === "FAILED"
+            ? `Eligible for ${shipment.lastFailedOperation ?? "SYNC"} retry`
+            : "Not required"}
+        </div>
+        {shipment.lastError ? <div>Last error: {shipment.lastError}</div> : null}
         {shipment.cancelProviderMessage ? (
           <div>Cancellation: {shipment.cancelProviderMessage}</div>
+        ) : null}
+        {shipment.isReturn ? <div>Return shipment</div> : null}
+        {shipment.ndrCases?.[0] ? (
+          <div>NDR: {shipment.ndrCases[0].status}{shipment.ndrCases[0].reason ? ` — ${shipment.ndrCases[0].reason}` : ""}</div>
+        ) : null}
+        {shipment.rtoCases?.[0] ? (
+          <div>RTO: {shipment.rtoCases[0].status}{shipment.rtoCases[0].reason ? ` — ${shipment.rtoCases[0].reason}` : ""}</div>
         ) : null}
       </dl>
       {shipment.packages?.length ? (
