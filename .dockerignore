@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.gitignore
+.env
+.env.*
+!.env.example
+backups
+*.dump
+*.pem
+*.key
+service-account*.json
+*-firebase-adminsdk-*.json
+*.log
+.DS_Store

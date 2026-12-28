@@ -1,7 +1,6 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { categoryName } from "@/lib/catalog";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import { Stars } from "@/components/product/stars";
 import { AddToBag } from "@/components/product/add-to-bag";
 import { WishlistButton } from "@/components/product/wishlist-button";
@@ -15,89 +14,146 @@ export type CardProduct = Omit<BagItem, "qty"> & {
   category: string;
   whenToUse?: string;
   activeLabel?: string;
+  secondaryImageUrl?: string | null;
+  hasVariants?: boolean;
 };
 
 export function ProductCard({ product }: { product: CardProduct }) {
+  const savings = Math.max(0, product.mrp - product.price);
   const discountPct =
     product.mrp > product.price
-      ? Math.round(((product.mrp - product.price) / product.mrp) * 100)
+      ? Math.round((savings / product.mrp) * 100)
       : 0;
-  const activeLine =
-    product.activeLabel?.trim() || product.mark || product.concernLine;
+  const soldOut = product.stock < 1;
+  const lowStock = product.stock > 0 && product.stock <= 5;
+  const hasSecondImage = Boolean(
+    product.secondaryImageUrl && product.secondaryImageUrl !== product.imageUrl,
+  );
 
   return (
-    <article className="group card flex h-full flex-col overflow-hidden">
-      <Link href={`/shop/${product.slug}`} className="block flex-1">
-        <div className="relative grid aspect-[4/5] place-items-center overflow-hidden bg-surface-low sm:aspect-[3/4]">
+    <article className="group card flex h-full w-full flex-col overflow-hidden">
+      <Link
+        href={`/shop/${product.slug}`}
+        className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+      >
+        <div className="relative grid h-[148px] w-full shrink-0 place-items-center overflow-hidden bg-surface-low sm:h-[185px] lg:h-[205px]">
           {product.badge ? (
-            <span className="absolute left-3 top-3 z-10 rounded-full bg-primary px-2.5 py-1 font-label text-[9px] uppercase tracking-[0.12em] text-primary-on">
+            <span className="absolute left-2 top-2 z-10 rounded-full bg-primary px-2 py-0.5 font-label text-[9px] uppercase tracking-[0.12em] text-primary-on">
               {product.badge}
             </span>
           ) : null}
-          <div className="absolute right-2.5 top-2.5 z-10 flex items-center gap-1">
+          <div className="absolute right-2 top-2 z-10 flex items-center gap-1">
             {discountPct > 0 ? (
-              <span className="promo-chip">−{discountPct}%</span>
+              <span className="promo-chip !px-1.5 !py-0.5 !text-[10px]">−{discountPct}%</span>
             ) : null}
             <WishlistButton productId={product.productId} />
           </div>
-          <div className="transition duration-500 ease-out group-hover:scale-[1.05]">
-            <Bottle
-              accent={product.accent}
-              mark={product.mark}
-              size={132}
-              category={product.category}
-            />
+
+          <div className="relative h-full w-full">
+            <div
+              className={`h-full w-full transition duration-300 ease-out ${
+                hasSecondImage ? "lg:group-hover:opacity-0" : "group-hover:scale-[1.03]"
+              }`}
+            >
+              <ProductMedia
+                src={product.imageUrl}
+                alt={product.name}
+                accent={product.accent}
+                mark={product.mark}
+                category={product.category}
+                fallbackSize={100}
+                paddingClassName="p-2.5 sm:p-3"
+                sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 25vw"
+              />
+            </div>
+            {hasSecondImage ? (
+              <div className="pointer-events-none absolute inset-0 hidden opacity-0 transition-opacity duration-300 ease-out lg:block lg:group-hover:opacity-100">
+                <ProductMedia
+                  src={product.secondaryImageUrl}
+                  alt=""
+                  accent={product.accent}
+                  mark={product.mark}
+                  category={product.category}
+                  fallbackSize={100}
+                  paddingClassName="p-2.5 sm:p-3"
+                  sizes="25vw"
+                />
+              </div>
+            ) : null}
           </div>
-          <div className="absolute bottom-4 left-1/2 z-10 hidden -translate-x-1/2 opacity-0 transition-opacity duration-state-change group-hover:opacity-100 sm:block">
+
+          <div className="absolute bottom-2 left-1/2 z-10 hidden -translate-x-1/2 opacity-0 transition-opacity duration-state-change group-hover:opacity-100 sm:block">
             <QuickViewButton product={product} />
           </div>
         </div>
 
-        <div className="px-3.5 pt-3.5 sm:px-4">
-          <p className="font-label text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">
-            {categoryName(product.category)}
-          </p>
-          <h3 className="mt-1 font-title text-[0.98rem] leading-snug tracking-tight text-on-surface sm:text-title-md">
+        <div className="flex flex-1 flex-col px-3 pt-2.5 sm:px-3.5 sm:pt-3">
+          <h3
+            title={product.name}
+            className="line-clamp-2 min-h-[2.45rem] font-title text-[0.9rem] leading-snug tracking-tight text-on-surface sm:text-[0.95rem]"
+          >
             {product.name}
           </h3>
-          <p className="mt-1 line-clamp-2 font-body text-[12px] leading-5 text-on-surface-variant sm:text-sm">
-            {product.concernLine}
-          </p>
-          <p className="mt-1 font-mono text-[10px] uppercase tracking-[0.12em] text-secondary">
-            {activeLine}
-          </p>
 
-          <div className="mt-2">
+          {product.size ? (
+            <p className="mt-0.5 font-mono text-[10px] uppercase tracking-[0.08em] text-on-surface-variant">
+              {product.size}
+            </p>
+          ) : null}
+
+          <div className="mt-1.5 min-h-[1.25rem]">
             {product.ratingCount > 0 ? (
               <Stars value={product.ratingAvg} count={product.ratingCount} />
             ) : (
               <span className="font-label text-[11px] text-on-surface-variant">
-                New formula
+                No reviews yet
               </span>
             )}
           </div>
 
-          <div className="mt-3 flex items-baseline justify-between gap-2 border-t border-outline-variant/80 pt-3">
-            <div className="flex items-baseline gap-1.5">
-              <span className="font-mono text-sm tabular-nums text-on-surface sm:text-mono-md">
+          <div className="mt-auto pt-2">
+            <div className="flex flex-wrap items-baseline gap-x-1.5 gap-y-0.5 border-t border-outline-variant/70 pt-2">
+              <span className="font-mono text-sm font-medium tabular-nums text-on-surface sm:text-mono-md">
                 {inr(product.price)}
               </span>
               {product.mrp > product.price ? (
-                <span className="font-mono text-[11px] text-on-surface-variant line-through">
-                  {inr(product.mrp)}
-                </span>
+                <>
+                  <span className="font-mono text-[11px] tabular-nums text-on-surface-variant line-through">
+                    {inr(product.mrp)}
+                  </span>
+                  <span className="font-label text-[10px] text-promo">
+                    Save {inr(savings)}
+                  </span>
+                </>
               ) : null}
             </div>
-            <span className="font-mono text-[9px] uppercase tracking-[0.1em] text-on-surface-variant">
-              {product.whenToUse ? `${product.whenToUse} · ` : ""}
-              {product.size}
-            </span>
+            <p
+              className={`mt-1 font-label text-[11px] ${
+                soldOut
+                  ? "text-error"
+                  : lowStock
+                    ? "text-secondary"
+                    : "text-on-surface-variant"
+              }`}
+            >
+              {soldOut
+                ? "Out of stock"
+                : lowStock
+                  ? `Only ${product.stock} left`
+                  : "In stock"}
+            </p>
           </div>
         </div>
       </Link>
 
-      <div className="mt-auto px-3.5 pb-3.5 pt-3 sm:px-4 sm:pb-4">
-        <AddToBag product={product} compact />
+      <div className="px-3 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
+        {product.hasVariants ? (
+          <Link href={`/shop/${product.slug}`} className="btn w-full">
+            {soldOut ? "View options" : "Select options"}
+          </Link>
+        ) : (
+          <AddToBag product={product} compact />
+        )}
       </div>
     </article>
   );

@@ -20,9 +20,13 @@ export function inr(amount: number) {
   }).format(amount);
 }
 
-export function shippingFor(merchandise: number) {
+export function shippingFor(
+  merchandise: number,
+  freeShippingAt = FREE_SHIPPING_AT,
+  shippingFee = SHIPPING_FEE,
+) {
   if (merchandise <= 0) return 0;
-  return merchandise >= FREE_SHIPPING_AT ? 0 : SHIPPING_FEE;
+  return merchandise >= freeShippingAt ? 0 : shippingFee;
 }
 
 export function couponDiscount(subtotal: number, coupon: CouponRule | null) {
@@ -49,11 +53,17 @@ export function quote(input: {
   coupon: CouponRule | null;
   pointsRequested: number;
   pointsAvailable: number;
+  freeShippingAt?: number;
+  shippingFee?: number;
 }) {
   const discount = couponDiscount(input.subtotal, input.coupon);
   const pointsUsed = maxRedeemablePoints(input.subtotal, discount, Math.max(0, input.pointsRequested && input.pointsAvailable ? Math.min(input.pointsRequested, input.pointsAvailable) : 0));
   const merchandise = Math.max(0, input.subtotal - discount - pointsUsed);
-  const shipping = shippingFor(input.subtotal);
+  const shipping = shippingFor(
+    input.subtotal,
+    input.freeShippingAt ?? FREE_SHIPPING_AT,
+    input.shippingFee ?? SHIPPING_FEE,
+  );
   const total = merchandise + shipping;
   const pointsEarned = Math.floor(merchandise * POINTS_EARN_RATE);
   const gst = Math.round(merchandise - merchandise / (1 + GST_RATE));

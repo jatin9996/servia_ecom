@@ -93,7 +93,7 @@ export function PayBalance({
         const verifyData = (await verify.json()) as { error?: string };
         setError(
           verifyData.error ??
-            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life.",
+            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact our support team via the Contact page.",
         );
         return;
       }

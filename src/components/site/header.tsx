@@ -7,16 +7,18 @@ import { CATEGORIES, CONCERNS } from "@/lib/catalog";
 import { inr } from "@/lib/pricing";
 import { Logo } from "@/components/site/logo";
 import { PromoAnnouncement } from "@/components/promo/promo-announcement";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import { useCart } from "@/components/cart/cart-context";
 import { useAuth } from "@/components/auth/auth-context";
 import { useWishlist } from "@/components/product/wishlist-context";
 import type { CardProduct } from "@/components/product/card";
 
-export function Header() {
-  const { count, setOpen } = useCart();
-  const { user } = useAuth();
+export function Header({ showAnnouncement = true }: { showAnnouncement?: boolean } = {}) {
+  const { count, setOpen, ready: cartReady } = useCart();
+  const { user, loading: authLoading } = useAuth();
   const { ids: savedIds } = useWishlist();
+  const signedIn = !authLoading && Boolean(user);
+  const bagCount = cartReady ? count : 0;
   const [menu, setMenu] = useState(false);
   const [shopOpen, setShopOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
@@ -73,9 +75,7 @@ export function Header() {
 
   return (
     <header className="sticky top-0 z-30 border-b border-outline-variant bg-surface-lowest/95 backdrop-blur-md">
-      <div className="bg-on-surface px-3 py-2 text-center text-white sm:px-gutter-md">
-        <PromoAnnouncement />
-      </div>
+      {showAnnouncement ? <PromoAnnouncement /> : null}
 
       <div className="page flex min-h-[60px] items-center justify-between gap-2 py-2 sm:min-h-[72px] sm:gap-3 sm:py-3">
         <div className="flex min-w-0 flex-1 items-center gap-2 sm:gap-4">
@@ -168,10 +168,10 @@ export function Header() {
               </div>
             </div>
             <Link
-              href="/#regimen"
+              href="/bundles"
               className="font-label text-label-sm uppercase tracking-[0.14em] text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
             >
-              Routine
+              Combos
             </Link>
             <Link
               href="/about"
@@ -205,9 +205,9 @@ export function Header() {
           </button>
 
           <Link
-            href={user ? "/account" : "/login"}
+            href={signedIn ? "/account" : "/login"}
             className={iconBtn}
-            aria-label={user ? "Account" : "Sign in"}
+            aria-label={signedIn ? "Account" : "Sign in"}
           >
             <span className="material-symbols-outlined text-[22px]" aria-hidden="true">
               person
@@ -215,7 +215,7 @@ export function Header() {
           </Link>
 
           <Link
-            href={user ? "/account#saved" : "/login"}
+            href={signedIn ? "/account#saved" : "/login"}
             className={`${iconBtn} relative`}
             aria-label={
               savedIds.length > 0
@@ -237,7 +237,7 @@ export function Header() {
             type="button"
             onClick={() => setOpen(true)}
             className={`${iconBtn} relative ${bagPulse ? "opacity-80" : "opacity-100"}`}
-            aria-label={`Open cart with ${count} items`}
+            aria-label={`Open cart with ${bagCount} items`}
           >
             <span
               className={`material-symbols-outlined text-[22px] transition-transform duration-state-change ${
@@ -248,7 +248,7 @@ export function Header() {
               shopping_bag
             </span>
             <span className="absolute right-0.5 top-0.5 grid h-4 min-w-4 place-items-center rounded-full bg-on-surface px-1 font-label text-[9px] tabular-nums text-white">
-              {count}
+              {bagCount}
             </span>
           </button>
         </div>
@@ -298,12 +298,16 @@ export function Header() {
                         }}
                         className="flex items-center gap-3 rounded-lg px-2.5 py-2 transition-colors duration-state-change hover:bg-surface-low"
                       >
-                        <div className="grid h-10 w-10 shrink-0 place-items-center rounded bg-surface-low">
-                          <Bottle
+                        <div className="relative h-10 w-10 shrink-0 overflow-hidden rounded bg-surface-low">
+                          <ProductMedia
+                            src={item.imageUrl}
+                            alt={item.name}
                             accent={item.accent}
                             mark={item.mark}
-                            size={34}
                             category={item.category}
+                            fallbackSize={30}
+                            sizes="40px"
+                            paddingClassName="p-1"
                           />
                         </div>
                         <div className="min-w-0 flex-1">
@@ -343,13 +347,6 @@ export function Header() {
               className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
             >
               Combo kits
-            </Link>
-            <Link
-              href="/#regimen"
-              onClick={() => setMenu(false)}
-              className="rounded px-2 py-2 font-label text-label-lg text-on-surface-variant hover:bg-surface-low"
-            >
-              Routine
             </Link>
             <Link
               href="/about"
@@ -417,11 +414,11 @@ export function Header() {
               ))}
             </div>
             <Link
-              href={user ? "/account" : "/login"}
+              href={signedIn ? "/account" : "/login"}
               onClick={() => setMenu(false)}
               className="mt-2 rounded px-2 py-2 font-label text-label-lg text-primary hover:bg-surface-low"
             >
-              {user ? `Account (${user.points} pts)` : "Sign in / Register"}
+              {signedIn && user ? `Account (${user.points} pts)` : "Sign in / Register"}
             </Link>
           </div>
         </div>

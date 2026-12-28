@@ -1,10 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { CATEGORIES, CONCERNS, SKIN_TYPES, categoryName, concernBySlug } from "@/lib/catalog";
+import { CATEGORIES, categoryName, concernBySlug } from "@/lib/catalog";
 import { listProducts } from "@/server/data";
 import { toCard } from "@/lib/dto";
 import { ProductCard } from "@/components/product/card";
 import { RecentlyViewed } from "@/components/product/recently-viewed";
+import { ShopFilters } from "@/components/product/shop-filters";
 
 export const dynamic = "force-dynamic";
 
@@ -50,47 +51,51 @@ export default async function ShopPage({
   ]);
 
   const hasFilters = Boolean(category || concern || skin);
+  const visibleCategories = CATEGORIES.map((item) => ({
+    ...item,
+    count: allActive.filter((product) => product.category === item.slug).length,
+  })).filter((item) => item.count > 0 || category === item.slug);
 
   return (
-    <div className="page flex flex-col gap-gutter-xl py-gutter-xl">
-      <section className="flex flex-col gap-gutter-lg border-b border-outline-variant pb-8">
-        <div className="flex flex-col gap-1">
-          <span className="section-kicker">Shop</span>
-          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-end sm:justify-between">
-            <div>
-              <h1 className="section-title">
-                Discover skincare that fits your everyday.
-              </h1>
-              <p className="section-copy">
-                Explore our collection of skincare essentials and find products that complement your
-                personal routine. Every skincare journey begins with understanding what your skin
-                needs.
-              </p>
-            </div>
-            <Link href="/routine" className="btn-line w-full text-label-sm sm:w-auto">
-              Build your skincare routine →
-            </Link>
+    <div className="page flex flex-col gap-3 py-4 sm:gap-4 sm:py-5">
+      <section className="flex flex-col gap-2.5 sm:gap-3">
+        <div className="flex flex-col gap-1 sm:flex-row sm:items-end sm:justify-between sm:gap-4">
+          <div className="min-w-0">
+            <span className="section-kicker !text-[10px]">Shop</span>
+            <h1 className="font-headline text-[1.45rem] leading-tight tracking-tight text-on-surface sm:text-[1.75rem] lg:text-[2rem]">
+              Discover skincare that fits your everyday.
+            </h1>
+            <p className="mt-1 hidden max-w-2xl font-body text-sm text-on-surface-variant sm:block">
+              Explore our collection of skincare essentials formulated for your daily routine.
+            </p>
           </div>
+          {allActive.length > 0 ? (
+            <Link
+              href="/routine"
+              className="btn-line hidden shrink-0 px-3.5 py-2 text-label-sm sm:inline-flex"
+            >
+              Build your routine →
+            </Link>
+          ) : null}
         </div>
 
         <div
-          className="-mx-1 flex flex-wrap items-center gap-2 overflow-x-auto px-1 pb-1 sm:gap-gutter-sm"
+          className="-mx-1 flex flex-nowrap items-center gap-1.5 overflow-x-auto px-1 pb-0.5 [scrollbar-width:none] sm:flex-wrap sm:gap-2 [&::-webkit-scrollbar]:hidden"
           role="group"
           aria-label="Product categories"
         >
           <Link
             href={buildShopUrl({ concern, skin, sort })}
-            className={`rounded-full border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
+            className={`shrink-0 rounded-full border px-3 py-1 font-label text-[12px] transition-colors duration-state-change sm:px-3.5 sm:py-1.5 sm:text-label-sm ${
               !category
                 ? "border-primary bg-primary text-primary-on"
                 : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
             }`}
           >
-            All Categories ({allActive.length})
+            All ({allActive.length})
           </Link>
-          {CATEGORIES.map((item) => {
+          {visibleCategories.map((item) => {
             const active = category === item.slug;
-            const count = allActive.filter((product) => product.category === item.slug).length;
             return (
               <Link
                 key={item.slug}
@@ -100,114 +105,33 @@ export default async function ShopPage({
                   skin,
                   sort,
                 })}
-                className={`rounded-full border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change sm:px-gutter-md sm:py-2 sm:text-label-lg ${
+                className={`shrink-0 rounded-full border px-3 py-1 font-label text-[12px] transition-colors duration-state-change sm:px-3.5 sm:py-1.5 sm:text-label-sm ${
                   active
                     ? "border-primary bg-primary text-primary-on"
                     : "border-outline-variant bg-surface-lowest text-on-surface hover:border-primary"
                 }`}
               >
-                {item.name} ({count})
+                {item.name} ({item.count})
               </Link>
             );
           })}
         </div>
       </section>
 
-      <details className="rounded-md border border-outline-variant bg-surface-lowest p-4 lg:open" open>
-        <summary className="cursor-pointer font-label text-label-lg text-on-surface lg:hidden">
-          Filter and sort
-        </summary>
-        <div className="mt-4 grid gap-4 lg:mt-0 lg:grid-cols-[1fr_auto] lg:items-center">
-        <div className="space-y-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
-              Skin concern:
-            </span>
-            {CONCERNS.map((item) => {
-              const active = concern === item.slug;
-              return (
-                <Link
-                  key={item.slug}
-                  href={buildShopUrl({
-                    category,
-                    concern: active ? undefined : item.slug,
-                    skin,
-                    sort,
-                  })}
-                  className={`rounded-md px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
-                    active
-                      ? "bg-primary font-medium text-primary-on"
-                      : "bg-surface-low text-on-surface/80 hover:bg-surface-container"
-                  }`}
-                >
-                  {item.name}
-                </Link>
-              );
-            })}
-          </div>
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-mono text-mono-sm uppercase text-on-surface-variant">
-              Skin type:
-            </span>
-            {SKIN_TYPES.map((item) => {
-              const active = skin === item;
-              return (
-                <Link
-                  key={item}
-                  href={buildShopUrl({
-                    category,
-                    concern,
-                    skin: active ? undefined : item,
-                    sort,
-                  })}
-                  className={`rounded-md border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
-                    active
-                      ? "border-primary bg-primary text-primary-on"
-                      : "border-outline-variant bg-surface-lowest text-on-surface-variant hover:border-primary hover:text-on-surface"
-                  }`}
-                >
-                  {item}
-                </Link>
-              );
-            })}
-          </div>
-        </div>
+      <ShopFilters
+        category={category}
+        concern={concern}
+        skin={skin}
+        sort={sort}
+        totalResults={sorted.length}
+      />
 
-        <div className="flex flex-wrap items-center gap-1.5 border-t border-outline-variant pt-3 lg:border-l lg:border-t-0 lg:pl-4 lg:pt-0">
-          <span className="mr-1 font-mono text-mono-sm uppercase text-on-surface-variant">
-            Sort:
-          </span>
-          {[
-            ["featured", "Featured products"],
-            ["price-asc", "Price: Low to High"],
-            ["price-desc", "Price: High to Low"],
-            ["rating", "Customer ratings"],
-          ].map(([key, label]) => (
-            <Link
-              key={key}
-              href={buildShopUrl({ category, concern, skin, sort: key })}
-              className={`rounded-md px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
-                sort === key
-                  ? "bg-on-surface font-medium text-surface"
-                  : "text-on-surface-variant hover:bg-surface-low hover:text-on-surface"
-              }`}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-        </div>
-      </details>
-
-      <div className="flex flex-wrap items-center justify-between gap-3">
+      {hasFilters ? (
         <div className="flex flex-wrap items-center gap-2">
-          <span className="font-mono text-mono-sm uppercase tabular-nums text-on-surface-variant">
-            Showing {sorted.length} {sorted.length === 1 ? "product" : "products"}
-          </span>
           {category ? (
             <Link
               href={buildShopUrl({ concern, skin, sort })}
-              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
+              className="rounded-full bg-surface-container px-2.5 py-0.5 font-label text-[11px] text-on-surface hover:bg-surface-high"
             >
               {categoryName(category)} ×
             </Link>
@@ -215,7 +139,7 @@ export default async function ShopPage({
           {concern ? (
             <Link
               href={buildShopUrl({ category, skin, sort })}
-              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
+              className="rounded-full bg-surface-container px-2.5 py-0.5 font-label text-[11px] text-on-surface hover:bg-surface-high"
             >
               {concernBySlug(concern)?.name ?? concern} ×
             </Link>
@@ -223,24 +147,22 @@ export default async function ShopPage({
           {skin ? (
             <Link
               href={buildShopUrl({ category, concern, sort })}
-              className="rounded-full bg-surface-container px-2.5 py-1 font-label text-label-sm text-on-surface hover:bg-surface-high"
+              className="rounded-full bg-surface-container px-2.5 py-0.5 font-label text-[11px] text-on-surface hover:bg-surface-high"
             >
               {skin} skin ×
             </Link>
           ) : null}
-        </div>
-        {hasFilters ? (
           <Link
             href="/shop"
-            className="font-label text-label-sm text-primary underline underline-offset-4"
+            className="font-label text-[11px] text-primary underline underline-offset-4"
           >
             Clear all filters
           </Link>
-        ) : null}
-      </div>
+        </div>
+      ) : null}
 
       {sorted.length === 0 ? (
-        <div className="rounded-xl border border-outline-variant bg-surface-low p-10 text-center">
+        <div className="rounded-xl border border-outline-variant bg-surface-low p-8 text-center">
           <p className="font-headline text-headline-md text-on-surface">
             Nothing to show just yet.
           </p>
@@ -248,12 +170,17 @@ export default async function ShopPage({
             We couldn&apos;t find products matching your current selection. Try adjusting your
             filters to discover more skincare essentials.
           </p>
-          <Link href="/shop" className="btn mt-6">
-            Clear all filters
-          </Link>
+          {hasFilters ? (
+            <Link href="/shop" className="btn mt-5">
+              Clear all filters
+            </Link>
+          ) : null}
         </div>
       ) : (
-        <div className="seravia-stagger grid grid-cols-2 gap-x-3 gap-y-7 sm:gap-x-5 sm:gap-y-8 lg:grid-cols-3 xl:grid-cols-4">
+        <div
+          id="shop-product-grid"
+          className="seravia-stagger grid grid-cols-2 items-stretch gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4"
+        >
           {sorted.map((product) => (
             <ProductCard key={product.id} product={toCard(product)} />
           ))}

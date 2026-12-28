@@ -2,27 +2,29 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { inr, shippingFor, FREE_SHIPPING_AT } from "@/lib/pricing";
-import { useCart } from "@/components/cart/cart-context";
+import { inr, shippingFor, FREE_SHIPPING_AT, SHIPPING_FEE } from "@/lib/pricing";
+import { useCart, bagLineKey } from "@/components/cart/cart-context";
+import { useStoreSettings } from "@/components/site/store-settings-context";
 import { useToast } from "@/components/site/toast-context";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import type { CardProduct } from "@/components/product/card";
 
 export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
   const { items, count, open, setOpen, add, setQty, remove, subtotal } = useCart();
+  const settings = useStoreSettings();
+  const freeAt = settings?.effectiveFreeShippingThreshold ?? FREE_SHIPPING_AT;
+  const flatFee = settings?.effectiveFlatShippingFee ?? SHIPPING_FEE;
   const { show } = useToast();
   const [mounted, setMounted] = useState(open);
   const [entered, setEntered] = useState(false);
-  const shipping = shippingFor(subtotal);
-  const remaining = Math.max(0, FREE_SHIPPING_AT - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_AT) * 100));
+  const shipping = shippingFor(subtotal, freeAt, flatFee);
+  const remaining = Math.max(0, freeAt - subtotal);
+  const progress = freeAt > 0 ? Math.min(100, Math.round((subtotal / freeAt) * 100)) : 100;
   const savings = items.reduce(
     (sum, item) => sum + Math.max(0, item.mrp - item.price) * item.qty,
     0
   );
-  const strongActives = items.filter((item) =>
-    ["retinol-0-3", "aha-bha-toner", "salicylic-acid-2"].includes(item.slug)
-  );
+  const strongActives: typeof items = [];
   const hasConflict = strongActives.length >= 2;
   const suggestions = upsells
     .filter((u) => !items.some((item) => item.productId === u.productId) && u.stock > 0)
@@ -91,7 +93,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                   : "Free shipping unlocked"}
               </p>
               <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
-                {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}
+                {inr(subtotal)} / {inr(freeAt)}
               </span>
             </div>
             <div
@@ -127,9 +129,11 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
             </div>
           ) : (
             <div className="flex flex-col gap-gutter-md">
-              {items.map((item, index) => (
+              {items.map((item, index) => {
+                const lineKey = bagLineKey(item);
+                return (
                 <div
-                  key={item.productId}
+                  key={lineKey}
                   className="grid grid-cols-[28px_76px_1fr] gap-3 border-b border-outline-variant/70 pb-gutter-md last:border-b-0 last:pb-0"
                 >
                   <span className="pt-2 font-mono text-mono-sm tabular-nums text-secondary">
@@ -138,13 +142,17 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                   <Link
                     href={`/shop/${item.slug}`}
                     onClick={() => setOpen(false)}
-                    className="grid place-items-center rounded-md bg-surface-container py-2"
+                    className="relative h-[92px] w-[76px] overflow-hidden rounded-md bg-surface-container"
                   >
-                    <Bottle
+                    <ProductMedia
+                      src={item.imageUrl}
+                      alt={item.name}
                       accent={item.accent}
                       mark={item.mark}
-                      size={86}
                       category={item.category}
+                      fallbackSize={64}
+                      sizes="76px"
+                      paddingClassName="p-1.5"
                     />
                   </Link>
                   <div className="flex flex-col justify-between">
@@ -160,14 +168,14 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                         <button
                           type="button"
                           className="font-label text-label-sm text-on-surface-variant hover:text-on-surface"
-                          onClick={() => remove(item.productId)}
-                          aria-label={`Remove ${item.name}`}
+                          onClick={() => remove(lineKey)}
+                          aria-label={`Remove ${item.name}${item.variantName ? ` (${item.variantName})` : ""}`}
                         >
                           Remove
                         </button>
                       </div>
                       <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant">
-                        {item.size}
+                        {item.variantName ? `${item.variantName} · ${item.size}` : item.size}
                       </p>
                     </div>
 
@@ -176,7 +184,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                         <button
                           type="button"
                           className="px-2.5 py-1 text-sm text-on-surface transition-colors duration-state-change hover:bg-surface-low"
-                          onClick={() => setQty(item.productId, item.qty - 1)}
+                          onClick={() => setQty(lineKey, item.qty - 1)}
                           aria-label="Decrease quantity"
                         >
                           −
@@ -187,7 +195,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                         <button
                           type="button"
                           className="px-2.5 py-1 text-sm text-on-surface transition-colors duration-state-change hover:bg-surface-low"
-                          onClick={() => setQty(item.productId, item.qty + 1)}
+                          onClick={() => setQty(lineKey, item.qty + 1)}
                           aria-label="Increase quantity"
                         >
                           +
@@ -206,7 +214,8 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                     </div>
                   </div>
                 </div>
-              ))}
+                );
+              })}
             </div>
           )}
 
@@ -233,12 +242,16 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                   key={item.productId}
                   className="flex flex-wrap items-center gap-3 sm:flex-nowrap sm:gap-gutter-md"
                 >
-                  <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
-                    <Bottle
+                  <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-container">
+                    <ProductMedia
+                      src={item.imageUrl}
+                      alt={item.name}
                       accent={item.accent}
                       mark={item.mark}
-                      size={36}
                       category={item.category}
+                      fallbackSize={32}
+                      sizes="48px"
+                      paddingClassName="p-1"
                     />
                   </div>
                   <div className="min-w-0 flex-1 basis-[min(100%,12rem)]">
@@ -253,16 +266,26 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                       {item.size} · {inr(item.price)}
                     </p>
                   </div>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      add(item, 1);
-                      show(`Added ${item.name} to bag`);
-                    }}
-                    className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
-                  >
-                    + Add
-                  </button>
+                  {item.hasVariants ? (
+                    <Link
+                      href={`/shop/${item.slug}`}
+                      onClick={() => setOpen(false)}
+                      className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
+                    >
+                      Select options
+                    </Link>
+                  ) : (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        add(item, 1);
+                        show(`Added ${item.name} to bag`);
+                      }}
+                      className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
+                    >
+                      + Add
+                    </button>
+                  )}
                 </div>
               ))}
             </div>

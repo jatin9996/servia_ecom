@@ -2,16 +2,24 @@
 
 import { useEffect, useMemo, useState } from "react";
 import { HeroBanner } from "@/components/home/hero-banner";
-import { slidesFromOffers } from "@/components/home/hero-slides";
+import {
+  slidesFromBanners,
+  slidesFromOffers,
+} from "@/components/home/hero-slides";
 import { SpecialOfferHeroHost } from "@/components/promo/special-offer-hero-host";
-import type { Offer } from "@/lib/types";
+import type { HeroBanner as HeroBannerRecord, Offer } from "@/lib/types";
 
 const POLL_MS = 30_000;
 
-export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
+export function HeroPromotions({
+  initialOffers,
+  initialBanners = [],
+}: {
+  initialOffers: Offer[];
+  initialBanners?: HeroBannerRecord[];
+}) {
   const [offers, setOffers] = useState(initialOffers);
   const [offerOpen, setOfferOpen] = useState(false);
-  const slides = useMemo(() => slidesFromOffers(offers), [offers]);
 
   useEffect(() => {
     setOffers(initialOffers);
@@ -26,7 +34,7 @@ export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
         const data = (await response.json()) as { offers?: Offer[] };
         if (!cancelled && data.offers) setOffers(data.offers);
       } catch {
-        // Keep the last known promotions if the API is briefly unavailable.
+        // Keep last known offers if API is briefly unavailable.
       }
     };
     void load();
@@ -39,9 +47,20 @@ export function HeroPromotions({ initialOffers }: { initialOffers: Offer[] }) {
     };
   }, []);
 
+  // Precedence: 1) Active manual HeroBanners, 2) Active Offers with valid imageUrl, 3) Empty (omitted)
+  const slides = useMemo(() => {
+    const bannerSlides = slidesFromBanners(initialBanners);
+    if (bannerSlides.length > 0) return bannerSlides;
+    return slidesFromOffers(offers);
+  }, [initialBanners, offers]);
+
+  if (slides.length === 0 && offers.length === 0) return null;
+
   return (
     <div className="relative">
-      <HeroBanner slides={slides} pausedExternally={offerOpen} />
+      {slides.length > 0 ? (
+        <HeroBanner slides={slides} pausedExternally={offerOpen} />
+      ) : null}
       <SpecialOfferHeroHost offers={offers} onOpenChange={setOfferOpen} />
     </div>
   );

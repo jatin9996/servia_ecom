@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyLayout } from "@/components/site/policy-layout";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
+import { getPublishedPage } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Terms & Conditions",
@@ -9,7 +13,15 @@ export const metadata: Metadata = {
     "Terms & Conditions for using the Seravia Lifesciences website and placing orders.",
 };
 
-export default function TermsPage() {
+export default async function TermsPage() {
+  const cms = await getPublishedPage("terms");
+  if (cms && cms.body) {
+    return (
+      <PolicyLayout active="terms" title={cms.title}>
+        <CmsPageBody page={cms} />
+      </PolicyLayout>
+    );
+  }
   return (
     <PolicyLayout active="terms" title="Terms & Conditions">
       <p>Welcome to Seravia Lifesciences.</p>

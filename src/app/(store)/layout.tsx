@@ -1,16 +1,22 @@
 import { StoreChrome } from "@/components/site/store-chrome";
 import { toCard } from "@/lib/dto";
-import { listProducts } from "@/server/data";
+import { getStoreSettings, listProducts } from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
-const UPSELL_SLUGS = ["amino-cleanser", "spf-50-fluid", "ceramide-barrier-cream"];
-
 export default async function StoreLayout({ children }: { children: React.ReactNode }) {
-  const products = await listProducts();
+  const [products, settings] = await Promise.all([
+    listProducts(),
+    getStoreSettings(),
+  ]);
   const upsells = products
-    .filter((product) => UPSELL_SLUGS.includes(product.slug))
+    .filter((product) => product.active && product.stock > 0)
+    .slice(0, 3)
     .map(toCard);
 
-  return <StoreChrome upsells={upsells}>{children}</StoreChrome>;
+  return (
+    <StoreChrome upsells={upsells} settings={settings}>
+      {children}
+    </StoreChrome>
+  );
 }

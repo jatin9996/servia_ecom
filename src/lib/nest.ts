@@ -89,7 +89,17 @@ export async function nestFetch<T>(
 > {
   const { auth, optionalAuth, headers: initHeaders, ...rest } = init;
   const headers = new Headers(initHeaders);
-  if (!headers.has("Content-Type") && rest.body) {
+  if (
+    rest.body &&
+    typeof rest.body === "object" &&
+    !(rest.body instanceof FormData) &&
+    !(rest.body instanceof Blob) &&
+    !(rest.body instanceof ArrayBuffer) &&
+    !ArrayBuffer.isView(rest.body)
+  ) {
+    rest.body = JSON.stringify(rest.body);
+  }
+  if (!headers.has("Content-Type") && rest.body && !(rest.body instanceof FormData)) {
     headers.set("Content-Type", "application/json");
   }
 
@@ -108,7 +118,7 @@ export async function nestFetch<T>(
     return {
       ok: false,
       status: 503,
-      error: "API is unreachable. Start Nest on port 4000.",
+      error: "Service is temporarily unavailable. Please try again in a moment.",
     };
   }
 
@@ -122,7 +132,7 @@ export async function nestFetch<T>(
         return {
           ok: false,
           status: 503,
-          error: "API is unreachable. Start Nest on port 4000.",
+          error: "Service is temporarily unavailable. Please try again in a moment.",
         };
       }
     }

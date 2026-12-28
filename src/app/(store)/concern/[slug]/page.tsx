@@ -55,7 +55,7 @@ export default async function ConcernPage({ params }: { params: Promise<{ slug: 
         Showing {products.length} matching {products.length === 1 ? "formulation" : "formulations"}
       </p>
 
-      <div className="grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid grid-cols-2 items-stretch gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {products.map((product) => (
           <ProductCard key={product.id} product={toCard(product)} />
         ))}

@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 const links = [
   { href: "/admin", label: "Dashboard", icon: "dashboard" },
   { href: "/admin/products", label: "Products", icon: "science" },
+  { href: "/admin/bundles", label: "Bundles", icon: "inventory_2" },
   { href: "/admin/orders", label: "Orders", icon: "receipt_long" },
   { href: "/admin/invoices", label: "Invoices", icon: "request_quote" },
   { href: "/admin/shipping", label: "Shipping & Logistics", icon: "local_shipping" },
@@ -20,6 +21,8 @@ const links = [
   { href: "/admin/coupons", label: "Coupons", icon: "confirmation_number" },
   { href: "/admin/reviews", label: "Reviews", icon: "rate_review" },
   { href: "/admin/inquiries", label: "Inbox", icon: "inbox" },
+  { href: "/admin/content", label: "Website Content", icon: "article" },
+  { href: "/admin/settings", label: "Store Settings", icon: "settings" },
 ] as const;
 
 export function AdminShell({ name, children }: { name: string; children: React.ReactNode }) {

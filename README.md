@@ -23,12 +23,7 @@ Admin: http://localhost:3000/admin
 
 Optional: set `NEXT_PUBLIC_SITE_URL` for canonical / Open Graph URLs (defaults to `https://seravia.life`).
 
-| Role | Email | Password |
-| --- | --- | --- |
-| Admin | admin@seravia.life | Seravia#Admin1 |
-| Customer | mira@seravia.life | Seravia#Care1 |
-
-Mira’s account has Seravia Points and past orders. Codes: `WELCOME10`, `CLINIC200`, `SPF50`.
+Configure admin and customer accounts explicitly via backend environment variables (`SEED_ADMIN_*`, `SEED_CUSTOMER_*`) only on isolated development/test databases. Demo credentials are not embedded in the login UI. Promo codes: `WELCOME10`, `CLINIC200`, `SPF50`.
 
 ## Razorpay test payments
 

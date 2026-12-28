@@ -5,7 +5,7 @@ export const BRAND = {
   tagline: "Skincare, Thoughtfully Yours.",
   supportEmail: "care@seravia.life",
   hours: "Weekdays, 10:00–18:00 IST",
-  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life",
+  siteUrl: process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com",
   copyrightYear: 2026,
 } as const;
 
