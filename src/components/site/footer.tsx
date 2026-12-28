@@ -3,6 +3,7 @@ import { LandingNewsletter } from "@/components/home/landing-newsletter";
 import { Logo } from "@/components/site/logo";
 import { BRAND } from "@/lib/brand";
 import { CATEGORIES } from "@/lib/catalog";
+import type { StoreSettings } from "@/lib/types";
 
 const quickLinks = [
   { href: "/", label: "Home" },
@@ -28,7 +29,28 @@ const legalLinks = [
   { href: "/disclaimer", label: "Disclaimer" },
 ] as const;
 
-export function Footer() {
+function whatsappHref(num: string) {
+  const digits = num.replace(/\D/g, "");
+  return digits ? `https://wa.me/${digits}` : null;
+}
+
+export function Footer({ settings }: { settings?: StoreSettings | null }) {
+  const brandName = settings?.brandName?.trim() || BRAND.name;
+  const supportEmail = settings?.supportEmail?.trim() || null;
+  const supportPhone = settings?.supportPhone?.trim() || null;
+  const whatsapp = settings?.whatsappNumber?.trim() || null;
+  const waUrl = whatsapp ? whatsappHref(whatsapp) : null;
+  const hours = settings?.supportHours?.trim() || null;
+  const address = settings?.registeredAddress?.trim() || null;
+  const gstin = settings?.gstin?.trim() || null;
+
+  const socials = [
+    { label: "Instagram", href: settings?.instagramUrl?.trim() || null },
+    { label: "Facebook", href: settings?.facebookUrl?.trim() || null },
+    { label: "YouTube", href: settings?.youtubeUrl?.trim() || null },
+    { label: "LinkedIn", href: settings?.linkedinUrl?.trim() || null },
+  ].filter((s): s is { label: string; href: string } => Boolean(s.href));
+
   return (
     <footer className="mt-section-md border-t border-outline-variant bg-surface-low">
       <div className="page grid gap-gutter-xl py-gutter-xl md:grid-cols-2 lg:grid-cols-12">
@@ -37,20 +59,49 @@ export function Footer() {
           <p className="font-label text-label-sm text-secondary">{BRAND.tagline}</p>
           <p className="max-w-sm font-body text-sm text-pretty text-on-surface-variant">
             Thoughtful skincare. Everyday confidence. Discover a considered approach to skincare
-            with Seravia Lifesciences — products designed to complement your everyday skincare
-            journey.
+            with {brandName} — products designed to complement your everyday skincare journey.
           </p>
           <p className="font-label text-label-sm text-on-surface-variant/80">
             Seravia products are cosmetics and are not intended to diagnose, treat or cure any
             disease.
           </p>
-          <a
-            href={`mailto:${BRAND.supportEmail}`}
-            className="font-label text-label-sm text-primary underline underline-offset-4"
-          >
-            {BRAND.supportEmail}
-          </a>
-          <p className="font-label text-label-sm text-on-surface-variant">{BRAND.hours}</p>
+          {supportEmail ? (
+            <a
+              href={`mailto:${supportEmail}`}
+              className="font-label text-label-sm text-primary underline underline-offset-4"
+            >
+              {supportEmail}
+            </a>
+          ) : null}
+          {supportPhone ? (
+            <a
+              href={`tel:${supportPhone.replace(/[^\d+]/g, "")}`}
+              className="font-label text-label-sm text-primary underline underline-offset-4"
+            >
+              {supportPhone}
+            </a>
+          ) : null}
+          {waUrl && whatsapp ? (
+            <a
+              href={waUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="font-label text-label-sm text-primary underline underline-offset-4"
+            >
+              WhatsApp: {whatsapp}
+            </a>
+          ) : null}
+          {hours ? (
+            <p className="font-label text-label-sm text-on-surface-variant">{hours}</p>
+          ) : null}
+          {address ? (
+            <p className="font-label text-label-sm text-on-surface-variant whitespace-pre-line">
+              {address}
+            </p>
+          ) : null}
+          {gstin ? (
+            <p className="font-mono text-mono-sm text-on-surface-variant">GSTIN: {gstin}</p>
+          ) : null}
         </div>
 
         <div className="grid grid-cols-2 gap-gutter-lg sm:grid-cols-3 lg:col-span-5">
@@ -142,11 +193,23 @@ export function Footer() {
       <div className="border-t border-outline-variant">
         <div className="page flex flex-col gap-2 py-4 sm:flex-row sm:items-center sm:justify-between">
           <p className="font-label text-label-sm text-on-surface-variant">
-            © {BRAND.copyrightYear} {BRAND.name}. All Rights Reserved.
+            © {BRAND.copyrightYear} {settings?.legalName?.trim() || brandName}. All Rights Reserved.
           </p>
-          <p className="font-label text-label-sm text-on-surface-variant/80">
-            Follow Seravia on social when profiles go live.
-          </p>
+          {socials.length > 0 ? (
+            <div className="flex flex-wrap gap-4">
+              {socials.map((s) => (
+                <a
+                  key={s.label}
+                  href={s.href}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-label text-label-sm text-on-surface-variant underline-offset-4 hover:text-primary hover:underline"
+                >
+                  {s.label}
+                </a>
+              ))}
+            </div>
+          ) : null}
         </div>
       </div>
     </footer>

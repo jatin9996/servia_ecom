@@ -3,7 +3,7 @@ import Link from "next/link";
 import { inr } from "@/lib/pricing";
 import { adminOrder } from "@/server/data";
 import { OrderStatus } from "@/components/admin/order-status";
-import { CreateShipment } from "@/components/admin/shipping-actions";
+import { ShipmentActions } from "@/components/admin/shipment-actions";
 
 type Address = {
   fullName?: string;
@@ -47,27 +47,88 @@ export default async function AdminOrderPage({ params }: { params: Promise<{ id:
             Payment ID: {order.razorpayPaymentId}
           </p>
         ) : null}
+        {order.invoice ? (
+          <p className="mt-2 font-body text-body-md">
+            Tax invoice{" "}
+            <Link href={`/admin/invoices/${order.invoice.id}`} className="text-primary underline">
+              {order.invoice.invoiceNumber}
+            </Link>
+          </p>
+        ) : null}
       </div>
 
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
         <OrderStatus id={order.id} status={order.status} />
       </div>
 
+      {order.statusHistory?.length ? (
+        <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <h2 className="font-title text-title-lg text-on-surface">Status history</h2>
+          <ol className="mt-3 space-y-2">
+            {order.statusHistory.map((entry) => (
+              <li key={entry.id} className="font-body text-body-md text-on-surface-variant">
+                <span className="font-label text-label-sm text-on-surface">
+                  {entry.fromStatus ? `${entry.fromStatus} → ${entry.toStatus}` : entry.toStatus}
+                </span>
+                {" · "}
+                {entry.source}
+                {" · "}
+                {new Date(entry.createdAt).toLocaleString("en-IN")}
+                {entry.reason ? ` · ${entry.reason}` : ""}
+              </li>
+            ))}
+          </ol>
+        </div>
+      ) : null}
+
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
-        <h2 className="font-title text-title-lg text-on-surface">Shipment</h2>
+        <h2 className="font-title text-title-lg text-on-surface">Shipping information</h2>
         {shipment ? (
-          <p className="mt-2 font-body text-body-md text-on-surface-variant">
-            {shipment.awb ?? "AWB pending"} · {shipment.courierName ?? "Courier"} · {shipment.status}
-          </p>
-        ) : canShip ? (
-          <div className="mt-3">
-            <CreateShipment orderId={order.id} />
-          </div>
+          <dl className="mt-3 grid gap-2 font-body text-body-md text-on-surface-variant sm:grid-cols-2">
+            <div>Shiprocket order ID: {shipment.providerOrderId ?? "Pending"}</div>
+            <div>Shipment ID: {shipment.shipmentId ?? "Pending"}</div>
+            <div>AWB: {shipment.awb ?? "Pending"}</div>
+            <div>Courier: {shipment.courierName ?? "Pending"}</div>
+            <div>Shipping charge: {shipment.freightCharge ?? 0}</div>
+            <div>Shipment status: {shipment.status}</div>
+            <div>Pickup status: {shipment.pickupStatus ?? "Not scheduled"}</div>
+            <div>
+              Tracking:{" "}
+              {shipment.trackingUrl ? (
+                <a className="text-primary underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                  Open tracking
+                </a>
+              ) : (
+                "Pending"
+              )}
+            </div>
+            <div>
+              Estimated delivery:{" "}
+              {shipment.estimatedDelivery
+                ? new Date(shipment.estimatedDelivery).toLocaleDateString("en-IN")
+                : "Pending"}
+            </div>
+          </dl>
         ) : (
           <p className="mt-2 font-body text-body-md text-on-surface-variant">
-            Confirm the order before creating a shipment.
+            {canShip
+              ? "Sync this order after payment or COD confirmation. Courier booking waits for admin approval."
+              : "Confirm the order before fulfilment."}
           </p>
         )}
+        {canShip ? (
+          <div className="mt-4">
+            <ShipmentActions
+              shipmentId={shipment?.id}
+              orderId={order.id}
+              status={shipment?.status}
+              awb={shipment?.awb}
+              labelUrl={shipment?.labelUrl}
+              invoiceUrl={shipment?.invoiceUrl}
+              manifestUrl={shipment?.manifestUrl}
+            />
+          </div>
+        ) : null}
       </div>
 
       <div className="rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">

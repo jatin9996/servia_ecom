@@ -1,22 +1,24 @@
 "use client";
 
 import Link from "next/link";
-import { inr, shippingFor, FREE_SHIPPING_AT } from "@/lib/pricing";
-import { useCart } from "@/components/cart/cart-context";
-import { Bottle } from "@/components/product/bottle";
+import { inr, shippingFor, FREE_SHIPPING_AT, SHIPPING_FEE } from "@/lib/pricing";
+import { useCart, bagLineKey } from "@/components/cart/cart-context";
+import { useStoreSettings } from "@/components/site/store-settings-context";
+import { ProductMedia } from "@/components/product/product-media";
 
 export default function CartPage() {
   const { items, ready, setQty, remove, subtotal } = useCart();
-  const shipping = shippingFor(subtotal);
-  const remaining = Math.max(0, FREE_SHIPPING_AT - subtotal);
-  const progress = Math.min(100, Math.round((subtotal / FREE_SHIPPING_AT) * 100));
+  const settings = useStoreSettings();
+  const freeAt = settings?.effectiveFreeShippingThreshold ?? FREE_SHIPPING_AT;
+  const flatFee = settings?.effectiveFlatShippingFee ?? SHIPPING_FEE;
+  const shipping = shippingFor(subtotal, freeAt, flatFee);
+  const remaining = Math.max(0, freeAt - subtotal);
+  const progress = freeAt > 0 ? Math.min(100, Math.round((subtotal / freeAt) * 100)) : 100;
   const savings = items.reduce(
     (sum, item) => sum + Math.max(0, item.mrp - item.price) * item.qty,
     0
   );
-  const strongActives = items.filter((item) =>
-    ["retinol-0-3", "aha-bha-toner", "salicylic-acid-2"].includes(item.slug)
-  );
+  const strongActives: typeof items = [];
 
   if (!ready) {
     return (
@@ -61,7 +63,7 @@ export default function CartPage() {
                     : "Free shipping unlocked on your order"}
                 </p>
                 <span className="shrink-0 font-mono text-mono-sm tabular-nums text-secondary">
-                  {inr(subtotal)} / {inr(FREE_SHIPPING_AT)}
+                  {inr(subtotal)} / {inr(freeAt)}
                 </span>
               </div>
               <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-surface-high">
@@ -82,20 +84,26 @@ export default function CartPage() {
               </div>
             ) : null}
 
-            {items.map((item) => (
+            {items.map((item) => {
+              const lineKey = bagLineKey(item);
+              return (
               <div
-                key={item.productId}
+                key={lineKey}
                 className="grid grid-cols-[72px_1fr] gap-3 rounded-xl border border-outline-variant bg-surface-lowest p-3 sm:grid-cols-[100px_1fr] sm:gap-4 sm:p-4"
               >
                 <Link
                   href={`/shop/${item.slug}`}
-                  className="grid place-items-center rounded-lg bg-surface-low py-2"
+                  className="relative aspect-[4/5] w-full overflow-hidden rounded-lg bg-surface-low"
                 >
-                  <Bottle
+                  <ProductMedia
+                    src={item.imageUrl}
+                    alt={item.name}
                     accent={item.accent}
                     mark={item.mark}
-                    size={104}
                     category={item.category}
+                    fallbackSize={72}
+                    sizes="100px"
+                    paddingClassName="p-2"
                   />
                 </Link>
                 <div className="flex flex-col justify-between">
@@ -110,13 +118,13 @@ export default function CartPage() {
                       <button
                         type="button"
                         className="font-label text-label-sm text-on-surface-variant underline hover:text-on-surface"
-                        onClick={() => remove(item.productId)}
+                        onClick={() => remove(lineKey)}
                       >
                         Remove
                       </button>
                     </div>
                     <p className="font-mono text-mono-sm text-on-surface-variant">
-                      {item.concernLine} · {item.size}
+                      {item.concernLine} · {item.variantName ? `${item.variantName} (${item.size})` : item.size}
                     </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between">
@@ -124,7 +132,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         className="px-3 py-1.5 text-on-surface hover:bg-surface-container"
-                        onClick={() => setQty(item.productId, item.qty - 1)}
+                        onClick={() => setQty(lineKey, item.qty - 1)}
                         aria-label="Decrease quantity"
                       >
                         −
@@ -135,7 +143,7 @@ export default function CartPage() {
                       <button
                         type="button"
                         className="px-3 py-1.5 text-on-surface hover:bg-surface-container"
-                        onClick={() => setQty(item.productId, item.qty + 1)}
+                        onClick={() => setQty(lineKey, item.qty + 1)}
                         aria-label="Increase quantity"
                       >
                         +
@@ -154,7 +162,8 @@ export default function CartPage() {
                   </div>
                 </div>
               </div>
-            ))}
+              );
+            })}
           </div>
 
           <aside className="h-fit rounded-xl border border-outline-variant bg-surface-low p-4 sm:p-gutter-xl lg:sticky lg:top-36 lg:col-span-5">
@@ -187,8 +196,7 @@ export default function CartPage() {
               Proceed to checkout →
             </Link>
             <p className="mt-3 text-center font-label text-label-sm text-on-surface-variant">
-              Coupon codes such as <span className="font-semibold text-promo">WELCOME10</span> and
-              Seravia Points apply at checkout.
+              Promo codes and Seravia Points apply at checkout.
             </p>
           </aside>
         </div>

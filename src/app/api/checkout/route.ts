@@ -10,6 +10,7 @@ export async function POST(request: Request) {
     currency: string;
     razorpayOrderId: string | null;
     total: number;
+    accessToken?: string;
   }>("/checkout", {
     method: "POST",
     body: JSON.stringify(body),

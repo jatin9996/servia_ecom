@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Reveal } from "@/components/site/reveal";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
+import { getPublishedPage } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Why Seravia",
@@ -32,7 +36,21 @@ const pillars = [
   },
 ] as const;
 
-export default function WhySeraviaPage() {
+export default async function WhySeraviaPage() {
+  const cms = await getPublishedPage("why-seravia");
+  if (cms && cms.body) {
+    return (
+      <article className="page max-w-3xl py-gutter-xl">
+        <span className="font-mono text-mono-sm text-secondary">WHY SERAVIA</span>
+        <h1 className="mt-2 font-headline text-headline-lg-mobile text-on-surface lg:text-headline-lg">
+          {cms.title}
+        </h1>
+        <div className="mt-8 space-y-4 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-xl font-body text-body-md leading-relaxed text-on-surface/85">
+          <CmsPageBody page={cms} />
+        </div>
+      </article>
+    );
+  }
   return (
     <article>
       <section className="border-b border-outline-variant bg-surface-low">

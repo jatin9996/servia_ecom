@@ -219,6 +219,10 @@ export function HeroBanner({
           {loopSlides.map((slide, loopIndex) => {
             const active = loopIndex === index;
             const isFirstReal = loopIndex === 1;
+            const hasOverlayText = Boolean(
+              slide.eyebrow || slide.title || slide.copy || slide.couponCode || slide.cta,
+            );
+            const mobileSrc = slide.mobileImage || slide.image;
             return (
               <article
                 key={slide.loopKey}
@@ -228,73 +232,118 @@ export function HeroBanner({
                 aria-hidden={!active}
                 inert={!active}
               >
-                <Image
-                  src={slide.image}
-                  alt={active ? slide.imageAlt : ""}
-                  fill
-                  priority={isFirstReal}
-                  sizes="100vw"
-                  className={`hero-banner-media object-cover ${
-                    slide.tone === "portrait" ? "hero-banner-media-portrait" : ""
-                  }`}
-                  style={
-                    {
-                      "--hero-pos-desktop": slide.desktopPosition,
-                      "--hero-pos-mobile": slide.mobilePosition,
-                    } as CSSProperties
-                  }
-                />
-                <div
-                  className={`hero-banner-scrim absolute inset-0 ${
-                    slide.tone === "portrait"
-                      ? "hero-banner-scrim-portrait"
-                      : "hero-banner-scrim-light"
-                  }`}
-                />
-                <div className="page relative z-10 flex h-full items-start pb-20 pt-10 sm:items-center sm:pb-20 sm:pt-8 lg:pb-12">
-                  <div
-                    className={`hero-banner-copy max-w-[22rem] sm:max-w-sm lg:max-w-lg ${
-                      active ? "is-active" : ""
+                {mobileSrc !== slide.image ? (
+                  <>
+                    <Image
+                      src={slide.image}
+                      alt={active ? slide.imageAlt : ""}
+                      fill
+                      priority={isFirstReal}
+                      sizes="100vw"
+                      className="hero-banner-media hidden object-cover sm:block"
+                      style={
+                        {
+                          "--hero-pos-desktop": slide.desktopPosition,
+                          "--hero-pos-mobile": slide.mobilePosition,
+                        } as CSSProperties
+                      }
+                    />
+                    <Image
+                      src={mobileSrc}
+                      alt={active ? slide.imageAlt : ""}
+                      fill
+                      priority={isFirstReal}
+                      sizes="100vw"
+                      className="hero-banner-media object-cover sm:hidden"
+                      style={
+                        {
+                          "--hero-pos-desktop": slide.desktopPosition,
+                          "--hero-pos-mobile": slide.mobilePosition,
+                        } as CSSProperties
+                      }
+                    />
+                  </>
+                ) : (
+                  <Image
+                    src={slide.image}
+                    alt={active ? slide.imageAlt : ""}
+                    fill
+                    priority={isFirstReal}
+                    sizes="100vw"
+                    className={`hero-banner-media object-cover ${
+                      slide.tone === "portrait" ? "hero-banner-media-portrait" : ""
                     }`}
-                  >
-                    <p className="font-label text-[11px] uppercase tracking-[0.18em] text-on-surface-variant">
-                      {slide.eyebrow}
-                    </p>
-                    {slide.realIndex === 0 && !slide.loopKey.includes("clone") ? (
-                      <h1 className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
-                        {slide.title}
-                      </h1>
-                    ) : (
-                      <p className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
-                        {slide.title}
-                      </p>
-                    )}
-                    <p className="mt-3 max-w-md font-body text-sm text-pretty text-on-surface-variant sm:mt-4 sm:text-body-md lg:text-body-lg">
-                      {slide.copy}
-                    </p>
-                    {slide.couponCode ? (
-                      <div className="mt-4 flex flex-wrap items-center gap-2">
-                        <span className="font-label text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">
-                          Use code
-                        </span>
-                        <CouponHighlight code={slide.couponCode} />
+                    style={
+                      {
+                        "--hero-pos-desktop": slide.desktopPosition,
+                        "--hero-pos-mobile": slide.mobilePosition,
+                      } as CSSProperties
+                    }
+                  />
+                )}
+                {hasOverlayText ? (
+                  <>
+                    <div
+                      className={`hero-banner-scrim absolute inset-0 ${
+                        slide.tone === "portrait"
+                          ? "hero-banner-scrim-portrait"
+                          : "hero-banner-scrim-light"
+                      }`}
+                    />
+                    <div className="page relative z-10 flex h-full items-start pb-20 pt-10 sm:items-center sm:pb-20 sm:pt-8 lg:pb-12">
+                      <div
+                        className={`hero-banner-copy max-w-[22rem] sm:max-w-sm lg:max-w-lg ${
+                          active ? "is-active" : ""
+                        }`}
+                      >
+                        {slide.eyebrow ? (
+                          <p className="font-label text-[11px] uppercase tracking-[0.18em] text-on-surface-variant">
+                            {slide.eyebrow}
+                          </p>
+                        ) : null}
+                        {slide.title ? (
+                          slide.realIndex === 0 && !slide.loopKey.includes("clone") ? (
+                            <h1 className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
+                              {slide.title}
+                            </h1>
+                          ) : (
+                            <p className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
+                              {slide.title}
+                            </p>
+                          )
+                        ) : null}
+                        {slide.copy ? (
+                          <p className="mt-3 max-w-md font-body text-sm text-pretty text-on-surface-variant sm:mt-4 sm:text-body-md lg:text-body-lg">
+                            {slide.copy}
+                          </p>
+                        ) : null}
+                        {slide.couponCode ? (
+                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                            <span className="font-label text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">
+                              Use code
+                            </span>
+                            <CouponHighlight code={slide.couponCode} />
+                          </div>
+                        ) : null}
+                        {slide.cta ? (
+                          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
+                            <Link href={slide.cta.href} className="btn w-full sm:w-auto">
+                              {slide.cta.label}
+                            </Link>
+                            {slide.secondaryCta ? (
+                              <Link
+                                href={slide.secondaryCta.href}
+                                className="btn-line w-full bg-white/70 sm:w-auto"
+                              >
+                                {slide.secondaryCta.label}
+                              </Link>
+                            ) : null}
+                          </div>
+                        ) : null}
                       </div>
-                    ) : null}
-                    <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
-                      <Link href={slide.cta.href} className="btn w-full sm:w-auto">
-                        {slide.cta.label}
-                      </Link>
-                      {slide.secondaryCta ? (
-                        <Link
-                          href={slide.secondaryCta.href}
-                          className="btn-line w-full bg-white/70 sm:w-auto"
-                        >
-                          {slide.secondaryCta.label}
-                        </Link>
-                      ) : null}
                     </div>
-                  </div>
-                </div>
+                  </>
+                ) : null}
               </article>
             );
           })}

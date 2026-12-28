@@ -1,8 +1,12 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyLayout } from "@/components/site/policy-layout";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
 import { FREE_SHIPPING_AT, SHIPPING_FEE, inr } from "@/lib/pricing";
+import { getPublishedPage, getStoreSettings } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Shipping & Delivery",
@@ -10,7 +14,20 @@ export const metadata: Metadata = {
     "How Seravia Lifesciences processes, ships and delivers skincare orders across serviceable locations in India.",
 };
 
-export default function ShippingPage() {
+export default async function ShippingPage() {
+  const [cms, settings] = await Promise.all([
+    getPublishedPage("shipping"),
+    getStoreSettings(),
+  ]);
+  if (cms && cms.body) {
+    return (
+      <PolicyLayout active="shipping" title={cms.title}>
+        <CmsPageBody page={cms} />
+      </PolicyLayout>
+    );
+  }
+  const freeAt = settings?.effectiveFreeShippingThreshold ?? FREE_SHIPPING_AT;
+  const flatFee = settings?.effectiveFlatShippingFee ?? SHIPPING_FEE;
   return (
     <PolicyLayout active="shipping" title="Shipping & Delivery Policy">
       <p>
@@ -41,8 +58,8 @@ export default function ShippingPage() {
 
       <h2 className="!mt-6 font-title text-title-lg text-on-surface">4. Shipping Charges</h2>
       <p>
-        Shipping is free on merchandise of {inr(FREE_SHIPPING_AT)} or more. Below that, a flat{" "}
-        {inr(SHIPPING_FEE)} covers dispatch. Applicable charges are always displayed during checkout
+        Shipping is free on merchandise of {inr(freeAt)} or more. Below that, a flat{" "}
+        {inr(flatFee)} covers dispatch. Applicable charges are always displayed during checkout
         before payment confirmation. Prices include GST under HSN 3304 where applicable.
       </p>
 

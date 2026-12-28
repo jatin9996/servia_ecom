@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyLayout } from "@/components/site/policy-layout";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
+import { getPublishedPage } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Returns & Refunds",
@@ -9,7 +13,15 @@ export const metadata: Metadata = {
     "Seravia Lifesciences returns, cancellations and refunds policy for skincare orders.",
 };
 
-export default function ReturnsPage() {
+export default async function ReturnsPage() {
+  const cms = await getPublishedPage("returns");
+  if (cms && cms.body) {
+    return (
+      <PolicyLayout active="returns" title={cms.title}>
+        <CmsPageBody page={cms} />
+      </PolicyLayout>
+    );
+  }
   return (
     <PolicyLayout active="returns" title="Returns, Cancellations & Refunds">
       <p>

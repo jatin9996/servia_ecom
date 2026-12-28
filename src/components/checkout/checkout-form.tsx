@@ -6,9 +6,11 @@ import Link from "next/link";
 import { STATES } from "@/lib/catalog";
 import { inr, quote, type CouponRule } from "@/lib/pricing";
 import { useAuth } from "@/components/auth/auth-context";
-import { useCart } from "@/components/cart/cart-context";
-import { Bottle } from "@/components/product/bottle";
+import { bagLineKey, useCart } from "@/components/cart/cart-context";
+import { useStoreSettings } from "@/components/site/store-settings-context";
+import { ProductMedia } from "@/components/product/product-media";
 import { trackEvent } from "@/lib/analytics";
+import { openRazorpayCheckout } from "@/lib/razorpay-checkout";
 
 type Address = {
   fullName: string;
@@ -20,20 +22,10 @@ type Address = {
   pincode: string;
 };
 
-declare global {
-  interface Window {
-    Razorpay?: new (options: Record<string, unknown>) => { open: () => void };
-  }
-}
-
-const promoSuggestions = [
-  { code: "WELCOME10", label: "10% off ₹499+" },
-  { code: "CLINIC200", label: "₹200 off ₹999+" },
-  { code: "SPF50", label: "₹50 off ₹549+" },
-];
 
 export function CheckoutForm({ saved }: { saved: Address | null }) {
   const { items, subtotal, clear, ready } = useCart();
+  const settings = useStoreSettings();
   const { user, refresh } = useAuth();
   const router = useRouter();
   const [coupon, setCoupon] = useState<CouponRule | null>(null);
@@ -52,25 +44,39 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   const [serviceState, setServiceState] = useState<"idle" | "loading" | "error">("idle");
   const [error, setError] = useState("");
   const idempotencyKey = useRef<string | null>(null);
+  const formRef = useRef<HTMLFormElement>(null);
+  const assessmentKey = useRef("");
+  const [formTick, setFormTick] = useState(0);
   const [pending, setPending] = useState(false);
   const [demo, setDemo] = useState<{
     orderNumber: string;
     total: number;
     email: string;
+    accessToken?: string;
   } | null>(null);
   const [payTab, setPayTab] = useState<"UPI" | "Card" | "Netbanking" | "Wallet">("UPI");
+  const [payMode, setPayMode] = useState<"simulated" | "test" | "live">("simulated");
 
   useEffect(() => {
     const pin = pincode.trim();
-    if (!/^\d{6}$/.test(pin)) {
+    if (!/^\d{6}$/.test(pin) || items.length === 0) {
       setService(null);
       setServiceState("idle");
       return;
     }
     setServiceState("loading");
     let cancelled = false;
+    const productItems = items.filter((item) => !item.isBundle && !item.bundleId);
+    const serviceItemsParam = productItems.map((item) => `${item.productId}:${item.qty}`).join(",");
     const handle = window.setTimeout(() => {
-      void fetch(`/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}`)
+      if (!serviceItemsParam) {
+        setService({ serviceable: true, courier: "Standard Courier", etaDays: "3-5 days", freight: 0 });
+        setServiceState("idle");
+        return;
+      }
+      void fetch(
+        `/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}&cod=${method === "COD" ? "true" : "false"}&declaredValue=${encodeURIComponent(String(subtotal))}&items=${encodeURIComponent(serviceItemsParam)}`,
+      )
         .then(async (response) => {
           if (cancelled) return;
           const data = (await response.json()) as {
@@ -103,13 +109,81 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       cancelled = true;
       window.clearTimeout(handle);
     };
-  }, [pincode]);
+  }, [pincode, method, subtotal, items]);
 
   useEffect(() => {
-    const script = document.createElement("script");
-    script.src = "https://checkout.razorpay.com/v1/checkout.js";
-    script.async = true;
-    document.body.appendChild(script);
+    const form = formRef.current;
+    if (!form || items.length === 0) return;
+    let cancelled = false;
+    const timer = window.setTimeout(() => {
+      const data = new FormData(form);
+      const email = String(data.get("email") ?? "").trim();
+      const address = {
+        fullName: String(data.get("fullName") ?? "").trim(),
+        phone: String(data.get("phone") ?? "").trim(),
+        line1: String(data.get("line1") ?? "").trim(),
+        line2: String(data.get("line2") ?? "").trim(),
+        city: String(data.get("city") ?? "").trim(),
+        state: String(data.get("state") ?? "").trim(),
+        pincode: String(data.get("pincode") ?? pincode).trim(),
+      };
+      if (
+        !email ||
+        address.fullName.length < 2 ||
+        !/^[6-9]\d{9}$/.test(address.phone) ||
+        address.line1.length < 4 ||
+        address.city.length < 2 ||
+        address.state.length < 2 ||
+        !/^\d{6}$/.test(address.pincode)
+      ) {
+        return;
+      }
+      const key = JSON.stringify({
+        items: items.map((item) => [item.productId, item.variantId ?? "", item.qty]),
+        email,
+        address,
+        coupon: coupon?.code ?? "",
+        points: usePoints ? user?.points ?? 0 : 0,
+      });
+      if (assessmentKey.current === key) return;
+      assessmentKey.current = key;
+      const rtoItems = items.filter((item) => !item.isBundle && !item.bundleId);
+      if (!rtoItems.length) return;
+      void fetch("/api/checkout/rto-assessment", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          items: rtoItems.map((item) => ({ productId: item.productId, qty: item.qty })),
+          email,
+          address,
+          couponCode: coupon?.code,
+          pointsToUse: usePoints ? user?.points ?? 0 : 0,
+          source: window.location.search.slice(0, 255),
+        }),
+      }).catch(() => {
+        if (!cancelled) assessmentKey.current = "";
+      });
+    }, 400);
+    return () => {
+      cancelled = true;
+      window.clearTimeout(timer);
+    };
+  }, [items, coupon, usePoints, user?.points, pincode, formTick]);
+
+  useEffect(() => {
+    let cancelled = false;
+    void fetch("/api/payments/mode")
+      .then(async (response) => {
+        if (!response.ok || cancelled) return;
+        const data = (await response.json()) as { mode?: string };
+        if (data.mode === "test" || data.mode === "live" || data.mode === "simulated") {
+          setPayMode(data.mode);
+        }
+      })
+      .catch(() => undefined);
+    return () => {
+      cancelled = true;
+    };
   }, []);
 
   const priced = useMemo(
@@ -119,8 +193,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         coupon,
         pointsRequested: usePoints ? user?.points ?? 0 : 0,
         pointsAvailable: user?.points ?? 0,
+        freeShippingAt: settings?.effectiveFreeShippingThreshold,
+        shippingFee: settings?.effectiveFlatShippingFee,
       }),
-    [subtotal, coupon, usePoints, user?.points]
+    [subtotal, coupon, usePoints, user?.points, settings?.effectiveFreeShippingThreshold, settings?.effectiveFlatShippingFee]
   );
 
   async function applyCoupon(codeOverride?: string) {
@@ -153,11 +229,22 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     trackEvent("begin_checkout", { total: priced.total, itemCount: items.length });
     const form = new FormData(event.currentTarget);
+    const productItems = items.filter((item) => !item.isBundle && !item.bundleId);
     const response = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        items: items.map((item) => ({ productId: item.productId, qty: item.qty })),
+        items: productItems.map((item) => ({
+          productId: item.productId,
+          ...(item.variantId ? { variantId: item.variantId } : {}),
+          qty: item.qty,
+        })),
+        bundles: items
+          .filter((item) => item.isBundle || item.bundleId)
+          .map((item) => ({
+            bundleId: item.bundleId ?? item.productId.replace(/^bundle:/, ""),
+            qty: item.qty,
+          })),
         email: form.get("email"),
         note: form.get("note"),
         couponCode: coupon?.code,
@@ -184,6 +271,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       currency?: string;
       razorpayOrderId?: string | null;
       total?: number;
+      accessToken?: string;
     };
     setPending(false);
     if (!response.ok || !data.orderNumber) {
@@ -196,51 +284,72 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       clear();
       await refresh();
       const checkoutEmail = String(form.get("email") ?? "");
-      router.push(
-        `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
-      );
+      const access = data.accessToken
+        ? `token=${encodeURIComponent(data.accessToken)}`
+        : `email=${encodeURIComponent(checkoutEmail)}`;
+      router.push(`/order/${data.orderNumber}?${access}`);
       return;
     }
 
-    if (data.mode === "razorpay" && data.razorpayOrderId && window.Razorpay) {
-      const checkout = new window.Razorpay({
-        key: data.key,
-        amount: data.amount,
-        currency: data.currency,
-        name: "Seravia",
-        description: `Order ${data.orderNumber}`,
-        order_id: data.razorpayOrderId,
-        prefill: {
+    if (data.mode === "razorpay" && data.razorpayOrderId && data.key && data.amount) {
+      const checkoutEmail = String(form.get("email") ?? "");
+      setPending(true);
+      try {
+        const payload = await openRazorpayCheckout({
+          key: data.key,
+          amount: data.amount,
+          currency: data.currency ?? "INR",
+          orderId: data.razorpayOrderId,
+          orderNumber: data.orderNumber,
           name: String(form.get("fullName") ?? ""),
-          email: String(form.get("email") ?? ""),
+          email: checkoutEmail,
           contact: String(form.get("phone") ?? ""),
-        },
-        theme: { color: "#111111" },
-        handler: async (payload: {
-          razorpay_order_id: string;
-          razorpay_payment_id: string;
-          razorpay_signature: string;
-        }) => {
-          const verify = await fetch("/api/payments/verify", {
-            method: "POST",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ orderNumber: data.orderNumber, ...payload }),
-          });
-          if (!verify.ok) {
-            setError(
-              "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life."
-            );
-            return;
-          }
-          clear();
-          await refresh();
-          const checkoutEmail = String(form.get("email") ?? "");
-          router.push(
-            `/order/${data.orderNumber}?email=${encodeURIComponent(checkoutEmail)}`,
+        });
+        if (!payload) {
+          setError("Payment was cancelled. You can retry from the order page.");
+          const access = data.accessToken
+            ? `token=${encodeURIComponent(data.accessToken)}`
+            : `email=${encodeURIComponent(checkoutEmail)}`;
+          router.push(`/order/${data.orderNumber}?${access}`);
+          return;
+        }
+        const verify = await fetch("/api/payments/verify", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ orderNumber: data.orderNumber, ...payload }),
+        });
+        if (!verify.ok) {
+          setError(
+            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact our support team via the Contact page."
           );
-        },
-      });
-      checkout.open();
+          return;
+        }
+        trackEvent("purchase", {
+          orderNumber: data.orderNumber,
+          total: data.total ?? priced.total,
+          method: "RAZORPAY",
+        });
+        idempotencyKey.current = null;
+        clear();
+        await refresh();
+        const access = data.accessToken
+          ? `token=${encodeURIComponent(data.accessToken)}`
+          : `email=${encodeURIComponent(checkoutEmail)}`;
+        router.push(`/order/${data.orderNumber}?${access}`);
+      } catch (err) {
+        setError(
+          err instanceof Error
+            ? err.message
+            : "Razorpay checkout could not open. Refresh and try again.",
+        );
+      } finally {
+        setPending(false);
+      }
+      return;
+    }
+
+    if (data.mode === "razorpay") {
+      setError("Razorpay checkout could not start. Refresh and try again.");
       return;
     }
 
@@ -248,6 +357,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       orderNumber: data.orderNumber,
       total: data.total ?? priced.total,
       email: String(form.get("email") ?? ""),
+      accessToken: data.accessToken,
     });
   }
 
@@ -271,9 +381,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     idempotencyKey.current = null;
     clear();
     await refresh();
-    router.push(
-      `/order/${demo.orderNumber}?email=${encodeURIComponent(demo.email)}`,
-    );
+    const access = demo.accessToken
+      ? `token=${encodeURIComponent(demo.accessToken)}`
+      : `email=${encodeURIComponent(demo.email)}`;
+    router.push(`/order/${demo.orderNumber}?${access}`);
   }
 
   if (!ready) {
@@ -304,7 +415,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   return (
     <>
       <form
+        ref={formRef}
         onSubmit={place}
+        onInput={() => setFormTick((tick) => tick + 1)}
         className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12"
       >
         <div className="flex flex-col gap-gutter-lg lg:col-span-7">
@@ -369,7 +482,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                   </p>
                 ) : service?.serviceable ? (
                   <p className="rounded-md border border-outline-variant bg-surface-low px-3 py-2.5 font-label text-label-sm text-success">
-                    {service.courier} · {service.etaDays} days · freight {inr(service.freight)}
+                    {service.courier} · {service.etaDays} days · courier estimate {inr(service.freight)}. Checkout still charges the store shipping fee.
                   </p>
                 ) : validPin && service && !service.serviceable ? (
                   <p className="rounded-md border border-error/30 bg-error/5 px-3 py-2.5 font-label text-label-sm text-error">
@@ -424,7 +537,11 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                     </span>
                   </div>
                   <span className="mt-1 block font-body text-body-md text-on-surface-variant">
-                    Seravia Pay — Razorpay when live keys are set, or local sandbox checkout.
+                    {payMode === "test"
+                      ? "Razorpay test checkout. UPI, cards, and wallets open in test mode and no real charge is made."
+                      : payMode === "live"
+                        ? "Pay securely with Razorpay using UPI, cards, netbanking, or wallets."
+                        : "Seravia Pay sandbox checkout. Add Razorpay test keys to open Razorpay Checkout."}
                   </span>
                 </div>
               </label>
@@ -465,7 +582,9 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
 
             <button className="btn mt-2 w-full py-3.5" disabled={pending}>
               {pending
-                ? "Placing order…"
+                ? method === "COD"
+                  ? "Placing order…"
+                  : "Confirming payment…"
                 : method === "COD"
                   ? `Place COD order · ${inr(priced.total)}`
                   : `Continue to pay · ${inr(priced.total)}`}
@@ -478,14 +597,24 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
           <ul className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-3 py-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
-                  <Bottle accent={item.accent} mark={item.mark} size={40} category={item.category} />
+              <li key={bagLineKey(item)} className="flex items-center gap-3 py-3">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-container">
+                  <ProductMedia
+                    src={item.imageUrl}
+                    alt={item.name}
+                    accent={item.accent}
+                    mark={item.mark}
+                    category={item.category}
+                    fallbackSize={36}
+                    sizes="48px"
+                    paddingClassName="p-1"
+                  />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-title text-title-md text-on-surface">{item.name}</p>
                   <p className="font-mono text-mono-sm text-on-surface-variant">
-                    Qty {item.qty} · {item.size}
+                    Qty {item.qty}
+                    {item.variantName ? ` · ${item.variantName}` : item.size ? ` · ${item.size}` : ""}
                   </p>
                 </div>
                 <span className="font-mono text-mono-md tabular-nums text-on-surface">
@@ -495,7 +624,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             ))}
           </ul>
 
-          {/* Coupon input + clickable suggestions */}
+          {/* Manual promo code entry */}
           <div className="mt-5">
             <label className="label">Promo code</label>
             <div className="flex gap-2">
@@ -508,22 +637,6 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               <button type="button" className="btn-line shrink-0" onClick={() => void applyCoupon()}>
                 Apply
               </button>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {promoSuggestions.map((promo) => (
-                <button
-                  key={promo.code}
-                  type="button"
-                  onClick={() => void applyCoupon(promo.code)}
-                  className={`rounded-full border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
-                    coupon?.code === promo.code
-                      ? "border-promo bg-promo font-medium text-white"
-                      : "border-promo/30 bg-promo/10 text-promo hover:border-promo"
-                  }`}
-                >
-                  {promo.code} · <span className="opacity-80">{promo.label}</span>
-                </button>
-              ))}
             </div>
             {couponNote ? (
               <p

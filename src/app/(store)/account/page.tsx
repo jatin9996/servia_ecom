@@ -9,6 +9,7 @@ import { LogoutButton } from "@/components/auth/logout-button";
 import { SavedFormulas } from "@/components/account/saved-formulas";
 import { AddressBook } from "@/components/account/address-book";
 import { CustomerOrderActions } from "@/components/account/order-actions";
+import { PhoneVerify } from "@/components/account/phone-verify";
 
 export const metadata: Metadata = { title: "Account" };
 
@@ -21,7 +22,7 @@ export default async function AccountPage() {
   const user = {
     ...profile.user,
     addresses: profile.addresses,
-    orders: orders.slice(0, 8),
+    orders: orders.slice(0, 20),
   };
 
   const activeProducts = products.map(toCard);
@@ -79,6 +80,11 @@ export default async function AccountPage() {
 
       <SavedFormulas products={activeProducts} />
 
+      <PhoneVerify
+        phone={user.phone ?? null}
+        phoneVerified={Boolean(user.phoneVerified)}
+      />
+
       <AddressBook initial={user.addresses} />
 
       <section>
@@ -105,7 +111,7 @@ export default async function AccountPage() {
                 <p className="mt-1 font-mono text-mono-md tabular-nums text-on-surface">
                   {inr(order.total)}{" "}
                   <span className="ml-2 rounded-full bg-surface-low px-2.5 py-0.5 font-mono text-[10px] uppercase tracking-[0.12em] text-primary">
-                    {order.status}
+                    {order.paymentStatus === "PENDING" ? "Payment pending" : order.status}
                   </span>
                 </p>
               </Link>

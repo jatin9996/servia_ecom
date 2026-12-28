@@ -1,11 +1,15 @@
 import type {
   Address,
+  Bundle,
+  CmsPagePublic,
   Coupon,
+  HeroBanner,
   Inquiry,
   Offer,
   Order,
   Product,
   Review,
+  StoreSettings,
   User,
 } from "@/lib/types";
 import { asDates, nestFetch } from "@/lib/nest";
@@ -98,8 +102,25 @@ export async function listReviewsForSlug(slug: string) {
   };
 }
 
-export async function getOrderByNumber(orderNumber: string, email?: string) {
-  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+export async function getPaymentsMode() {
+  const result = await nestFetch<{
+    mode: string;
+    razorpay: boolean;
+  }>("/payments/mode");
+  if (!result.ok) return { mode: "simulated", razorpay: false };
+  return result.data;
+}
+
+export async function getOrderByNumber(
+  orderNumber: string,
+  access?: string | { email?: string; token?: string },
+) {
+  const email = typeof access === "string" ? access : access?.email;
+  const token = typeof access === "string" ? undefined : access?.token;
+  const params = new URLSearchParams();
+  if (token) params.set("token", token);
+  else if (email) params.set("email", email);
+  const qs = params.size ? `?${params}` : "";
   const result = await nestFetch<Order>(`/orders/${orderNumber}${qs}`, {
     optionalAuth: true,
   });
@@ -123,6 +144,8 @@ export async function meProfile() {
       name: string;
       role: "ADMIN" | "CUSTOMER";
       points: number;
+      phone: string | null;
+      phoneVerified: boolean;
     };
     addresses: User["addresses"];
   }>("/auth/me", { auth: true });
@@ -156,6 +179,23 @@ export async function adminOrders() {
   });
   if (!result.ok) return [] as Order[];
   return result.data.map(mapOrder);
+}
+
+export async function adminOrderBoard() {
+  const result = await nestFetch<Order[]>("/admin/orders?limit=100", {
+    auth: true,
+  });
+  if (!result.ok) {
+    return { orders: [] as Order[], total: 0, razorpay: 0, cod: 0 };
+  }
+  const orders = result.data.map(mapOrder);
+  const meta = result.meta ?? {};
+  return {
+    orders,
+    total: typeof meta.total === "number" ? meta.total : orders.length,
+    razorpay: typeof meta.razorpay === "number" ? meta.razorpay : orders.filter((order) => order.paymentMethod === "RAZORPAY" || order.paymentMethod === "ONLINE").length,
+    cod: typeof meta.cod === "number" ? meta.cod : orders.filter((order) => order.paymentMethod === "COD").length,
+  };
 }
 
 export async function adminOrder(id: string) {
@@ -240,8 +280,10 @@ export async function listAddresses() {
 }
 
 export type InvoiceDocument = {
+  id?: string;
   invoiceNumber: string;
   issuedAt: string;
+  invoiceDate?: string;
   pdfUrl: string | null;
   orderNumber: string;
   email: string;
@@ -251,6 +293,8 @@ export type InvoiceDocument = {
   shipping: number;
   gstAmount: number;
   total: number;
+  paymentMethod?: string;
+  paymentStatus?: string;
   billTo: {
     fullName: string;
     phone: string;
@@ -263,8 +307,49 @@ export type InvoiceDocument = {
   items: { name: string; qty: number; price: number; hsn: string; lineTotal: number }[];
 };
 
-export async function getInvoice(orderNumber: string, email?: string) {
-  const qs = email ? `?email=${encodeURIComponent(email)}` : "";
+export type AdminInvoiceRow = {
+  id: string;
+  invoiceNumber: string;
+  issuedAt: string;
+  orderNumber: string;
+  customerEmail: string;
+  total: number;
+  paymentMethod: string;
+  paymentStatus: string;
+  emailStatus: string;
+  emailAttempts: number;
+  emailLastError: string | null;
+};
+
+export async function adminInvoices(query: { q?: string; emailStatus?: string } = {}) {
+  const params = new URLSearchParams({ limit: "50" });
+  if (query.q) params.set("q", query.q);
+  if (query.emailStatus) params.set("emailStatus", query.emailStatus);
+  const result = await nestFetch<AdminInvoiceRow[]>(`/admin/invoices?${params}`, {
+    auth: true,
+  });
+  if (!result.ok) return [] as AdminInvoiceRow[];
+  return result.data;
+}
+
+export async function adminInvoice(id: string) {
+  const result = await nestFetch<InvoiceDocument & AdminInvoiceRow>(`/admin/invoices/${id}`, {
+    auth: true,
+  });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function getInvoice(
+  orderNumber: string,
+  access?: string | { email?: string; token?: string },
+) {
+  const email = typeof access === "string" ? access : access?.email;
+  const token = typeof access === "string" ? undefined : access?.token;
+  const params = new URLSearchParams();
+  if (token) params.set("token", token);
+  else if (email) params.set("email", email);
+  const qs = params.size ? `?${params}` : "";
   const result = await nestFetch<InvoiceDocument>(
     `/orders/${encodeURIComponent(orderNumber)}/invoice${qs}`,
     { optionalAuth: true },
@@ -280,9 +365,15 @@ export type Serviceability = {
   freight: number;
 };
 
-export async function checkServiceability(pincode: string) {
+export async function checkServiceability(
+  pincode: string,
+  extras?: { weightKg?: number; items?: string },
+) {
+  const params = new URLSearchParams({ pincode });
+  if (extras?.weightKg) params.set("weightKg", String(extras.weightKg));
+  if (extras?.items) params.set("items", extras.items);
   const result = await nestFetch<Serviceability>(
-    `/shipping/serviceability?pincode=${encodeURIComponent(pincode)}`,
+    `/shipping/serviceability?${params}`,
   );
   if (!result.ok) return null;
   return result.data;
@@ -296,18 +387,338 @@ export type ShipmentRow = {
   status: string;
   trackingUrl?: string | null;
   freightCharge?: number;
+  labelUrl?: string | null;
+  invoiceUrl?: string | null;
+  manifestUrl?: string | null;
+  pickupStatus?: string | null;
+  syncStatus?: string;
+  syncError?: string | null;
+  lastError?: string | null;
+  lastFailedOperation?: string | null;
+  lastFailedAt?: string | null;
+  retryCount?: number;
+  lastRetryAt?: string | null;
+  nextRetryAt?: string | null;
+  isReturn?: boolean;
+  simulated?: boolean;
+  provider?: string;
   createdAt?: string;
-  order?: { orderNumber: string; email: string; status: string };
+  packageWeightKg?: number | null;
+  volumetricWeightKg?: number | null;
+  chargeableWeightKg?: number | null;
+  cancelProviderMessage?: string | null;
+  order?: {
+    orderNumber: string;
+    email: string;
+    status: string;
+    paymentMethod?: string;
+    paymentStatus?: string;
+    invoice?: { id: string; invoiceNumber: string } | null;
+  };
   events?: { id: string; status: string; message?: string | null; occurredAt: string }[];
+  packages?: Array<{
+    id: string;
+    sequence?: number;
+    weightKg: number;
+    lengthCm: number;
+    breadthCm: number;
+    heightCm: number;
+    volumetricWeightKg?: number;
+    chargeableWeightKg?: number;
+  }>;
+  operations?: Array<{
+    id: string;
+    operation: string;
+    status: string;
+    retryStatus?: string;
+    attempt: number;
+    error?: string | null;
+    createdAt: string;
+  }>;
+  ndrCases?: Array<{ id: string; status: string; reason?: string | null }>;
+  rtoCases?: Array<{ id: string; status: string; reason?: string | null }>;
 };
 
-export async function listShipments() {
+export async function listShipments(query: {
+  view?: string;
+  q?: string;
+  status?: string;
+  courier?: string;
+  from?: string;
+  to?: string;
+  page?: string;
+} = {}) {
+  const params = new URLSearchParams({ limit: "20", page: query.page || "1" });
+  if (query.view) params.set("view", query.view);
+  if (query.q) params.set("q", query.q);
+  if (query.status) params.set("status", query.status);
+  if (query.courier) params.set("courier", query.courier);
+  if (query.from) params.set("from", query.from);
+  if (query.to) params.set("to", query.to);
   const result = await nestFetch<ShipmentRow[]>(
-    "/admin/shipping/shipments?limit=100",
+    `/admin/shipping/shipments?${params}`,
     { auth: true },
   );
   if (!result.ok) return [] as ShipmentRow[];
   return result.data;
+}
+
+export async function getShipment(id: string) {
+  const result = await nestFetch<ShipmentRow>(`/admin/shipping/shipments/${id}`, {
+    auth: true,
+  });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function listFailedShipments() {
+  const result = await nestFetch<ShipmentRow[]>("/admin/shipping/failed", {
+    auth: true,
+  });
+  if (!result.ok) return [] as ShipmentRow[];
+  return result.data;
+}
+
+export async function listRto() {
+  const result = await nestFetch<
+    Array<{
+      id: string;
+      status: string;
+      reason: string | null;
+      receivedAt: string | null;
+      shipment?: { awb: string | null; order?: { orderNumber: string } };
+    }>
+  >("/admin/shipping/rto", { auth: true });
+  if (!result.ok) return [];
+  return result.data;
+}
+
+export async function productShippingGaps() {
+  const result = await nestFetch<
+    Array<{
+      id: string;
+      name: string;
+      sku: string;
+      hsn: string;
+      weightGrams: number;
+      lengthCm: number;
+      breadthCm: number;
+      heightCm: number;
+      gstPercent: number;
+      active: boolean;
+      measurementStatus?: string;
+      issues: string[];
+    }>
+  >("/admin/products/shipping-gaps", { auth: true });
+  if (!result.ok) return [];
+  return result.data;
+}
+
+export type ProductShippingRow = {
+  id: string;
+  name: string;
+  sku: string;
+  physical: boolean;
+  active: boolean;
+  weightGrams: number;
+  lengthCm: number;
+  breadthCm: number;
+  heightCm: number;
+  hsn: string;
+  gstPercent: number;
+  measurementStatus: string;
+  measurementsUpdatedAt: string | Date | null;
+  measurementsUpdatedBy: string | null;
+  measurementsVerifiedAt: string | Date | null;
+  measurementsVerifiedBy: string | null;
+  readyForLiveShipping: boolean;
+  issues: string[];
+};
+
+export async function productShippingData() {
+  const result = await nestFetch<ProductShippingRow[]>(
+    "/admin/products/shipping-data",
+    { auth: true },
+  );
+  if (!result.ok) return [];
+  return result.data;
+}
+
+export type MeasurementImportBatchRow = {
+  id: string;
+  batchCode: string;
+  actorId: string | null;
+  importedBy: string | null;
+  source: string;
+  fileName: string;
+  fileHash: string;
+  mode: "STRICT" | "VALID_ONLY" | string;
+  status: "COMPLETED" | "PARTIAL" | "REJECTED" | string;
+  totalRows: number;
+  validRows: number;
+  invalidRows: number;
+  updatedProducts: number;
+  failedProducts: number;
+  note: string | null;
+  createdAt: string;
+};
+
+export type MeasurementImportRowDetail = {
+  id: string;
+  rowNumber: number;
+  productId: string | null;
+  sku: string;
+  status: string;
+  errors: string[];
+  before: Record<string, unknown> | null;
+  after: Record<string, unknown> | null;
+  notes: string | null;
+  createdAt: string;
+};
+
+export type MeasurementImportBatchDetail = MeasurementImportBatchRow & {
+  rows: MeasurementImportRowDetail[];
+};
+
+export async function measurementImportHistory(page = 1, limit = 25) {
+  const params = new URLSearchParams({
+    page: String(page),
+    limit: String(limit),
+  });
+  const result = await nestFetch<MeasurementImportBatchRow[]>(
+    `/admin/products/measurement-imports?${params}`,
+    { auth: true },
+  );
+  if (!result.ok) return { batches: [] as MeasurementImportBatchRow[], meta: null };
+  return { batches: result.data, meta: result.meta ?? null };
+}
+
+export async function shippingReadiness() {
+  const result = await nestFetch<{
+    mode: string;
+    live: boolean;
+    simulated: boolean;
+    packaging: {
+      source: string;
+      packagingType: string;
+      packagingActive: boolean;
+      packagingWeightGrams: number;
+      paddingCm: number;
+      maxPackageKg: number;
+      packagingLengthCm: number;
+      packagingBreadthCm: number;
+      packagingHeightCm: number;
+      note: string;
+    };
+    totals: {
+      activePhysical: number;
+      verified: number;
+      unverified: number;
+      needsReview: number;
+      readyForLiveShipping: number;
+      blockedFromLiveShipping: number;
+    };
+    products: Array<{
+      id: string;
+      name: string;
+      sku: string;
+      measurementStatus: string;
+      weightGrams: number;
+      lengthCm: number;
+      breadthCm: number;
+      heightCm: number;
+      hsn: string;
+      gstPercent: number;
+      packedWeightKg: number | null;
+      packedLengthCm: number | null;
+      packedBreadthCm: number | null;
+      packedHeightCm: number | null;
+      readyForLiveShipping: boolean;
+      issues: string[];
+    }>;
+  }>("/admin/shipping/readiness", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function shippingCostAnalysis() {
+  const result = await nestFetch<{
+    checkoutRulesUnchanged: boolean;
+    note: string;
+    absorbedTotal: number;
+    scenarios: Array<{
+      label: string;
+      orderValue: number;
+      paymentMethod: string;
+      checkoutShippingFee: number;
+      courierFreightEstimate: number;
+      absorbedBySeravia: number;
+      difference: number;
+      packageWeightKg: number;
+    }>;
+    orders: Array<{
+      orderId: string;
+      orderNumber: string;
+      orderValue: number;
+      paymentMethod: string;
+      checkoutShippingFee: number;
+      courierFreightEstimate: number;
+      absorbedBySeravia: number;
+      difference: number;
+      packageWeightKg: number;
+    }>;
+  }>("/admin/shipping/cost-analysis", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function shippingDashboard() {
+  const result = await nestFetch<{
+    live: boolean;
+    simulated: boolean;
+    mode: string;
+    configured: boolean;
+    pickupReady: boolean;
+    total: number;
+    pending: number;
+    awbGenerated: number;
+    awbPending: number;
+    pickupPending: number;
+    inTransit: number;
+    delivered: number;
+    cancelled: number;
+    failed: number;
+    ndr: number;
+    rto: number;
+    returns: number;
+    failedOps: number;
+  }>("/admin/shipping/dashboard", { auth: true });
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function shippingSettings() {
+  const result = await nestFetch<Record<string, string | number | boolean | string[]>>(
+    "/admin/shipping/settings",
+    { auth: true },
+  );
+  if (!result.ok) return null;
+  return result.data;
+}
+
+export async function listNdr() {
+  const result = await nestFetch<{
+    local: Array<{
+      id: string;
+      awb: string;
+      reason: string | null;
+      status: string;
+      lastAction: string | null;
+      shipment?: { order?: { orderNumber: string; email: string } };
+    }>;
+  }>("/admin/shipping/ndr", { auth: true });
+  if (!result.ok) return [];
+  return result.data.local ?? [];
 }
 
 export type TrackingView = {
@@ -316,9 +727,8 @@ export type TrackingView = {
   courierName: string | null;
   trackingUrl: string | null;
   freightCharge: number;
-  orderNumber: string;
+  estimatedDelivery?: string | null;
   orderStatus: string;
-  destination: { city: string; pincode: string } | null;
   events: {
     id: string;
     status: string;
@@ -328,9 +738,16 @@ export type TrackingView = {
   }[];
 };
 
-export async function trackShipment(awb: string) {
+export async function trackShipment(
+  awb: string,
+  access: { orderNumber: string; email?: string; token?: string },
+) {
+  const params = new URLSearchParams({ orderNumber: access.orderNumber });
+  if (access.token) params.set("token", access.token);
+  else if (access.email) params.set("email", access.email);
   const result = await nestFetch<TrackingView>(
-    `/shipping/track/${encodeURIComponent(awb)}`,
+    `/shipping/track/${encodeURIComponent(awb)}?${params}`,
+    { optionalAuth: true },
   );
   if (!result.ok) return null;
   return result.data;
@@ -441,4 +858,48 @@ export async function inventoryLedger(productId: string) {
       createdAt: new Date(entry.createdAt),
     })),
   } satisfies LedgerView;
+}
+
+export async function listPublishedBundles(): Promise<Bundle[]> {
+  try {
+    const result = await nestFetch<Bundle[]>("/bundles");
+    if (!result.ok || !Array.isArray(result.data)) return [];
+    return result.data.filter(
+      (bundle) => bundle.active && !bundle.archivedAt,
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getStoreSettings(): Promise<StoreSettings | null> {
+  try {
+    const result = await nestFetch<StoreSettings>("/store-settings");
+    if (!result.ok) return null;
+    return result.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function getPublishedPage(slug: string): Promise<CmsPagePublic | null> {
+  try {
+    const result = await nestFetch<CmsPagePublic>(
+      `/pages/${encodeURIComponent(slug)}`,
+    );
+    if (!result.ok) return null;
+    return result.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function listActiveBanners(): Promise<HeroBanner[]> {
+  try {
+    const result = await nestFetch<HeroBanner[]>("/banners");
+    if (!result.ok || !Array.isArray(result.data)) return [];
+    return result.data.filter((b) => Boolean(b.desktopImageUrl));
+  } catch {
+    return [];
+  }
 }

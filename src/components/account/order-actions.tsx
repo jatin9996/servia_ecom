@@ -9,6 +9,7 @@ export function CustomerOrderActions({
   status,
   paymentStatus,
   email,
+  token,
   allowManage = true,
 }: {
   orderId: string;
@@ -16,6 +17,7 @@ export function CustomerOrderActions({
   status: string;
   paymentStatus: string;
   email?: string;
+  token?: string;
   allowManage?: boolean;
 }) {
   const router = useRouter();
@@ -27,9 +29,12 @@ export function CustomerOrderActions({
   const canReturn = allowManage && status === "DELIVERED";
   const showInvoice = paymentStatus === "PAID" || paymentStatus === "COD" || paymentStatus === "REFUNDED" || paymentStatus === "PARTIALLY_REFUNDED";
 
-  const invoiceQuery = new URLSearchParams({ format: "html" });
-  if (email) invoiceQuery.set("email", email);
-  const invoiceHref = `/api/orders/${encodeURIComponent(orderNumber)}/invoice?${invoiceQuery}`;
+  const invoiceQuery = new URLSearchParams();
+  if (token) invoiceQuery.set("token", token);
+  else if (email) invoiceQuery.set("email", email);
+  const invoiceHref = `/api/orders/${encodeURIComponent(orderNumber)}/invoice${
+    invoiceQuery.size ? `?${invoiceQuery}` : ""
+  }`;
 
   async function submit() {
     setPending(true);
@@ -63,7 +68,7 @@ export function CustomerOrderActions({
       <div className="flex flex-wrap justify-end gap-2">
         {showInvoice ? (
           <a href={invoiceHref} className="btn-line" target="_blank" rel="noreferrer">
-            Invoice
+            Download Invoice
           </a>
         ) : null}
         {canCancel ? (

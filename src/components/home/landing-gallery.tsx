@@ -1,52 +1,31 @@
 import Image from "next/image";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Reveal } from "@/components/site/reveal";
+import { cloudinaryDeliveryUrl } from "@/lib/cloudinary-url";
+import { mediaUrl } from "@/lib/media";
+import type { GalleryImageItem } from "@/lib/types";
 
-const GALLERY = [
-  {
-    src: "/stitch/storefront/image_1.png",
-    alt: "Seravia bottles arranged on stone",
-  },
-  {
-    src: "/stitch/storefront/image_2.png",
-    alt: "Seravia skincare still life",
-  },
-  {
-    src: "/stitch/storefront/image_3.png",
-    alt: "Seravia product photography",
-  },
-  {
-    src: "/stitch/storefront/image_4.png",
-    alt: "Seravia formula presentation",
-  },
-  {
-    src: "/stitch/storefront/image_5.png",
-    alt: "Seravia routine imagery",
-  },
-  {
-    src: "/stitch/storefront/image_6.png",
-    alt: "Seravia brand visual",
-  },
-] as const;
+export function LandingGallery({ images = [] }: { images?: GalleryImageItem[] }) {
+  const valid = images.filter((item) => Boolean(item?.url?.trim()));
+  if (valid.length === 0) return null;
 
-export function LandingGallery() {
   return (
     <section id="gallery" className="page py-section-md">
       <SectionHeading
         kicker="Brand imagery"
         title="A quieter look at Seravia."
-        copy="Campaign stills from the current Seravia collection. Social profiles will appear here when they go live."
+        copy="Selected imagery from Seravia Lifesciences."
       />
       <Reveal>
         <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3">
-          {GALLERY.map((item) => (
+          {valid.map((item, idx) => (
             <figure
-              key={item.src}
+              key={`${item.url}-${idx}`}
               className="gallery-tile relative aspect-square overflow-hidden rounded-md bg-surface-low"
             >
               <Image
-                src={item.src}
-                alt={item.alt}
+                src={cloudinaryDeliveryUrl(mediaUrl(item.url), "category")}
+                alt={item.alt?.trim() || "Seravia brand image"}
                 fill
                 sizes="(min-width: 1024px) 33vw, 50vw"
                 className="object-cover"

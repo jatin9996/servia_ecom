@@ -2,12 +2,14 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { inr } from "@/lib/pricing";
-import { getInvoice, getOrderByNumber } from "@/server/data";
+import { getInvoice, getOrderByNumber, getPaymentsMode } from "@/server/data";
 import { readSession } from "@/lib/auth";
-import { razorpayConfigured } from "@/lib/payments";
 import { PayBalance } from "@/components/checkout/pay-balance";
 import { CustomerOrderActions } from "@/components/account/order-actions";
-
+import {
+  customerOrderTimelineStatus,
+  customerRtoMessage,
+} from "@/lib/order-rto-display";
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = { title: "Order" };
@@ -34,14 +36,16 @@ export default async function OrderPage({
   searchParams,
 }: {
   params: Promise<{ orderNumber: string }>;
-  searchParams: Promise<{ email?: string }>;
+  searchParams: Promise<{ email?: string; token?: string }>;
 }) {
   const { orderNumber } = await params;
-  const { email } = await searchParams;
-  const [order, invoice, session] = await Promise.all([
-    getOrderByNumber(orderNumber, email),
-    getInvoice(orderNumber, email),
+  const { email, token } = await searchParams;
+  const access = { email, token };
+  const [order, invoice, session, payments] = await Promise.all([
+    getOrderByNumber(orderNumber, access),
+    getInvoice(orderNumber, access),
     readSession(),
+    getPaymentsMode(),
   ]);
   if (!order) notFound();
   const address = order.address as Address;
@@ -51,7 +55,10 @@ export default async function OrderPage({
   );
 
   const cancelled = order.status === "CANCELLED";
-  const currentStep = timeline.findIndex((step) => step.key === order.status);
+  const rtoMessage = customerRtoMessage(order.status, shipment?.status);
+  const currentStep = timeline.findIndex(
+    (step) => step.key === customerOrderTimelineStatus(order.status, shipment?.status),
+  );
 
   return (
     <div className="page max-w-3xl py-gutter-xl">
@@ -72,6 +79,11 @@ export default async function OrderPage({
         <h1 className="mt-4 font-headline text-headline-lg-mobile tracking-tight text-on-surface lg:text-headline-lg">
           {order.orderNumber}
         </h1>
+        {token ? (
+          <p className="mt-2 font-label text-label-sm text-on-surface-variant">
+            Access code {token}. Keep this link to reopen the order without signing in.
+          </p>
+        ) : null}
         {!cancelled && order.paymentStatus !== "PENDING" ? (
           <p className="mt-2 font-body text-body-md text-on-surface-variant">
             Thank you for choosing Seravia Lifesciences.
@@ -82,7 +94,11 @@ export default async function OrderPage({
           <PayBalance
             orderNumber={order.orderNumber}
             total={order.total}
-            mode={razorpayConfigured() ? "razorpay" : "demo"}
+            email={email}
+            token={token}
+            contact={address.phone}
+            expiresAt={order.paymentExpiresAt}
+            mode={payments.razorpay ? "razorpay" : "demo"}
           />
         ) : cancelled ? (
           <p className="mt-4 font-body text-body-md text-error">
@@ -96,7 +112,7 @@ export default async function OrderPage({
           </p>
         )}
 
-        {!cancelled ? (
+        {!cancelled && order.paymentStatus !== "PENDING" ? (
           <div className="mt-8 grid grid-cols-2 gap-3 border-t border-outline-variant pt-6 sm:grid-cols-4 sm:gap-2">
             {timeline.map((step, index) => {
               const reached = currentStep >= index;
@@ -122,6 +138,19 @@ export default async function OrderPage({
           </div>
         ) : null}
 
+        {order.statusHistory?.length && order.paymentStatus !== "PENDING" ? (
+          <ol className="mt-6 space-y-2 border-t border-outline-variant pt-4">
+            {order.statusHistory.map((entry) => (
+              <li key={entry.id} className="font-body text-body-md text-on-surface-variant">
+                <span className="font-label text-label-sm text-on-surface">{entry.toStatus}</span>
+                {" · "}
+                {new Date(entry.createdAt).toLocaleString("en-IN")}
+                {entry.reason ? ` · ${entry.reason}` : ""}
+              </li>
+            ))}
+          </ol>
+        ) : null}
+
         <div className="mt-6">
           <CustomerOrderActions
             orderId={order.id}
@@ -129,23 +158,46 @@ export default async function OrderPage({
             status={order.status}
             paymentStatus={order.paymentStatus}
             email={email ?? order.email}
+            token={token}
             allowManage={allowManage}
           />
         </div>
       </div>
 
-      {shipment ? (
+      {shipment && order.paymentStatus !== "PENDING" ? (
         <div className="mt-6 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
           <span className="font-mono text-mono-sm text-secondary">SHIPMENT</span>
           <p className="mt-2 font-title text-title-md text-on-surface">
             {shipment.courierName ?? "Courier"} · {shipment.status}
           </p>
+          {shipment.simulated ? (
+            <p className="mt-1 font-label text-label-sm text-on-surface-variant">
+              Simulated tracking for development. This is not live Shiprocket tracking.
+            </p>
+          ) : null}
+          {rtoMessage ? (
+            <p className="mt-1 font-body text-body-md text-on-surface-variant">{rtoMessage}</p>
+          ) : null}
+          {shipment.trackingUrl && !shipment.simulated ? (
+            <p className="mt-1 font-body text-body-md text-on-surface-variant">
+              <a className="text-primary underline" href={shipment.trackingUrl} target="_blank" rel="noreferrer">
+                Courier tracking
+              </a>
+            </p>
+          ) : null}
           {shipment.awb ? (
             <p className="mt-1 font-body text-body-md text-on-surface-variant">
-              AWB{" "}
-              <Link href={`/track-order?awb=${encodeURIComponent(shipment.awb)}`} className="text-primary underline">
-                {shipment.awb}
-              </Link>
+              AWB {shipment.awb}
+            </p>
+          ) : null}
+          {shipment.estimatedDelivery ? (
+            <p className="mt-1 font-body text-body-md text-on-surface-variant">
+              Estimated delivery {new Date(shipment.estimatedDelivery).toLocaleDateString("en-IN")}
+            </p>
+          ) : null}
+          {order.address ? (
+            <p className="mt-2 font-body text-body-md text-on-surface-variant">
+              Delivery address: {address.fullName}, {address.line1}, {address.city} {address.pincode}
             </p>
           ) : null}
           {shipment.events && shipment.events.length > 0 ? (
@@ -165,21 +217,43 @@ export default async function OrderPage({
       {invoice ? (
         <div className="mt-6 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
           <span className="font-mono text-mono-sm text-secondary">INVOICE</span>
-          <p className="mt-2 font-title text-title-md text-on-surface">{invoice.invoiceNumber}</p>
-          <p className="mt-1 font-body text-body-md text-on-surface-variant">
-            {inr(invoice.total)} · GST {inr(invoice.gstAmount)} · HSN {invoice.hsn}
-          </p>
+          <dl className="mt-3 grid gap-2 font-body text-body-md text-on-surface-variant sm:grid-cols-2">
+            <div>
+              Invoice number
+              <p className="font-title text-title-md text-on-surface">{invoice.invoiceNumber}</p>
+            </div>
+            <div>
+              Invoice date
+              <p className="text-on-surface">
+                {new Date(invoice.invoiceDate ?? invoice.issuedAt).toLocaleString("en-IN")}
+              </p>
+            </div>
+            <div>
+              Payment status
+              <p className="text-on-surface">
+                {invoice.paymentMethod ?? order.paymentMethod} · {invoice.paymentStatus ?? order.paymentStatus}
+              </p>
+            </div>
+            <div>
+              Amount
+              <p className="text-on-surface">{inr(invoice.total)}</p>
+            </div>
+          </dl>
           <a
             className="btn-line mt-3 inline-flex"
             href={`/api/orders/${encodeURIComponent(order.orderNumber)}/invoice?${new URLSearchParams({
-              format: "html",
-              ...(email ? { email } : {}),
+              ...(token ? { token } : email ? { email } : {}),
             }).toString()}`}
-            target="_blank"
-            rel="noreferrer"
           >
-            Download invoice
+            Download Invoice
           </a>
+        </div>
+      ) : order.paymentStatus === "PENDING" ? (
+        <div className="mt-6 rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg">
+          <span className="font-mono text-mono-sm text-secondary">INVOICE</span>
+          <p className="mt-2 font-body text-body-md text-on-surface-variant">
+            The tax invoice is issued after payment is verified.
+          </p>
         </div>
       ) : null}
 
@@ -221,7 +295,7 @@ export default async function OrderPage({
                 {inr(order.total)}
               </span>
             </div>
-            {order.pointsEarned > 0 ? (
+            {order.pointsEarned > 0 && order.paymentStatus !== "PENDING" ? (
               <p className="pt-1 font-label text-label-sm text-primary">
                 +{order.pointsEarned} Seravia Points earned on this order
               </p>

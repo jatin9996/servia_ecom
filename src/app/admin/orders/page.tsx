@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
-import { adminOrders } from "@/server/data";
+import { adminOrderBoard } from "@/server/data";
 
 const statusStyle: Record<string, string> = {
   DELIVERED: "bg-success text-white",
@@ -12,9 +12,7 @@ const statusStyle: Record<string, string> = {
 };
 
 export default async function AdminOrders() {
-  const orders = await adminOrders();
-  const razorpayCount = orders.filter((order) => order.paymentMethod === "ONLINE").length;
-  const codCount = orders.filter((order) => order.paymentMethod === "COD").length;
+  const { orders, total, razorpay: razorpayCount, cod: codCount } = await adminOrderBoard();
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -25,14 +23,14 @@ export default async function AdminOrders() {
             Orders, Payments &amp; Shiprocket
           </h1>
           <p className="mt-1 font-body text-body-md text-on-surface-variant">
-            {orders.length} orders · {razorpayCount} Razorpay · {codCount} COD
+            {total} orders · {razorpayCount} Razorpay · {codCount} COD
           </p>
         </div>
       </header>
 
       <div className="flex flex-wrap gap-gutter-sm">
         {[
-          { label: `All (${orders.length})`, href: "/admin/orders", active: true },
+          { label: `All (${total})`, href: "/admin/orders", active: true },
           { label: `Razorpay (${razorpayCount})`, href: "/admin/orders", active: false },
           { label: `COD (${codCount})`, href: "/admin/orders", active: false },
         ].map((chip) => (

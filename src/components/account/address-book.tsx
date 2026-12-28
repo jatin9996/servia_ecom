@@ -11,6 +11,7 @@ export function AddressBook({ initial }: { initial: Address[] }) {
   const [open, setOpen] = useState(initial.length === 0);
   const [error, setError] = useState("");
   const [pending, setPending] = useState(false);
+  const [editing, setEditing] = useState<Address | null>(null);
 
   async function reload() {
     const response = await fetch("/api/account/addresses");
@@ -47,6 +48,36 @@ export function AddressBook({ initial }: { initial: Address[] }) {
     }
     event.currentTarget.reset();
     setOpen(false);
+    await reload();
+  }
+
+  async function onEdit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editing) return;
+    setPending(true);
+    setError("");
+    const form = new FormData(event.currentTarget);
+    const line2 = String(form.get("line2") ?? "").trim();
+    const response = await fetch(`/api/account/addresses/${editing.id}`, {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        fullName: form.get("fullName"),
+        phone: form.get("phone"),
+        line1: form.get("line1"),
+        line2,
+        city: form.get("city"),
+        state: form.get("state"),
+        pincode: form.get("pincode"),
+      }),
+    });
+    const data = (await response.json()) as { error?: string };
+    setPending(false);
+    if (!response.ok) {
+      setError(data.error ?? "Could not update the address.");
+      return;
+    }
+    setEditing(null);
     await reload();
   }
 
@@ -118,6 +149,16 @@ export function AddressBook({ initial }: { initial: Address[] }) {
               <p className="text-on-surface-variant">{address.phone}</p>
             </div>
             <div className="flex gap-2">
+              <button
+                type="button"
+                className="btn-line"
+                onClick={() => {
+                  setOpen(false);
+                  setEditing(address);
+                }}
+              >
+                Edit
+              </button>
               {address.isDefault ? null : (
                 <button
                   type="button"
@@ -138,6 +179,58 @@ export function AddressBook({ initial }: { initial: Address[] }) {
           </div>
         ))}
       </div>
+
+      {editing ? (
+        <form onSubmit={onEdit} className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="label">Full name</label>
+            <input name="fullName" required minLength={2} defaultValue={editing.fullName} className="field" />
+          </div>
+          <div>
+            <label className="label">Mobile</label>
+            <input
+              name="phone"
+              required
+              pattern="[6-9][0-9]{9}"
+              inputMode="numeric"
+              defaultValue={editing.phone}
+              className="field"
+            />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">Address line 1</label>
+            <input name="line1" required minLength={4} defaultValue={editing.line1} className="field" />
+          </div>
+          <div className="sm:col-span-2">
+            <label className="label">Address line 2</label>
+            <input name="line2" defaultValue={editing.line2 ?? ""} className="field" />
+          </div>
+          <div>
+            <label className="label">City</label>
+            <input name="city" required minLength={2} defaultValue={editing.city} className="field" />
+          </div>
+          <div>
+            <label className="label">State</label>
+            <select name="state" className="field" defaultValue={editing.state}>
+              {STATES.map((state) => (
+                <option key={state}>{state}</option>
+              ))}
+            </select>
+          </div>
+          <div>
+            <label className="label">Pincode</label>
+            <input name="pincode" required pattern="\d{6}" inputMode="numeric" defaultValue={editing.pincode} className="field" />
+          </div>
+          <div className="flex gap-2 self-end">
+            <button className="btn" disabled={pending}>
+              {pending ? "Saving…" : "Update address"}
+            </button>
+            <button type="button" className="btn-line" onClick={() => setEditing(null)}>
+              Cancel
+            </button>
+          </div>
+        </form>
+      ) : null}
 
       {open ? (
         <form onSubmit={onSubmit} className="mt-4 grid gap-3 sm:grid-cols-2">

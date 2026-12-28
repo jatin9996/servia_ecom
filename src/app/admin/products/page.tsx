@@ -1,10 +1,12 @@
 import Link from "next/link";
-import { inr } from "@/lib/pricing";
-import { listProducts } from "@/server/data";
-import { Bottle } from "@/components/product/bottle";
+import { listProducts, productShippingGaps } from "@/server/data";
+import { AdminProductTable } from "@/components/admin/admin-product-table";
 
 export default async function AdminProducts() {
-  const products = await listProducts({ admin: true });
+  const [products, gaps] = await Promise.all([
+    listProducts({ admin: true, limit: 100 }),
+    productShippingGaps(),
+  ]);
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -18,83 +20,56 @@ export default async function AdminProducts() {
             {products.length} formulations in the clinical catalog
           </p>
         </div>
-        <Link href="/admin/products/new" className="btn">
-          <span className="material-symbols-outlined text-title-md" aria-hidden="true">
-            add
-          </span>
-          New formulation
-        </Link>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/products/media"
+            className="inline-flex items-center whitespace-nowrap rounded-full border border-outline-variant px-4 py-2 font-label text-label-sm text-on-surface hover:border-primary"
+          >
+            Image library
+          </Link>
+          <Link href="/admin/products/shipping" className="btn">
+            Shipping data
+          </Link>
+          <Link href="/admin/products/new" className="btn">
+            <span className="material-symbols-outlined text-title-md" aria-hidden="true">
+              add
+            </span>
+            New formulation
+          </Link>
+        </div>
       </div>
 
-      <div className="overflow-auto rounded-xl border border-outline-variant bg-surface-lowest">
-        <table className="w-full min-w-[720px] text-left">
-          <thead className="border-b border-outline-variant bg-surface-low font-mono text-mono-sm uppercase text-on-surface-variant">
-            <tr>
-              <th className="px-4 py-3.5 font-medium">Formula</th>
-              <th className="px-4 py-3.5 font-medium">SKU</th>
-              <th className="px-4 py-3.5 font-medium">Price</th>
-              <th className="px-4 py-3.5 font-medium">Stock</th>
-              <th className="px-4 py-3.5 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((product) => (
-              <tr
-                key={product.id}
-                className="border-t border-outline-variant transition-colors duration-state-change hover:bg-surface-low"
-              >
-                <td className="px-4 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-surface-low">
-                      <Bottle
-                        accent={product.accent}
-                        mark={product.mark}
-                        size={36}
-                        category={product.category}
-                      />
-                    </div>
-                    <div>
-                      <Link
-                        href={`/admin/products/${product.id}`}
-                        className="font-title text-title-md text-primary underline underline-offset-4"
-                      >
-                        {product.name}
-                      </Link>
-                      <span className="mt-0.5 block font-body text-label-sm text-on-surface-variant">
-                        {product.concernLine}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant">
-                  {product.sku}
-                </td>
-                <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
-                  {inr(product.price)}
-                </td>
-                <td
-                  className={`px-4 py-3.5 font-mono text-mono-md tabular-nums ${
-                    product.stock < 12 ? "font-semibold text-secondary" : "text-on-surface"
-                  }`}
+      {gaps.length ? (
+        <section className="rounded-xl border border-error/40 bg-surface-lowest p-4">
+          <h2 className="font-title text-title-md text-on-surface">
+            Products needing shipping confirmation
+          </h2>
+          <p className="mt-1 font-body text-body-md text-on-surface-variant">
+            Review SKU, HSN, GST, weight, and dimensions before live shipping.
+            Historical catalog values were left unchanged and still need warehouse confirmation.
+          </p>
+          <ul className="mt-3 space-y-2">
+            {gaps.map((product) => (
+              <li key={product.id} className="font-body text-body-md text-on-surface">
+                <Link
+                  href={`/admin/products/${product.id}`}
+                  className="text-primary underline underline-offset-4"
                 >
-                  {product.stock}
-                </td>
-                <td className="px-4 py-3.5">
-                  <span
-                    className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                      product.active
-                        ? "bg-primary text-primary-on"
-                        : "bg-surface-container text-on-surface-variant"
-                    }`}
-                  >
-                    {product.active ? "Live" : "Hidden"}
-                  </span>
-                </td>
-              </tr>
+                  {product.name}
+                </Link>
+                <span className="ml-2 font-mono text-mono-sm text-on-surface-variant">
+                  {product.sku}
+                </span>
+                <span className="mt-0.5 block text-on-surface-variant">
+                  {product.issues.join(" ")}
+                </span>
+              </li>
             ))}
-          </tbody>
-        </table>
-      </div>
+          </ul>
+        </section>
+      ) : null}
+
+      <AdminProductTable products={products} />
     </div>
   );
 }
