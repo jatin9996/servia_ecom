@@ -4,28 +4,32 @@ import Link from "next/link";
 import { HeroPromotions } from "@/components/home/hero-promotions";
 import { LandingCatalog, type LandingProduct } from "@/components/home/landing-catalog";
 import { LandingCategories } from "@/components/home/landing-categories";
-import { LandingCombos, type LandingKit } from "@/components/home/landing-combos";
-import { LandingDoctors } from "@/components/home/landing-doctors";
+import { LandingCombos } from "@/components/home/landing-combos";
 import { LandingGallery } from "@/components/home/landing-gallery";
 import { LandingIngredients } from "@/components/home/landing-ingredients";
 import { LandingNewsletter } from "@/components/home/landing-newsletter";
 import { LandingPromo } from "@/components/home/landing-promo";
-import { LandingRoutine } from "@/components/home/landing-routine";
 import {
   LandingTestimonials,
   type LandingReview,
 } from "@/components/home/landing-testimonials";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Reveal } from "@/components/site/reveal";
-import { BUNDLES } from "@/lib/bundles";
 import { toCard } from "@/lib/dto";
-import type { BagItem } from "@/components/cart/cart-context";
+import { mediaUrl } from "@/lib/media";
 import type { Product } from "@/lib/types";
-import { listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
+import {
+  getStoreSettings,
+  listActiveBanners,
+  listActiveOffers,
+  listProducts,
+  listPublishedBundles,
+  listReviewsForSlug,
+} from "@/server/data";
 
 export const dynamic = "force-dynamic";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com";
 
 export const metadata: Metadata = {
   title: {
@@ -77,22 +81,7 @@ function toLanding(product: Product): LandingProduct {
     ...toCard(product),
     description: product.description,
     concerns: product.concerns,
-  };
-}
-
-function toBagBase(product: Product): Omit<BagItem, "qty"> {
-  return {
-    productId: product.id,
-    slug: product.slug,
-    name: product.name,
-    concernLine: product.concernLine,
-    price: product.price,
-    mrp: product.mrp,
-    accent: product.accent,
-    mark: product.mark,
-    size: product.size,
-    stock: product.stock,
-    category: product.category,
+    imageUrl: product.imageUrl || product.images?.[0]?.url || null,
   };
 }
 
@@ -117,23 +106,45 @@ async function homepageReviews(products: Product[]): Promise<LandingReview[]> {
 }
 
 export default async function HomePage() {
-  const [products, offers] = await Promise.all([listProducts(), listActiveOffers()]);
+  const [products, offers, bundles, banners, settings] = await Promise.all([
+    listProducts(),
+    listActiveOffers(),
+    listPublishedBundles(),
+    listActiveBanners(),
+    getStoreSettings(),
+  ]);
   const reviews = await homepageReviews(products);
 
-  const landingProducts = products.map(toLanding);
-  const productsBySlug = Object.fromEntries(
-    products.map((product) => [product.slug, toBagBase(product)]),
-  );
-  const cardsBySlug = new Map(products.map((product) => [product.slug, toCard(product)]));
-  const kits: LandingKit[] = BUNDLES.map((bundle) => ({
-    slug: bundle.slug,
-    name: bundle.name,
-    tagline: bundle.tagline,
-    whenToUse: bundle.whenToUse,
-    products: bundle.productSlugs
-      .map((slug) => cardsBySlug.get(slug))
-      .filter((item): item is NonNullable<typeof item> => Boolean(item)),
-  })).filter((kit) => kit.products.length > 0);
+  // Apply optional admin featured selection & ordering (excluding drafts/archived via API)
+  const featuredProdIds = settings?.featuredProductIds ?? [];
+  const orderedProducts =
+    featuredProdIds.length > 0
+      ? featuredProdIds
+          .map((id) => products.find((p) => p.id === id))
+          .filter((p): p is Product => Boolean(p))
+      : products;
+  const landingProducts = orderedProducts.map(toLanding);
+
+  const featuredBundleIds = settings?.featuredBundleIds ?? [];
+  const orderedBundles =
+    featuredBundleIds.length > 0
+      ? featuredBundleIds
+          .map((id) => bundles.find((b) => b.id === id))
+          .filter((b): b is (typeof bundles)[number] => Boolean(b))
+      : bundles;
+
+  const showProducts = settings?.showProductsSection !== false;
+  const showCombos = settings?.showCombosSection !== false;
+  const showIngredients = settings?.showIngredientsSection !== false;
+  const showPromo = settings?.showPromoSection !== false;
+  const showGallery = settings?.showGallerySection !== false;
+  const showNewsletter = settings?.showNewsletterSection !== false;
+  const philosophyImg = settings?.philosophyImageUrl?.trim()
+    ? mediaUrl(settings.philosophyImageUrl.trim())
+    : null;
+  const philosophyHeading =
+    settings?.philosophyHeading?.trim() || "Good skincare begins with understanding.";
+  const philosophyBody = settings?.philosophyBody?.trim() || null;
 
   const orgLd = {
     "@context": "https://schema.org",
@@ -167,7 +178,7 @@ export default async function HomePage() {
         dangerouslySetInnerHTML={{ __html: JSON.stringify(websiteLd) }}
       />
 
-      <HeroPromotions initialOffers={offers} />
+      <HeroPromotions initialOffers={offers} initialBanners={banners} />
 
       <div className="border-y border-outline-variant bg-surface-lowest">
         <div className="page flex flex-col gap-1 py-4 sm:flex-row sm:items-center sm:justify-between sm:gap-gutter-md">
@@ -181,8 +192,8 @@ export default async function HomePage() {
       </div>
 
       <LandingCategories />
-      <LandingCatalog products={landingProducts} />
-      <LandingCombos kits={kits} />
+      {showProducts ? <LandingCatalog products={landingProducts} /> : null}
+      {showCombos ? <LandingCombos bundles={orderedBundles} /> : null}
 
       <section id="difference" className="page py-section-md">
         <Reveal>
@@ -211,39 +222,47 @@ export default async function HomePage() {
         </Reveal>
       </section>
 
-      <LandingIngredients products={products} />
-
-      <Reveal>
-        <LandingRoutine productsBySlug={productsBySlug} />
-      </Reveal>
+      {showIngredients ? <LandingIngredients products={products} /> : null}
 
       <section id="philosophy" className="border-y border-outline-variant bg-surface-low">
         <div className="page py-section-md">
           <Reveal>
-            <div className="grid grid-cols-1 items-center gap-gutter-xl lg:grid-cols-12">
-              <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface-container lg:col-span-5 lg:aspect-[4/4.6]">
-                <Image
-                  src="/stitch/storefront/image_7.png"
-                  alt="Seravia brand philosophy"
-                  fill
-                  sizes="(min-width: 1024px) 40vw, 100vw"
-                  className="object-cover object-[center_18%]"
-                />
-              </div>
-              <div className="lg:col-span-7 lg:pl-6">
+            <div
+              className={`grid grid-cols-1 items-center gap-gutter-xl ${
+                philosophyImg ? "lg:grid-cols-12" : "mx-auto max-w-3xl"
+              }`}
+            >
+              {philosophyImg ? (
+                <div className="relative aspect-[4/5] overflow-hidden rounded-md bg-surface-container lg:col-span-5 lg:aspect-[4/4.6]">
+                  <Image
+                    src={philosophyImg}
+                    alt={philosophyHeading}
+                    fill
+                    sizes="(min-width: 1024px) 40vw, 100vw"
+                    className="object-cover object-center"
+                  />
+                </div>
+              ) : null}
+              <div className={philosophyImg ? "lg:col-span-7 lg:pl-6" : ""}>
                 <p className="section-kicker">Our philosophy</p>
-                <h2 className="section-title">Good skincare begins with understanding.</h2>
-                <p className="section-copy">
-                  Every skin journey is different. Your routine should reflect your
-                  skin&apos;s individual needs, lifestyle and preferences.
-                </p>
-                <p className="section-copy">
-                  At Seravia Lifesciences, we believe in making skincare more
-                  approachable through thoughtful choices, meaningful product
-                  experiences and a commitment to customer awareness. No
-                  unnecessary complexity. Just a more considered approach to
-                  everyday skincare.
-                </p>
+                <h2 className="section-title">{philosophyHeading}</h2>
+                {philosophyBody ? (
+                  <p className="section-copy whitespace-pre-line">{philosophyBody}</p>
+                ) : (
+                  <>
+                    <p className="section-copy">
+                      Every skin journey is different. Your routine should reflect your
+                      skin&apos;s individual needs, lifestyle and preferences.
+                    </p>
+                    <p className="section-copy">
+                      At Seravia Lifesciences, we believe in making skincare more
+                      approachable through thoughtful choices, meaningful product
+                      experiences and a commitment to customer awareness. No
+                      unnecessary complexity. Just a more considered approach to
+                      everyday skincare.
+                    </p>
+                  </>
+                )}
                 <Link href="/about" className="btn mt-6">
                   Discover our story
                 </Link>
@@ -253,31 +272,37 @@ export default async function HomePage() {
         </div>
       </section>
 
-      <Reveal delayMs={80}>
-        <LandingDoctors />
-      </Reveal>
-
       <LandingTestimonials reviews={reviews} />
-      <LandingPromo />
-      <LandingGallery />
+      {showPromo ? (
+        <LandingPromo
+          imageUrl={settings?.promoImageUrl}
+          heading={settings?.promoHeading}
+          body={settings?.promoBody}
+          ctaLabel={settings?.promoCtaLabel}
+          ctaHref={settings?.promoCtaHref}
+        />
+      ) : null}
+      {showGallery ? <LandingGallery images={settings?.galleryImages ?? []} /> : null}
 
-      <section id="newsletter" className="border-y border-outline-variant bg-surface-low">
-        <div className="page py-section-md">
-          <Reveal>
-            <div className="mx-auto max-w-2xl text-center">
-              <p className="section-kicker">Stay in touch</p>
-              <h2 className="section-title">A little more care in your inbox.</h2>
-              <p className="section-copy mx-auto">
-                Be the first to discover new launches, skincare insights, product
-                updates and exclusive offers from Seravia Lifesciences.
-              </p>
-              <div className="mt-2 flex justify-center">
-                <LandingNewsletter idPrefix="home-newsletter" />
+      {showNewsletter ? (
+        <section id="newsletter" className="border-y border-outline-variant bg-surface-low">
+          <div className="page py-section-md">
+            <Reveal>
+              <div className="mx-auto max-w-2xl text-center">
+                <p className="section-kicker">Stay in touch</p>
+                <h2 className="section-title">A little more care in your inbox.</h2>
+                <p className="section-copy mx-auto">
+                  Be the first to discover new launches, skincare insights, product
+                  updates and exclusive offers from Seravia Lifesciences.
+                </p>
+                <div className="mt-2 flex justify-center">
+                  <LandingNewsletter idPrefix="home-newsletter" />
+                </div>
               </div>
-            </div>
-          </Reveal>
-        </div>
-      </section>
+            </Reveal>
+          </div>
+        </section>
+      ) : null}
     </>
   );
 }

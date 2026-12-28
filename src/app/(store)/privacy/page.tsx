@@ -1,6 +1,10 @@
 import type { Metadata } from "next";
 import { PolicyLayout } from "@/components/site/policy-layout";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
+import { getPublishedPage } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Privacy Policy",
@@ -8,7 +12,15 @@ export const metadata: Metadata = {
     "How Seravia Lifesciences collects, uses and protects personal information when you shop with us.",
 };
 
-export default function PrivacyPage() {
+export default async function PrivacyPage() {
+  const cms = await getPublishedPage("privacy");
+  if (cms && cms.body) {
+    return (
+      <PolicyLayout active="privacy" title={cms.title}>
+        <CmsPageBody page={cms} />
+      </PolicyLayout>
+    );
+  }
   return (
     <PolicyLayout active="privacy" title="Privacy Policy">
       <p>

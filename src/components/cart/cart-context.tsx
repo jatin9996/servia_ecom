@@ -2,9 +2,16 @@
 
 import { createContext, useContext, useEffect, useMemo, useState } from "react";
 import { trackEvent } from "@/lib/analytics";
+import { bagLineKey } from "@/lib/variants";
+
+export { bagLineKey };
 
 export type BagItem = {
   productId: string;
+  variantId?: string | null;
+  variantName?: string | null;
+  bundleId?: string;
+  isBundle?: boolean;
   slug: string;
   name: string;
   concernLine: string;
@@ -16,6 +23,7 @@ export type BagItem = {
   size: string;
   stock: number;
   category?: string;
+  imageUrl?: string | null;
 };
 
 type CartContextValue = {
@@ -26,8 +34,8 @@ type CartContextValue = {
   count: number;
   subtotal: number;
   add: (item: Omit<BagItem, "qty">, qty?: number) => void;
-  setQty: (productId: string, qty: number) => void;
-  remove: (productId: string) => void;
+  setQty: (lineKey: string, qty: number) => void;
+  remove: (lineKey: string) => void;
   clear: () => void;
 };
 
@@ -64,28 +72,53 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       count,
       subtotal,
       add: (item, qty = 1) => {
+        const key = bagLineKey(item);
         trackEvent("add_to_cart", {
           productId: item.productId,
+          variantId: item.variantId ?? undefined,
           name: item.name,
           price: item.price,
           qty,
         });
         setItems((current) => {
-          const existing = current.find((entry) => entry.productId === item.productId);
+          const existing = current.find((entry) => bagLineKey(entry) === key);
           if (!existing) return [...current, { ...item, qty: Math.min(qty, item.stock) }];
-          const next = Math.min(existing.stock, existing.qty + qty);
-          return current.map((entry) => (entry.productId === item.productId ? { ...entry, qty: next } : entry));
+          const next = Math.min(item.stock, existing.qty + qty);
+          return current.map((entry) =>
+            bagLineKey(entry) === key
+              ? {
+                  ...entry,
+                  qty: next,
+                  price: item.price,
+                  mrp: item.mrp,
+                  stock: item.stock,
+                  size: item.size,
+                  variantName: item.variantName ?? entry.variantName,
+                  imageUrl: item.imageUrl ?? entry.imageUrl,
+                }
+              : entry,
+          );
         });
         setOpen(true);
       },
-      setQty: (productId, qty) => {
+      setQty: (lineKey, qty) => {
         setItems((current) =>
           current
-            .map((entry) => (entry.productId === productId ? { ...entry, qty: Math.max(0, Math.min(entry.stock, qty)) } : entry))
+            .map((entry) =>
+              bagLineKey(entry) === lineKey || (!entry.variantId && entry.productId === lineKey)
+                ? { ...entry, qty: Math.max(0, Math.min(entry.stock, qty)) }
+                : entry,
+            )
             .filter((entry) => entry.qty > 0),
         );
       },
-      remove: (productId) => setItems((current) => current.filter((entry) => entry.productId !== productId)),
+      remove: (lineKey) =>
+        setItems((current) =>
+          current.filter(
+            (entry) =>
+              !(bagLineKey(entry) === lineKey || (!entry.variantId && entry.productId === lineKey)),
+          ),
+        ),
       clear: () => setItems([]),
     };
   }, [items, open, ready]);

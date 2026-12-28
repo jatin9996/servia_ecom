@@ -2,7 +2,7 @@ import type { MetadataRoute } from "next";
 import { CONCERNS } from "@/lib/catalog";
 import { listProducts } from "@/server/data";
 
-const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const staticRoutes = [

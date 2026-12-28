@@ -208,38 +208,6 @@ export function AuthForm({ mode }: { mode: "login" | "register" }) {
           {pending ? "Please wait…" : mode === "login" ? "Sign in →" : "Create account →"}
         </button>
 
-        {mode === "login" && tab === "password" ? (
-          <div className="mt-5 rounded-xl border border-outline-variant bg-surface-low p-3.5">
-            <p className="font-mono text-mono-sm uppercase text-on-surface-variant">
-              Quick demo accounts
-            </p>
-            <div className="mt-2 flex flex-wrap gap-2">
-              <button
-                type="button"
-                disabled={pending}
-                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary disabled:opacity-50"
-                onClick={() => {
-                  setEmail("mira@seravia.life");
-                  setPassword("Seravia#Care1");
-                }}
-              >
-                Fill Customer (Mira)
-              </button>
-              <button
-                type="button"
-                disabled={pending}
-                className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1.5 font-label text-label-sm text-on-surface hover:border-primary disabled:opacity-50"
-                onClick={() => {
-                  setEmail("admin@seravia.life");
-                  setPassword("Seravia#Admin1");
-                }}
-              >
-                Fill Admin Desk
-              </button>
-            </div>
-          </div>
-        ) : null}
-
           </form>
         )}
 

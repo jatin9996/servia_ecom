@@ -4,7 +4,7 @@ import { useState } from "react";
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import { Stars } from "@/components/product/stars";
 import { AddToBag } from "@/components/product/add-to-bag";
 import type { CardProduct } from "@/components/product/card";
@@ -51,13 +51,16 @@ export function QuickViewButton({ product }: { product: CardProduct }) {
               </span>
             </button>
 
-            <div className="grid place-items-center bg-surface-low p-8">
-              <Bottle
+            <div className="relative aspect-[4/5] w-full overflow-hidden bg-surface-low sm:aspect-auto sm:min-h-[340px]">
+              <ProductMedia
+                src={product.imageUrl}
+                alt={product.name}
                 accent={product.accent}
                 mark={product.mark}
-                size={230}
-                title={product.name}
                 category={product.category}
+                fallbackSize={200}
+                sizes="(max-width: 640px) 90vw, 320px"
+                paddingClassName="p-6"
               />
             </div>
 
@@ -112,7 +115,17 @@ export function QuickViewButton({ product }: { product: CardProduct }) {
               </div>
 
               <div className="mt-5 space-y-3">
-                <AddToBag product={product} />
+                {product.hasVariants ? (
+                  <Link
+                    href={`/shop/${product.slug}`}
+                    onClick={() => setOpen(false)}
+                    className="btn w-full"
+                  >
+                    Select options
+                  </Link>
+                ) : (
+                  <AddToBag product={product} />
+                )}
                 <Link
                   href={`/shop/${product.slug}`}
                   onClick={() => setOpen(false)}

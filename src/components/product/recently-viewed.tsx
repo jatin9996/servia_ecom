@@ -53,7 +53,7 @@ export function RecentlyViewed({
       <h2 className="mt-2 font-headline text-headline-md text-on-surface">
         Pick up where you left off
       </h2>
-      <div className="mt-7 grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-4">
+      <div className="mt-7 grid grid-cols-2 items-stretch gap-x-3 gap-y-5 sm:gap-x-4 sm:gap-y-6 md:grid-cols-3 lg:grid-cols-4">
         {items.map((product) => (
           <ProductCard key={product.productId} product={product} />
         ))}

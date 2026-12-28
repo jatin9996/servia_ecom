@@ -3,22 +3,22 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { categoryName, concernBySlug } from "@/lib/catalog";
 import { CATEGORY_FORM } from "@/lib/brand";
-import { getProductBySlug, listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
-import { CouponHighlight } from "@/components/promo/coupon-highlight";
-import { FREE_SHIPPING_AT, inr } from "@/lib/pricing";
+import { getProductBySlug, getStoreSettings, listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
+import { PdpPurchase } from "@/components/product/pdp-purchase";
+import { inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
 import { ProductGallery } from "@/components/product/gallery";
 import { Stars } from "@/components/product/stars";
-import { AddToBag } from "@/components/product/add-to-bag";
 import { ProductCard } from "@/components/product/card";
 import { ReviewForm } from "@/components/product/review-form";
 import { ReviewsList } from "@/components/product/reviews-list";
 import { WishlistButton } from "@/components/product/wishlist-button";
-import { StickyBuyBar } from "@/components/product/sticky-buy";
 import { RecentlyViewed, RecordViewed } from "@/components/product/recently-viewed";
 import { ClinicalDossier } from "@/components/product/clinical-dossier";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import { PairAddButton } from "@/components/product/pair-add-button";
+import { mediaOrigin } from "@/lib/media";
+import { resolveSeoImageUrl } from "@/lib/seo-media";
 
 export const dynamic = "force-dynamic";
 
@@ -30,24 +30,28 @@ export async function generateMetadata({
   const { slug } = await params;
   const product = await getProductBySlug(slug);
   if (!product) return { title: "Formula" };
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com").replace(/\/+$/, "");
   const url = `${baseUrl}/shop/${product.slug}`;
-  const image = product.imageUrl || "/stitch/storefront/image_1.png";
+  const image = resolveSeoImageUrl(
+    product.socialImageUrl || product.imageUrl || product.images?.[0]?.url,
+    baseUrl,
+    mediaOrigin(),
+  );
   return {
-    title: product.name,
-    description: product.concernLine,
+    title: product.seoTitle || product.name,
+    description: product.seoDescription || product.concernLine,
     alternates: { canonical: url },
     openGraph: {
       type: "website",
       url,
-      title: product.name,
-      description: product.concernLine,
+      title: product.seoTitle || product.name,
+      description: product.seoDescription || product.concernLine,
       images: [{ url: image, alt: product.name }],
     },
     twitter: {
       card: "summary_large_image",
-      title: product.name,
-      description: product.concernLine,
+      title: product.seoTitle || product.name,
+      description: product.seoDescription || product.concernLine,
       images: [image],
     },
   };
@@ -55,13 +59,19 @@ export async function generateMetadata({
 
 export default async function ProductPage({ params }: { params: Promise<{ slug: string }> }) {
   const { slug } = await params;
-  const [found, reviewPayload, catalog, offers] = await Promise.all([
+  const [found, reviewPayload, catalog, offers, storeSettings] = await Promise.all([
     getProductBySlug(slug),
     listReviewsForSlug(slug),
     listProducts(),
     listActiveOffers(),
+    getStoreSettings(),
   ]);
   if (!found) notFound();
+  const freeShippingThreshold =
+    typeof storeSettings?.freeShippingThreshold === "number" &&
+    storeSettings.freeShippingThreshold > 0
+      ? storeSettings.freeShippingThreshold
+      : null;
 
   const product = {
     ...found,
@@ -69,12 +79,9 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     reviews: reviewPayload.reviews,
   };
 
-  const pairs = catalog.filter((item) => product.pairsWith.includes(item.slug));
+  const related = [...product.pairsWith, ...(product.relatedSlugs ?? [])];
+  const pairs = catalog.filter((item) => related.includes(item.slug));
   const allActiveCards = catalog.map(toCard);
-
-  const savings = Math.max(0, product.mrp - product.price);
-  const discountPct =
-    product.mrp > product.price ? Math.round((savings / product.mrp) * 100) : 0;
 
   const activeLabel = product.ingredients
     .slice(0, 3)
@@ -86,20 +93,25 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
     ? concernBySlug(product.concerns[0])
     : null;
 
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+  const baseUrl = (process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com").replace(/\/+$/, "");
+  const absoluteImage = resolveSeoImageUrl(
+    product.imageUrl || product.images?.[0]?.url,
+    baseUrl,
+    mediaOrigin(),
+  );
   const productLd = {
     "@context": "https://schema.org",
     "@type": "Product",
     name: product.name,
     description: product.description,
     sku: product.sku,
-    image: product.imageUrl || `${baseUrl}/stitch/storefront/image_1.png`,
+    image: absoluteImage,
     brand: { "@type": "Brand", name: "Seravia Lifesciences" },
     offers: {
       "@type": "Offer",
       url: `${baseUrl}/shop/${product.slug}`,
       priceCurrency: "INR",
-      price: product.price,
+      price: product.price ?? 0,
       availability:
         product.stock > 0
           ? "https://schema.org/InStock"
@@ -158,11 +170,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </nav>
       </div>
 
-      <section className="page py-gutter-xl">
-        <div className="grid grid-cols-1 items-start gap-gutter-xl lg:grid-cols-12">
-          <div className="lg:col-span-6">
+      <section className="page py-4 sm:py-gutter-xl">
+        <div className="flex flex-col gap-4 lg:grid lg:grid-cols-12 lg:items-start lg:gap-gutter-xl">
+          {/* Mobile order 2 / Desktop col 1-5: Gallery */}
+          <div className="order-2 lg:order-1 lg:col-span-5 lg:row-span-2">
             <ProductGallery
               name={product.name}
+              imageUrl={product.imageUrl}
+              images={product.images ?? []}
               accent={product.accent}
               mark={product.mark}
               size={product.size}
@@ -179,50 +194,71 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             />
           </div>
 
-          <div className="flex flex-col gap-gutter-lg lg:col-span-6 lg:pl-4">
-            <div className="flex flex-col gap-gutter-sm">
-              <div className="flex items-start justify-between gap-gutter-sm">
-                <span className="min-w-0 flex-1 break-words font-mono text-[11px] leading-snug text-secondary sm:text-mono-sm">
-                  {activeLabel}
+          {/* Mobile order 1 / Desktop col 6-12 top: Identity & Clickable Rating */}
+          <div className="order-1 flex flex-col gap-1.5 lg:order-2 lg:col-span-7 lg:pl-4">
+            <span className="break-words font-mono text-[11px] leading-snug text-secondary sm:text-mono-sm">
+              {activeLabel}
+            </span>
+            <h1 className="font-headline text-[1.45rem] leading-tight text-balance text-on-surface sm:text-headline-lg-mobile lg:text-headline-lg">
+              {product.name}
+            </h1>
+            {product.ratingCount > 0 ? (
+              <a
+                href="#reviews"
+                className="inline-flex w-fit items-center gap-1.5 rounded font-label text-label-sm text-on-surface hover:text-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+                aria-label={`Rated ${product.ratingAvg.toFixed(1)} out of 5 based on ${product.ratingCount} reviews. Jump to reviews.`}
+              >
+                <Stars value={product.ratingAvg} />
+                <span className="font-mono text-mono-sm font-medium tabular-nums">
+                  {product.ratingAvg.toFixed(1)}
                 </span>
-                {product.ratingCount > 0 ? (
-                  <a
-                    href="#reviews"
-                    className="shrink-0 font-mono text-mono-sm tabular-nums text-on-surface-variant hover:text-primary"
+                <span className="text-on-surface-variant underline decoration-outline-variant underline-offset-2">
+                  ({product.ratingCount} {product.ratingCount === 1 ? "review" : "reviews"})
+                </span>
+              </a>
+            ) : (
+              <a
+                href="#reviews"
+                className="w-fit font-label text-label-sm text-on-surface-variant hover:text-primary"
+              >
+                No reviews yet
+              </a>
+            )}
+          </div>
+
+          {/* Mobile order 3 / Desktop col 6-12 bottom: Single Price, Purchase Box, Details */}
+          <div className="order-3 flex flex-col gap-gutter-md lg:order-3 lg:col-span-7 lg:pl-4">
+            <PdpPurchase
+              baseItem={toCard(product)}
+              variants={product.variants ?? []}
+              freeShippingThreshold={freeShippingThreshold}
+              codEligible={product.codEligible !== false}
+              offerTitle={offers[0]?.title}
+              offerCouponCode={offers[0]?.couponCode}
+            />
+
+            <div className="flex flex-wrap items-center gap-2">
+              <WishlistButton productId={product.id} label />
+              {product.concerns.map((concernSlug) => {
+                const concern = concernBySlug(concernSlug);
+                return concern ? (
+                  <Link
+                    key={concernSlug}
+                    href={`/concern/${concernSlug}`}
+                    className="rounded-md border border-outline-variant bg-surface-low px-2.5 py-1 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary"
                   >
-                    {product.ratingAvg.toFixed(1)} ★ ({product.ratingCount})
-                  </a>
-                ) : (
-                  <span className="shrink-0 font-mono text-mono-sm text-on-surface-variant">
-                    New arrival
-                  </span>
-                )}
-              </div>
-
-              <div className="flex flex-col items-start gap-2 sm:flex-row sm:flex-wrap sm:justify-between sm:gap-gutter-md">
-                <h1 className="font-headline text-headline-lg-mobile text-balance text-on-surface lg:text-headline-lg">
-                  {product.name}
-                </h1>
-                <div className="flex items-baseline gap-2">
-                  <span className="font-mono text-headline-md tabular-nums text-on-surface">
-                    {inr(product.price)}
-                  </span>
-                  {product.mrp > product.price ? (
-                    <>
-                      <span className="font-mono text-mono-sm text-on-surface-variant line-through">
-                        {inr(product.mrp)}
-                      </span>
-                      <span className="promo-chip">−{discountPct}%</span>
-                    </>
-                  ) : null}
-                </div>
-              </div>
-
-              <p className="font-body text-body-lg text-pretty text-on-surface-variant">
-                Discover {product.name}, thoughtfully selected to complement your everyday skincare
-                routine. {product.concernLine}
-              </p>
+                    {concern.name}
+                  </Link>
+                ) : null;
+              })}
+              <span className="rounded-md border border-outline-variant bg-surface-lowest px-2.5 py-1 font-label text-label-sm text-on-surface/80">
+                Secure checkout
+              </span>
             </div>
+
+            <p className="font-body text-body-lg text-pretty text-on-surface-variant">
+              {product.concernLine}
+            </p>
 
             <div className="grid grid-cols-2 gap-gutter-sm md:grid-cols-3">
               {[
@@ -238,7 +274,14 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                     .map((item) => item.name)
                     .join(", "),
                 },
-                { label: "Net quantity", value: product.size },
+                {
+                  label: "Net quantity",
+                  value:
+                    product.size?.trim() ||
+                    (product.quantity && product.measurementUnit
+                      ? `${product.quantity} ${product.measurementUnit}`
+                      : "—"),
+                },
                 {
                   label: "Form",
                   value: CATEGORY_FORM[product.category] ?? categoryName(product.category),
@@ -259,66 +302,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </div>
               ))}
             </div>
-
-            {product.mrp > product.price ? (
-              <p className="font-label text-label-sm text-secondary">
-                MRP {inr(product.mrp)} · Save {inr(savings)} ({discountPct}% off) · Incl. GST
-              </p>
-            ) : (
-              <p className="font-label text-label-sm text-on-surface-variant">Incl. GST</p>
-            )}
-
-            <div className="flex flex-wrap items-center gap-2">
-              {product.concerns.map((concernSlug) => {
-                const concern = concernBySlug(concernSlug);
-                return concern ? (
-                  <Link
-                    key={concernSlug}
-                    href={`/concern/${concernSlug}`}
-                    className="rounded-md border border-outline-variant bg-surface-low px-2.5 py-1 font-label text-label-sm text-on-surface transition-colors duration-state-change hover:border-primary"
-                  >
-                    {concern.name}
-                  </Link>
-                ) : null;
-              })}
-              <WishlistButton productId={product.id} label />
-            </div>
-
-            <div className="rounded-md border border-outline-variant bg-surface-low p-4 shadow-card">
-              <AddToBag product={toCard(product)} />
-              <p className="mt-3 font-label text-label-sm text-on-surface-variant">
-                {product.price >= FREE_SHIPPING_AT
-                  ? "Qualifies for free shipping across serviceable locations in India."
-                  : `Free shipping on orders above ${inr(FREE_SHIPPING_AT)} · Cash on Delivery available.`}
-              </p>
-              {offers[0]?.couponCode ? (
-                <p className="mt-3 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
-                  <span>{offers[0].title}</span>
-                  <CouponHighlight code={offers[0].couponCode} />
-                </p>
-              ) : (
-                <p className="mt-3 flex flex-wrap items-center gap-2 font-label text-label-sm text-on-surface-variant">
-                  <span>First-order offer</span>
-                  <CouponHighlight code="WELCOME10" />
-                </p>
-              )}
-            </div>
-
-            <div className="grid grid-cols-2 gap-2.5 sm:grid-cols-4">
-              {["Secure payments", "Dispatched same day*", "7-day returns", "UPI & COD"].map(
-                (badge) => (
-                  <div
-                    key={badge}
-                    className="rounded-md border border-outline-variant bg-surface-lowest px-3 py-2 text-center font-label text-label-sm text-on-surface/80"
-                  >
-                    {badge}
-                  </div>
-                )
-              )}
-            </div>
-            <p className="font-label text-label-sm text-on-surface-variant">
-              *Orders placed before 2:00 pm IST on working days, subject to stock.
-            </p>
           </div>
         </div>
       </section>
@@ -386,11 +369,16 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
               </div>
               <div>
                 <dt className="font-label text-label-sm text-on-surface">Net quantity</dt>
-                <dd className="mt-1">{product.size}</dd>
+                <dd className="mt-1">
+                  {product.size?.trim() ||
+                    (product.quantity && product.measurementUnit
+                      ? `${product.quantity} ${product.measurementUnit}`
+                      : "—")}
+                </dd>
               </div>
               <div>
                 <dt className="font-label text-label-sm text-on-surface">SKU</dt>
-                <dd className="mt-1">{product.sku}</dd>
+                <dd className="mt-1">{product.sku || "—"}</dd>
               </div>
               <div>
                 <dt className="font-label text-label-sm text-on-surface">Ingredients</dt>
@@ -410,6 +398,46 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 </dd>
               </div>
             </dl>
+            {product.benefits?.length ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <p className="font-label text-label-sm text-secondary">Benefits</p>
+                <ul className="mt-2 list-disc space-y-1 pl-5 font-body text-body-md text-on-surface-variant">
+                  {product.benefits.map((item) => (
+                    <li key={item}>{item}</li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
+            {product.fullIngredients ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <p className="font-label text-label-sm text-secondary">Full ingredient list</p>
+                <p className="mt-2 font-body text-body-md text-pretty text-on-surface-variant">
+                  {product.fullIngredients}
+                </p>
+              </div>
+            ) : null}
+            {product.precautions ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <p className="font-label text-label-sm text-secondary">Precautions</p>
+                <p className="mt-2 font-body text-body-md text-pretty text-on-surface-variant">
+                  {product.precautions}
+                </p>
+              </div>
+            ) : null}
+            {product.variants?.length ? (
+              <div className="border-t border-outline-variant pt-gutter-md">
+                <p className="font-label text-label-sm text-secondary">Variants</p>
+                <ul className="mt-2 space-y-1 font-body text-body-md text-on-surface-variant">
+                  {product.variants.filter((item) => item.active).map((item) => (
+                    <li key={item.id}>
+                      {item.name}
+                      {item.size ? ` · ${item.size}` : ""}
+                      {` · ${item.stock} in stock`}
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ) : null}
             {product.doctorNote ? (
               <div className="border-t border-outline-variant pt-gutter-md">
                 <p className="font-label text-label-sm text-secondary">Care note</p>
@@ -434,24 +462,27 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             Common questions
           </h2>
           <div className="mt-6 divide-y divide-outline-variant border-y border-outline-variant">
-            {[
-              {
-                q: "Is this product suitable for all skin types?",
-                a: "Please refer to the product description and ingredient information to determine whether it is suitable for your skin type. Individual experiences may vary.",
-              },
-              {
-                q: "How often should I use this product?",
-                a: "Follow the usage instructions provided on this page and on the product packaging.",
-              },
-              {
-                q: "Can I use it with other skincare products?",
-                a: "Compatibility depends on the ingredients and your existing routine. Review the product instructions before combining products.",
-              },
-              {
-                q: "When should I expect results?",
-                a: "Results vary depending on the product, individual skin characteristics and consistency of use. Avoid expecting guaranteed outcomes.",
-              },
-            ].map((item) => (
+            {(product.faqs?.length
+              ? product.faqs.map((item) => ({ q: item.question, a: item.answer }))
+              : [
+                  {
+                    q: "Is this product suitable for all skin types?",
+                    a: "Please refer to the product description and ingredient information to determine whether it is suitable for your skin type. Individual experiences may vary.",
+                  },
+                  {
+                    q: "How often should I use this product?",
+                    a: "Follow the usage instructions provided on this page and on the product packaging.",
+                  },
+                  {
+                    q: "Can I use it with other skincare products?",
+                    a: "Compatibility depends on the ingredients and your existing routine. Review the product instructions before combining products.",
+                  },
+                  {
+                    q: "When should I expect results?",
+                    a: "Results vary depending on the product, individual skin characteristics and consistency of use. Avoid expecting guaranteed outcomes.",
+                  },
+                ]
+            ).map((item) => (
               <details key={item.q} className="group py-4">
                 <summary className="cursor-pointer list-none font-label text-label-lg text-on-surface marker:content-none">
                   <span className="flex items-center justify-between gap-3">
@@ -485,12 +516,15 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 className="flex h-full flex-col justify-between rounded-xl border border-outline-variant bg-surface-lowest p-gutter-lg"
               >
                 <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:gap-gutter-lg">
-                  <div className="grid h-24 w-full shrink-0 place-items-center rounded-lg bg-surface-low sm:w-28">
-                    <Bottle
+                  <div className="relative h-24 w-full shrink-0 overflow-hidden rounded-lg bg-surface-lowest sm:w-28">
+                    <ProductMedia
+                      src={item.imageUrl || item.images?.[0]?.url}
+                      alt={item.name}
                       accent={item.accent}
                       mark={item.mark}
-                      size={72}
                       category={item.category}
+                      fallbackSize={72}
+                      sizes="112px"
                     />
                   </div>
                   <div className="min-w-0 flex-1">
@@ -506,11 +540,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                       {item.concernLine} · {item.size}
                     </p>
                     <p className="mt-1 font-mono text-mono-md tabular-nums text-on-surface sm:hidden">
-                      {inr(item.price)}
+                      {inr(item.price ?? 0)}
                     </p>
                   </div>
                   <span className="hidden shrink-0 font-mono text-mono-md tabular-nums text-on-surface sm:inline">
-                    {inr(item.price)}
+                    {inr(item.price ?? 0)}
                   </span>
                 </div>
                 <footer className="mt-gutter-md flex justify-end border-t border-outline-variant pt-gutter-md">
@@ -522,7 +556,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
         </section>
       ) : null}
 
-      <section id="reviews" className="border-t border-outline-variant bg-surface-low py-section-md">
+      <section id="reviews" className="scroll-mt-28 border-t border-outline-variant bg-surface-low py-section-md">
         <div className="page">
           <span className="font-mono text-mono-sm text-secondary">REVIEWS</span>
           <h2 className="mt-2 font-headline text-headline-md text-on-surface">
@@ -530,6 +564,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           </h2>
           <div className="mt-6 grid gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <ReviewsList
+              productSlug={product.slug}
               ratingAvg={
                 reviewPayload.ratingAvg || product.ratingAvg
               }
@@ -546,6 +581,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
                 concern: review.concern,
                 verified: review.verified,
                 photos: review.photos ?? [],
+                createdAt: review.createdAt ? new Date(review.createdAt).toISOString() : undefined,
               }))}
             />
             <ReviewForm productId={product.id} />
@@ -559,7 +595,7 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
           <h2 className="mt-2 font-headline text-headline-md text-on-surface">
             More from the collection
           </h2>
-          <div className="mt-8 grid gap-gutter-lg sm:grid-cols-2 lg:grid-cols-3">
+          <div className="mt-8 grid grid-cols-2 items-stretch gap-3 sm:gap-5 md:grid-cols-3 lg:grid-cols-4">
             {pairs.map((item) => (
               <ProductCard key={item.id} product={toCard(item)} />
             ))}
@@ -568,8 +604,6 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
       ) : null}
 
       <RecentlyViewed products={allActiveCards} excludeSlug={product.slug} />
-
-      <StickyBuyBar product={toCard(product)} />
     </div>
   );
 }

@@ -1,11 +1,15 @@
 import type {
   Address,
+  Bundle,
+  CmsPagePublic,
   Coupon,
+  HeroBanner,
   Inquiry,
   Offer,
   Order,
   Product,
   Review,
+  StoreSettings,
   User,
 } from "@/lib/types";
 import { asDates, nestFetch } from "@/lib/nest";
@@ -854,4 +858,48 @@ export async function inventoryLedger(productId: string) {
       createdAt: new Date(entry.createdAt),
     })),
   } satisfies LedgerView;
+}
+
+export async function listPublishedBundles(): Promise<Bundle[]> {
+  try {
+    const result = await nestFetch<Bundle[]>("/bundles");
+    if (!result.ok || !Array.isArray(result.data)) return [];
+    return result.data.filter(
+      (bundle) => bundle.active && !bundle.archivedAt,
+    );
+  } catch {
+    return [];
+  }
+}
+
+export async function getStoreSettings(): Promise<StoreSettings | null> {
+  try {
+    const result = await nestFetch<StoreSettings>("/store-settings");
+    if (!result.ok) return null;
+    return result.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function getPublishedPage(slug: string): Promise<CmsPagePublic | null> {
+  try {
+    const result = await nestFetch<CmsPagePublic>(
+      `/pages/${encodeURIComponent(slug)}`,
+    );
+    if (!result.ok) return null;
+    return result.data;
+  } catch {
+    return null;
+  }
+}
+
+export async function listActiveBanners(): Promise<HeroBanner[]> {
+  try {
+    const result = await nestFetch<HeroBanner[]>("/banners");
+    if (!result.ok || !Array.isArray(result.data)) return [];
+    return result.data.filter((b) => Boolean(b.desktopImageUrl));
+  } catch {
+    return [];
+  }
 }

@@ -5,7 +5,7 @@ import Link from "next/link";
 import { inr } from "@/lib/pricing";
 import { useCart } from "@/components/cart/cart-context";
 import { useToast } from "@/components/site/toast-context";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import type { CardProduct } from "@/components/product/card";
 
 export function BundleCard({
@@ -31,7 +31,6 @@ export function BundleCard({
   const discountPct =
     kitMrp > kitPrice ? Math.round((savings / kitMrp) * 100) : 0;
   const anySoldOut = products.some((item) => item.stock < 1);
-  const promoHint = kitPrice >= 999 ? "CLINIC200 (₹200 off)" : "WELCOME10 (10% off)";
 
   return (
     <article className="flex h-full flex-col justify-between overflow-hidden rounded-md border border-accent/70 bg-surface-low shadow-card transition duration-state-change hover:-translate-y-0.5 hover:shadow-sheet">
@@ -48,14 +47,17 @@ export function BundleCard({
             <Link
               key={product.productId}
               href={`/shop/${product.slug}`}
-              className="transition duration-300 hover:-translate-y-1"
+              className="relative h-[120px] w-[88px] shrink-0 overflow-hidden rounded-sm transition duration-300 hover:-translate-y-1 sm:h-[132px] sm:w-[96px]"
             >
-              <Bottle
+              <ProductMedia
+                src={product.imageUrl}
+                alt={product.name}
                 accent={product.accent}
                 mark={product.mark}
-                size={118}
-                title={product.name}
                 category={product.category}
+                fallbackSize={92}
+                sizes="96px"
+                paddingClassName="p-1.5"
               />
             </Link>
           ))}
@@ -106,10 +108,6 @@ export function BundleCard({
             </div>
           ) : null}
         </div>
-        <p className="mt-3 font-label text-label-sm text-on-surface-variant">
-          Apply <span className="font-semibold text-promo">{promoHint.split(" ")[0]}</span>{" "}
-          {promoHint.slice(promoHint.indexOf(" ") + 1)}
-        </p>
         <button
           type="button"
           disabled={anySoldOut}

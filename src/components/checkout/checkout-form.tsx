@@ -6,8 +6,9 @@ import Link from "next/link";
 import { STATES } from "@/lib/catalog";
 import { inr, quote, type CouponRule } from "@/lib/pricing";
 import { useAuth } from "@/components/auth/auth-context";
-import { useCart } from "@/components/cart/cart-context";
-import { Bottle } from "@/components/product/bottle";
+import { bagLineKey, useCart } from "@/components/cart/cart-context";
+import { useStoreSettings } from "@/components/site/store-settings-context";
+import { ProductMedia } from "@/components/product/product-media";
 import { trackEvent } from "@/lib/analytics";
 import { openRazorpayCheckout } from "@/lib/razorpay-checkout";
 
@@ -21,14 +22,10 @@ type Address = {
   pincode: string;
 };
 
-const promoSuggestions = [
-  { code: "WELCOME10", label: "10% off ₹499+" },
-  { code: "CLINIC200", label: "₹200 off ₹999+" },
-  { code: "SPF50", label: "₹50 off ₹549+" },
-];
 
 export function CheckoutForm({ saved }: { saved: Address | null }) {
   const { items, subtotal, clear, ready } = useCart();
+  const settings = useStoreSettings();
   const { user, refresh } = useAuth();
   const router = useRouter();
   const [coupon, setCoupon] = useState<CouponRule | null>(null);
@@ -69,9 +66,16 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     }
     setServiceState("loading");
     let cancelled = false;
+    const productItems = items.filter((item) => !item.isBundle && !item.bundleId);
+    const serviceItemsParam = productItems.map((item) => `${item.productId}:${item.qty}`).join(",");
     const handle = window.setTimeout(() => {
+      if (!serviceItemsParam) {
+        setService({ serviceable: true, courier: "Standard Courier", etaDays: "3-5 days", freight: 0 });
+        setServiceState("idle");
+        return;
+      }
       void fetch(
-        `/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}&cod=${method === "COD" ? "true" : "false"}&declaredValue=${encodeURIComponent(String(subtotal))}&items=${encodeURIComponent(items.map((item) => `${item.productId}:${item.qty}`).join(","))}`,
+        `/api/shipping/serviceability?pincode=${encodeURIComponent(pin)}&cod=${method === "COD" ? "true" : "false"}&declaredValue=${encodeURIComponent(String(subtotal))}&items=${encodeURIComponent(serviceItemsParam)}`,
       )
         .then(async (response) => {
           if (cancelled) return;
@@ -135,7 +139,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         return;
       }
       const key = JSON.stringify({
-        items: items.map((item) => [item.productId, item.qty]),
+        items: items.map((item) => [item.productId, item.variantId ?? "", item.qty]),
         email,
         address,
         coupon: coupon?.code ?? "",
@@ -143,11 +147,13 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
       });
       if (assessmentKey.current === key) return;
       assessmentKey.current = key;
+      const rtoItems = items.filter((item) => !item.isBundle && !item.bundleId);
+      if (!rtoItems.length) return;
       void fetch("/api/checkout/rto-assessment", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
-          items: items.map((item) => ({ productId: item.productId, qty: item.qty })),
+          items: rtoItems.map((item) => ({ productId: item.productId, qty: item.qty })),
           email,
           address,
           couponCode: coupon?.code,
@@ -187,8 +193,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         coupon,
         pointsRequested: usePoints ? user?.points ?? 0 : 0,
         pointsAvailable: user?.points ?? 0,
+        freeShippingAt: settings?.effectiveFreeShippingThreshold,
+        shippingFee: settings?.effectiveFlatShippingFee,
       }),
-    [subtotal, coupon, usePoints, user?.points]
+    [subtotal, coupon, usePoints, user?.points, settings?.effectiveFreeShippingThreshold, settings?.effectiveFlatShippingFee]
   );
 
   async function applyCoupon(codeOverride?: string) {
@@ -221,11 +229,22 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
     if (!idempotencyKey.current) idempotencyKey.current = crypto.randomUUID();
     trackEvent("begin_checkout", { total: priced.total, itemCount: items.length });
     const form = new FormData(event.currentTarget);
+    const productItems = items.filter((item) => !item.isBundle && !item.bundleId);
     const response = await fetch("/api/checkout", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        items: items.map((item) => ({ productId: item.productId, qty: item.qty })),
+        items: productItems.map((item) => ({
+          productId: item.productId,
+          ...(item.variantId ? { variantId: item.variantId } : {}),
+          qty: item.qty,
+        })),
+        bundles: items
+          .filter((item) => item.isBundle || item.bundleId)
+          .map((item) => ({
+            bundleId: item.bundleId ?? item.productId.replace(/^bundle:/, ""),
+            qty: item.qty,
+          })),
         email: form.get("email"),
         note: form.get("note"),
         couponCode: coupon?.code,
@@ -301,7 +320,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         });
         if (!verify.ok) {
           setError(
-            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact care@seravia.life."
+            "Payment reached Razorpay but could not be confirmed. Keep the payment id and contact our support team via the Contact page."
           );
           return;
         }
@@ -578,14 +597,24 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
           <ul className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {items.map((item) => (
-              <li key={item.productId} className="flex items-center gap-3 py-3">
-                <div className="grid h-12 w-12 shrink-0 place-items-center rounded-md bg-surface-container">
-                  <Bottle accent={item.accent} mark={item.mark} size={40} category={item.category} />
+              <li key={bagLineKey(item)} className="flex items-center gap-3 py-3">
+                <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-container">
+                  <ProductMedia
+                    src={item.imageUrl}
+                    alt={item.name}
+                    accent={item.accent}
+                    mark={item.mark}
+                    category={item.category}
+                    fallbackSize={36}
+                    sizes="48px"
+                    paddingClassName="p-1"
+                  />
                 </div>
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-title text-title-md text-on-surface">{item.name}</p>
                   <p className="font-mono text-mono-sm text-on-surface-variant">
-                    Qty {item.qty} · {item.size}
+                    Qty {item.qty}
+                    {item.variantName ? ` · ${item.variantName}` : item.size ? ` · ${item.size}` : ""}
                   </p>
                 </div>
                 <span className="font-mono text-mono-md tabular-nums text-on-surface">
@@ -595,7 +624,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             ))}
           </ul>
 
-          {/* Coupon input + clickable suggestions */}
+          {/* Manual promo code entry */}
           <div className="mt-5">
             <label className="label">Promo code</label>
             <div className="flex gap-2">
@@ -608,22 +637,6 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
               <button type="button" className="btn-line shrink-0" onClick={() => void applyCoupon()}>
                 Apply
               </button>
-            </div>
-            <div className="mt-2.5 flex flex-wrap gap-1.5">
-              {promoSuggestions.map((promo) => (
-                <button
-                  key={promo.code}
-                  type="button"
-                  onClick={() => void applyCoupon(promo.code)}
-                  className={`rounded-full border px-2.5 py-1 font-label text-label-sm transition-colors duration-state-change ${
-                    coupon?.code === promo.code
-                      ? "border-promo bg-promo font-medium text-white"
-                      : "border-promo/30 bg-promo/10 text-promo hover:border-promo"
-                  }`}
-                >
-                  {promo.code} · <span className="opacity-80">{promo.label}</span>
-                </button>
-              ))}
             </div>
             {couponNote ? (
               <p

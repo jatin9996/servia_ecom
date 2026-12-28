@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { MediaPickerButton } from "@/components/admin/media-picker-button";
 import type { Offer } from "@/lib/types";
 
 function toLocalInput(value?: Date | string | null) {
@@ -39,6 +40,7 @@ function payloadFromForm(form: FormData) {
 }
 
 function PopupFields({ offer }: { offer?: Offer }) {
+  const [imageUrl, setImageUrl] = useState<string | null>(offer?.imageUrl ?? null);
   return (
     <>
       <input
@@ -47,12 +49,16 @@ function PopupFields({ offer }: { offer?: Offer }) {
         className="field sm:col-span-2"
         defaultValue={offer?.subtitle ?? ""}
       />
-      <input
-        name="imageUrl"
-        placeholder="Promotional image URL (optional)"
-        className="field sm:col-span-2"
-        defaultValue={offer?.imageUrl ?? ""}
-      />
+      <div className="sm:col-span-2">
+        <input type="hidden" name="imageUrl" value={imageUrl ?? ""} />
+        <MediaPickerButton
+          label="Promotional image (optional)"
+          hint="Selected from existing media library"
+          valueUrl={imageUrl}
+          onSelect={(asset) => setImageUrl(asset.url)}
+          onClear={() => setImageUrl(null)}
+        />
+      </div>
       <input
         name="displayPriority"
         type="number"
@@ -98,20 +104,23 @@ function PopupFields({ offer }: { offer?: Offer }) {
 export function OfferForm() {
   const router = useRouter();
   const [error, setError] = useState("");
+  const [formKey, setFormKey] = useState(0);
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const form = event.currentTarget;
     const response = await fetch("/api/admin/offers", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(payloadFromForm(new FormData(event.currentTarget))),
+      body: JSON.stringify(payloadFromForm(new FormData(form))),
     });
     const data = (await response.json()) as { error?: string };
     if (!response.ok) {
       setError(data.error ?? "Could not save the offer.");
       return;
     }
-    event.currentTarget.reset();
+    form.reset();
+    setFormKey((k) => k + 1);
     setError("");
     router.refresh();
   }
@@ -157,7 +166,7 @@ export function OfferForm() {
         <input name="celebrationEnabled" type="checkbox" defaultChecked />
         Celebration after coupon copy
       </label>
-      <PopupFields />
+      <PopupFields key={formKey} />
       <button className="btn">Save offer</button>
       {error ? (
         <p className="font-body text-body-md text-error sm:col-span-2 lg:col-span-4">{error}</p>

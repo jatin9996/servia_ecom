@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { Bottle } from "@/components/product/bottle";
+import { ProductMedia } from "@/components/product/product-media";
 import { SectionHeading } from "@/components/home/section-heading";
 import { Reveal } from "@/components/site/reveal";
 import type { Product } from "@/lib/types";
@@ -15,6 +15,7 @@ export function LandingIngredients({ products }: { products: Product[] }) {
         accent: product.accent,
         mark: product.mark,
         category: product.category,
+        imageUrl: product.imageUrl || product.images?.[0]?.url || null,
         name: lead.name,
         concentration: lead.concentration,
         benefit: lead.benefit,
@@ -48,12 +49,16 @@ export function LandingIngredients({ products }: { products: Product[] }) {
               href={`/shop/${item.slug}`}
               className="card flex h-full flex-col p-4"
             >
-              <div className="grid aspect-[5/4] place-items-center rounded-md bg-surface-low">
-                <Bottle
+              <div className="relative aspect-[5/4] overflow-hidden rounded-md bg-surface-low">
+                <ProductMedia
+                  src={item.imageUrl}
+                  alt={item.productName}
                   accent={item.accent}
                   mark={item.mark}
-                  size={96}
                   category={item.category}
+                  fallbackSize={88}
+                  sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                  paddingClassName="p-3"
                 />
               </div>
               <p className="mt-4 font-label text-[10px] uppercase tracking-[0.14em] text-on-surface-variant">

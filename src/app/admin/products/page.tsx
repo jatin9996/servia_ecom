@@ -1,11 +1,10 @@
 import Link from "next/link";
-import { inr } from "@/lib/pricing";
 import { listProducts, productShippingGaps } from "@/server/data";
-import { Bottle } from "@/components/product/bottle";
+import { AdminProductTable } from "@/components/admin/admin-product-table";
 
 export default async function AdminProducts() {
   const [products, gaps] = await Promise.all([
-    listProducts({ admin: true }),
+    listProducts({ admin: true, limit: 100 }),
     productShippingGaps(),
   ]);
 
@@ -22,6 +21,12 @@ export default async function AdminProducts() {
           </p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Link
+            href="/admin/products/media"
+            className="inline-flex items-center whitespace-nowrap rounded-full border border-outline-variant px-4 py-2 font-label text-label-sm text-on-surface hover:border-primary"
+          >
+            Image library
+          </Link>
           <Link href="/admin/products/shipping" className="btn">
             Shipping data
           </Link>
@@ -64,75 +69,7 @@ export default async function AdminProducts() {
         </section>
       ) : null}
 
-      <div className="overflow-auto rounded-xl border border-outline-variant bg-surface-lowest">
-        <table className="w-full min-w-[720px] text-left">
-          <thead className="border-b border-outline-variant bg-surface-low font-mono text-mono-sm uppercase text-on-surface-variant">
-            <tr>
-              <th className="px-4 py-3.5 font-medium">Formula</th>
-              <th className="px-4 py-3.5 font-medium">SKU</th>
-              <th className="px-4 py-3.5 font-medium">Price</th>
-              <th className="px-4 py-3.5 font-medium">Stock</th>
-              <th className="px-4 py-3.5 font-medium">Status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {products.map((product) => (
-              <tr
-                key={product.id}
-                className="border-t border-outline-variant transition-colors duration-state-change hover:bg-surface-low"
-              >
-                <td className="px-4 py-3.5">
-                  <div className="flex items-center gap-3">
-                    <div className="grid h-11 w-11 shrink-0 place-items-center rounded-md bg-surface-low">
-                      <Bottle
-                        accent={product.accent}
-                        mark={product.mark}
-                        size={36}
-                        category={product.category}
-                      />
-                    </div>
-                    <div>
-                      <Link
-                        href={`/admin/products/${product.id}`}
-                        className="font-title text-title-md text-primary underline underline-offset-4"
-                      >
-                        {product.name}
-                      </Link>
-                      <span className="mt-0.5 block font-body text-label-sm text-on-surface-variant">
-                        {product.concernLine}
-                      </span>
-                    </div>
-                  </div>
-                </td>
-                <td className="px-4 py-3.5 font-mono text-mono-sm text-on-surface-variant">
-                  {product.sku}
-                </td>
-                <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums text-on-surface">
-                  {inr(product.price)}
-                </td>
-                <td
-                  className={`px-4 py-3.5 font-mono text-mono-md tabular-nums ${
-                    product.stock < 12 ? "font-semibold text-secondary" : "text-on-surface"
-                  }`}
-                >
-                  {product.stock}
-                </td>
-                <td className="px-4 py-3.5">
-                  <span
-                    className={`inline-block rounded-full px-2.5 py-0.5 font-mono text-[10px] font-semibold uppercase tracking-wider ${
-                      product.active
-                        ? "bg-primary text-primary-on"
-                        : "bg-surface-container text-on-surface-variant"
-                    }`}
-                  >
-                    {product.active ? "Live" : "Hidden"}
-                  </span>
-                </td>
-              </tr>
-            ))}
-          </tbody>
-        </table>
-      </div>
+      <AdminProductTable products={products} />
     </div>
   );
 }

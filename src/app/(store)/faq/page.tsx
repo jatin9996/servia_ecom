@@ -1,7 +1,11 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { PolicyLayout } from "@/components/site/policy-layout";
+import { CmsPageBody } from "@/components/site/cms-page-body";
 import { BRAND } from "@/lib/brand";
+import { getPublishedPage } from "@/server/data";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "FAQ",
@@ -93,7 +97,15 @@ const sections = [
   },
 ] as const;
 
-export default function FaqPage() {
+export default async function FaqPage() {
+  const cms = await getPublishedPage("faq");
+  if (cms && (cms.body || cms.faqItems?.length)) {
+    return (
+      <PolicyLayout active="faq" title={cms.title}>
+        <CmsPageBody page={cms} />
+      </PolicyLayout>
+    );
+  }
   return (
     <PolicyLayout active="faq" title="Frequently Asked Questions">
       {sections.map((section) => (

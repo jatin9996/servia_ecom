@@ -5,7 +5,7 @@ import { WishlistProvider } from "@/components/product/wishlist-context";
 import { ToastProvider } from "@/components/site/toast-context";
 import "./globals.css";
 
-const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravia.life";
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://seravialifesciences.com";
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
