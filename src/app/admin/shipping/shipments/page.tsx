@@ -19,7 +19,7 @@ export default async function Page({
       <ShippingNav />
       <ShipmentList
         title="All shipments"
-        description="Every fulfilment record, including returns. Simulated shipments are labelled."
+        description="Every fulfilment record, including returns. Preview records are labelled."
         q={query.q}
         status={query.status}
         courier={query.courier}

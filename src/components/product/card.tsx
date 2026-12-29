@@ -31,10 +31,10 @@ export function ProductCard({ product }: { product: CardProduct }) {
   );
 
   return (
-    <article className="group card flex h-full w-full flex-col overflow-hidden">
+    <article className="group card flex h-full min-w-0 w-full flex-col overflow-hidden">
       <Link
         href={`/shop/${product.slug}`}
-        className="flex flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
+        className="flex min-w-0 flex-1 flex-col focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
       >
         <div className="relative grid h-[148px] w-full shrink-0 place-items-center overflow-hidden bg-surface-low sm:h-[185px] lg:h-[205px]">
           {product.badge ? (
@@ -87,10 +87,10 @@ export function ProductCard({ product }: { product: CardProduct }) {
           </div>
         </div>
 
-        <div className="flex flex-1 flex-col px-3 pt-2.5 sm:px-3.5 sm:pt-3">
+        <div className="flex min-w-0 flex-1 flex-col px-2.5 pt-2.5 sm:px-3.5 sm:pt-3">
           <h3
             title={product.name}
-            className="line-clamp-2 min-h-[2.45rem] font-title text-[0.9rem] leading-snug tracking-tight text-on-surface sm:text-[0.95rem]"
+            className="line-clamp-2 min-h-[2.45rem] break-words font-title text-[0.875rem] leading-snug tracking-tight text-on-surface sm:text-[0.95rem]"
           >
             {product.name}
           </h3>
@@ -146,10 +146,10 @@ export function ProductCard({ product }: { product: CardProduct }) {
         </div>
       </Link>
 
-      <div className="px-3 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
+      <div className="min-w-0 px-2.5 pb-3 pt-2.5 sm:px-3.5 sm:pb-3.5">
         {product.hasVariants ? (
-          <Link href={`/shop/${product.slug}`} className="btn w-full">
-            {soldOut ? "View options" : "Select options"}
+          <Link href={`/shop/${product.slug}`} className="btn w-full min-w-0 px-2 text-center text-[11px] sm:text-xs">
+            Select options
           </Link>
         ) : (
           <AddToBag product={product} compact />

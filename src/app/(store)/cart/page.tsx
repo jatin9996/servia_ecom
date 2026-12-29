@@ -2,9 +2,10 @@
 
 import Link from "next/link";
 import { inr, shippingFor, FREE_SHIPPING_AT, SHIPPING_FEE } from "@/lib/pricing";
-import { useCart, bagLineKey } from "@/components/cart/cart-context";
+import { useCart } from "@/components/cart/cart-context";
 import { useStoreSettings } from "@/components/site/store-settings-context";
 import { ProductMedia } from "@/components/product/product-media";
+import { cartLineKey } from "@/lib/variant-utils";
 
 export default function CartPage() {
   const { items, ready, setQty, remove, subtotal } = useCart();
@@ -85,7 +86,7 @@ export default function CartPage() {
             ) : null}
 
             {items.map((item) => {
-              const lineKey = bagLineKey(item);
+              const lineKey = cartLineKey(item);
               return (
               <div
                 key={lineKey}
@@ -119,12 +120,13 @@ export default function CartPage() {
                         type="button"
                         className="font-label text-label-sm text-on-surface-variant underline hover:text-on-surface"
                         onClick={() => remove(lineKey)}
+                        aria-label={`Remove ${item.name}${item.variantName ? ` (${item.variantName})` : ""}`}
                       >
                         Remove
                       </button>
                     </div>
                     <p className="font-mono text-mono-sm text-on-surface-variant">
-                      {item.concernLine} · {item.variantName ? `${item.variantName} (${item.size})` : item.size}
+                      {item.variantName ? `${item.variantName} · ` : ""}{item.concernLine} · {item.size}
                     </p>
                   </div>
                   <div className="mt-4 flex items-center justify-between">

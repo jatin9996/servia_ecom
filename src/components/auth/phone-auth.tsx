@@ -125,13 +125,13 @@ export function PhoneAuthPanel({ submitLabel, onVerified }: PhoneAuthPanelProps)
           <p className="mt-3 font-label text-label-sm text-on-surface-variant">
             {firebase
               ? config?.mode === "test"
-                ? "Firebase test mode. No SMS is sent. Use the emulator code below; it is valid for a few minutes."
-                : "Enter the 6-digit code sent by Firebase to this mobile number."
-              : "Simulated OTP. The code is stored under Admin → Notifications. It is valid for 5 minutes."}
+                ? "No SMS is sent in review mode. Use the verification code shown below."
+                : "Enter the 6-digit verification code sent to this mobile number."
+              : "Verification code generated for review. It is valid for 5 minutes."}
           </p>
           {testCode ? (
             <p className="mt-2 rounded-md border border-outline-variant bg-surface-low px-3 py-2 font-mono text-mono-md text-on-surface">
-              Test OTP: {testCode}
+              Verification code: {testCode}
             </p>
           ) : null}
           <label className="label mt-3">6-digit code</label>

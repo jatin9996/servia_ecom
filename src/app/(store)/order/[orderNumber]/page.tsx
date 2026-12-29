@@ -172,7 +172,7 @@ export default async function OrderPage({
           </p>
           {shipment.simulated ? (
             <p className="mt-1 font-label text-label-sm text-on-surface-variant">
-              Simulated tracking for development. This is not live Shiprocket tracking.
+              Preview fulfilment record — no commercial carrier booking has been placed.
             </p>
           ) : null}
           {rtoMessage ? (

@@ -4,11 +4,7 @@ import Link from "next/link";
 import { useCart, type BagItem } from "@/components/cart/cart-context";
 import { useToast } from "@/components/site/toast-context";
 
-export function PairAddButton({
-  product,
-}: {
-  product: Omit<BagItem, "qty"> & { hasVariants?: boolean };
-}) {
+export function PairAddButton({ product }: { product: Omit<BagItem, "qty"> & { hasVariants?: boolean } }) {
   const { add } = useCart();
   const { show } = useToast();
   const soldOut = product.stock < 1;

@@ -188,6 +188,8 @@ body {
 
 .hero-banner {
   touch-action: pan-y;
+  overflow-x: clip;
+  contain: paint;
 }
 
 .hero-banner:focus-visible {
@@ -195,8 +197,8 @@ body {
 }
 
 .hero-banner-frame {
-  height: min(72svh, 560px);
-  min-height: 480px;
+  height: auto;
+  min-height: 0;
 }
 
 @media (min-width: 640px) {
@@ -343,7 +345,15 @@ body {
   right: 0.75rem;
 }
 
-@media (max-width: 1023px) {
+@media (max-width: 639px) {
+  .hero-banner-arrow {
+    top: 37.5vw;
+    bottom: auto;
+    transform: translateY(-50%);
+  }
+}
+
+@media (min-width: 640px) and (max-width: 1023px) {
   .hero-banner-arrow {
     top: auto;
     bottom: 2.7rem;

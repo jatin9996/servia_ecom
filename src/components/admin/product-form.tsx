@@ -73,7 +73,6 @@ export type ProductFormValues = {
   benefits: string;
   faqs: Array<{ question: string; answer: string }>;
   variants: Array<{
-    id?: string;
     name: string;
     sku?: string | null;
     size?: string | null;

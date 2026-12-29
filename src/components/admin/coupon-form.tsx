@@ -9,7 +9,8 @@ export function CouponForm() {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    const form = new FormData(event.currentTarget);
+    const formElement = event.currentTarget;
+    const form = new FormData(formElement);
     const response = await fetch("/api/admin/coupons", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
@@ -30,7 +31,7 @@ export function CouponForm() {
       setError(data.error ?? "Could not create the code.");
       return;
     }
-    event.currentTarget.reset();
+    formElement.reset();
     setError("");
     router.refresh();
   }
