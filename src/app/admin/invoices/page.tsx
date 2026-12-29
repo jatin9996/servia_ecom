@@ -32,7 +32,7 @@ export default async function AdminInvoicesPage({
         <select className="field" name="emailStatus" defaultValue={emailStatus ?? ""}>
           <option value="">All email statuses</option>
           <option value="SENT">Sent</option>
-          <option value="SIMULATED">Simulated</option>
+          <option value="SIMULATED">Preview</option>
           <option value="PENDING">Pending</option>
           <option value="FAILED">Failed</option>
         </select>
@@ -71,7 +71,7 @@ export default async function AdminInvoicesPage({
                 </td>
                 <td className="px-4 py-3.5 font-label text-label-sm">
                   <span className={invoice.emailStatus === "FAILED" ? "text-error" : "text-on-surface-variant"}>
-                    {invoice.emailStatus}
+                    {invoice.emailStatus === "SIMULATED" ? "Preview" : invoice.emailStatus}
                   </span>
                 </td>
                 <td className="px-4 py-3.5 font-mono text-mono-md tabular-nums">{inr(invoice.total)}</td>

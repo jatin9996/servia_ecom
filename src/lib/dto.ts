@@ -18,11 +18,6 @@ export function toCard(product: Product): CardProduct {
   const primaryImageUrl = product.imageUrl || publicPhotos[0]?.url || null;
   const secondaryImageUrl =
     publicPhotos.find((img) => img.url !== primaryImageUrl)?.url ?? null;
-  const activeVariants = (product.variants ?? []).filter((v) => v.active);
-  const effectiveStock =
-    activeVariants.length > 0
-      ? activeVariants.reduce((sum, v) => sum + Math.max(0, v.stock), 0)
-      : product.stock;
   return {
     productId: product.id,
     slug: product.slug,
@@ -33,8 +28,7 @@ export function toCard(product: Product): CardProduct {
     accent: product.accent,
     mark: product.mark,
     size: product.size,
-    stock: effectiveStock,
-    hasVariants: activeVariants.length > 0,
+    stock: product.stock,
     badge: product.badge,
     ratingAvg: product.ratingAvg,
     ratingCount: product.ratingCount,
@@ -45,5 +39,6 @@ export function toCard(product: Product): CardProduct {
     activeLabel: topActive
       ? `${topActive.concentration} ${topActive.name}`.toUpperCase()
       : product.mark,
+    hasVariants: (product.variants ?? []).some((v) => v.active !== false),
   };
 }

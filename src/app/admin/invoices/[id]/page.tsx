@@ -31,7 +31,7 @@ export default async function AdminInvoicePage({
         <dl className="grid gap-2 font-body text-body-md text-on-surface-variant sm:grid-cols-2">
           <div>Invoice date: {new Date(invoice.invoiceDate ?? invoice.issuedAt).toLocaleString("en-IN")}</div>
           <div>Payment: {invoice.paymentMethod} · {invoice.paymentStatus}</div>
-          <div>Email status: {invoice.emailStatus ?? "—"}</div>
+          <div>Email status: {invoice.emailStatus === "SIMULATED" ? "Preview" : invoice.emailStatus ?? "—"}</div>
           <div>Email attempts: {invoice.emailAttempts ?? 0}</div>
           <div className="sm:col-span-2">Last email error: {invoice.emailLastError || "None"}</div>
           <div>Total: {inr(invoice.total)}</div>

@@ -1,6 +1,7 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import Link from "next/link";
 import { inr } from "@/lib/pricing";
 import { categoryName } from "@/lib/catalog";
@@ -11,6 +12,15 @@ import type { CardProduct } from "@/components/product/card";
 
 export function QuickViewButton({ product }: { product: CardProduct }) {
   const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   const discountPct =
     product.mrp > product.price
@@ -31,18 +41,30 @@ export function QuickViewButton({ product }: { product: CardProduct }) {
         Quick view
       </button>
 
-      {open ? (
-        <div
-          className="fixed inset-0 z-50 grid place-items-center bg-on-surface/50 px-4 backdrop-blur-[1px]"
-          onClick={() => setOpen(false)}
-        >
+      {open && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 grid place-items-center bg-on-surface/50 px-4 backdrop-blur-[1px]"
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+              }}
+            >
           <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={product.name}
             className="relative grid w-full max-w-2xl overflow-hidden rounded-xl border border-outline-variant bg-surface-lowest shadow-sheet sm:grid-cols-[0.9fr_1.1fr]"
             onClick={(event) => event.stopPropagation()}
           >
             <button
               type="button"
-              onClick={() => setOpen(false)}
+              onClick={(event) => {
+                event.preventDefault();
+                event.stopPropagation();
+                setOpen(false);
+              }}
               aria-label="Close quick view"
               className="absolute right-3.5 top-3.5 z-10 grid h-8 w-8 place-items-center rounded-full border border-outline-variant bg-surface-lowest text-on-surface-variant hover:text-on-surface"
             >
@@ -136,8 +158,10 @@ export function QuickViewButton({ product }: { product: CardProduct }) {
               </div>
             </div>
           </div>
-        </div>
-      ) : null}
+        </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

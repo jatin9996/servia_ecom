@@ -1,12 +1,13 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { STATES } from "@/lib/catalog";
 import { inr, quote, type CouponRule } from "@/lib/pricing";
 import { useAuth } from "@/components/auth/auth-context";
-import { bagLineKey, useCart } from "@/components/cart/cart-context";
+import { useCart } from "@/components/cart/cart-context";
 import { useStoreSettings } from "@/components/site/store-settings-context";
 import { ProductMedia } from "@/components/product/product-media";
 import { trackEvent } from "@/lib/analytics";
@@ -56,6 +57,23 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
   } | null>(null);
   const [payTab, setPayTab] = useState<"UPI" | "Card" | "Netbanking" | "Wallet">("UPI");
   const [payMode, setPayMode] = useState<"simulated" | "test" | "live">("simulated");
+
+  useEffect(() => {
+    if (!demo) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        idempotencyKey.current = null;
+        setDemo(null);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      window.removeEventListener("keydown", onKey);
+    };
+  }, [demo]);
 
   useEffect(() => {
     const pin = pincode.trim();
@@ -139,7 +157,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
         return;
       }
       const key = JSON.stringify({
-        items: items.map((item) => [item.productId, item.variantId ?? "", item.qty]),
+        items: items.map((item) => [item.productId, item.qty]),
         email,
         address,
         coupon: coupon?.code ?? "",
@@ -538,10 +556,10 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                   </div>
                   <span className="mt-1 block font-body text-body-md text-on-surface-variant">
                     {payMode === "test"
-                      ? "Razorpay test checkout. UPI, cards, and wallets open in test mode and no real charge is made."
+                      ? "Razorpay review checkout. No real charge will be made."
                       : payMode === "live"
                         ? "Pay securely with Razorpay using UPI, cards, netbanking, or wallets."
-                        : "Seravia Pay sandbox checkout. Add Razorpay test keys to open Razorpay Checkout."}
+                        : "Internal review payment confirmation. No real charge will be made."}
                   </span>
                 </div>
               </label>
@@ -597,7 +615,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
           <h2 className="font-title text-title-lg text-on-surface">Order summary</h2>
           <ul className="mt-4 divide-y divide-outline-variant border-y border-outline-variant">
             {items.map((item) => (
-              <li key={bagLineKey(item)} className="flex items-center gap-3 py-3">
+              <li key={item.variantId ? `${item.productId}::${item.variantId}` : item.productId} className="flex items-center gap-3 py-3">
                 <div className="relative h-12 w-12 shrink-0 overflow-hidden rounded-md bg-surface-container">
                   <ProductMedia
                     src={item.imageUrl}
@@ -613,8 +631,7 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
                 <div className="min-w-0 flex-1">
                   <p className="truncate font-title text-title-md text-on-surface">{item.name}</p>
                   <p className="font-mono text-mono-sm text-on-surface-variant">
-                    Qty {item.qty}
-                    {item.variantName ? ` · ${item.variantName}` : item.size ? ` · ${item.size}` : ""}
+                    Qty {item.qty}{item.variantName ? ` · ${item.variantName}` : ""} · {item.size}
                   </p>
                 </div>
                 <span className="font-mono text-mono-md tabular-nums text-on-surface">
@@ -649,17 +666,23 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
             ) : null}
           </div>
 
-          {user && user.points > 0 ? (
-            <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-lowest p-3 font-label text-label-sm text-on-surface">
-              <input
-                type="checkbox"
-                checked={usePoints}
-                onChange={(event) => setUsePoints(event.target.checked)}
-              />
-              <span>
-                Redeem <strong>{user.points} Seravia Points</strong> (up to 30% of order)
-              </span>
-            </label>
+          {user ? (
+            user.points > 0 ? (
+              <label className="mt-5 flex cursor-pointer items-center gap-2.5 rounded-lg border border-outline-variant bg-surface-lowest p-3 font-label text-label-sm text-on-surface">
+                <input
+                  type="checkbox"
+                  checked={usePoints}
+                  onChange={(event) => setUsePoints(event.target.checked)}
+                />
+                <span>
+                  Redeem <strong>{user.points} Seravia Points</strong> (up to 30% of order)
+                </span>
+              </label>
+            ) : (
+              <p className="mt-4 font-label text-label-sm text-on-surface-variant">
+                You&apos;ll start earning Seravia Points (1 point = ₹1) with this order.
+              </p>
+            )
           ) : (
             <p className="mt-4 font-label text-label-sm text-on-surface-variant">
               <Link href="/login?next=/checkout" className="font-medium text-primary underline">
@@ -716,77 +739,103 @@ export function CheckoutForm({ saved }: { saved: Address | null }) {
 
           <p className="mt-3 rounded-md border border-outline-variant bg-surface-lowest px-3 py-2 font-label text-label-sm text-on-surface-variant">
             You&apos;ll earn <strong className="text-primary">{priced.pointsEarned} Seravia Points</strong>{" "}
-            on this order when signed in.
+            on this order{user ? "." : " when signed in."}
           </p>
         </aside>
       </form>
 
-      {demo ? (
-        <div className="fixed inset-0 z-50 grid place-items-center bg-on-surface/50 px-4 backdrop-blur-[1px]">
-          <div className="w-full max-w-md rounded-xl border border-outline-variant bg-surface-lowest p-6 shadow-sheet">
-            <p className="font-mono text-mono-sm text-secondary">Seravia Pay · Sandbox</p>
-            <h3 className="mt-2 font-headline text-headline-md text-on-surface">
-              Pay {inr(demo.total)}
-            </h3>
-            <p className="mt-2 font-body text-body-md text-on-surface-variant">
-              No real charge. Add Razorpay keys to accept live UPI, cards, netbanking, and wallets.
-            </p>
-            <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
-              {(["UPI", "Card", "Netbanking", "Wallet"] as const).map((tab) => (
-                <button
-                  key={tab}
-                  type="button"
-                  onClick={() => setPayTab(tab)}
-                  className={`rounded-md border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change ${
-                    payTab === tab
-                      ? "border-primary bg-primary text-primary-on"
-                      : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"
-                  }`}
-                >
-                  {tab}
-                </button>
-              ))}
-            </div>
-            <div className="mt-4">
-              {payTab === "UPI" ? <input className="field" defaultValue="success@upi" aria-label="UPI id" /> : null}
-              {payTab === "Card" ? (
-                <div className="space-y-2">
-                  <input className="field" defaultValue="4111 1111 1111 1111" aria-label="Card number" />
-                  <div className="grid grid-cols-2 gap-2">
-                    <input className="field" defaultValue="12 / 30" aria-label="Expiry" />
-                    <input className="field" defaultValue="123" aria-label="CVV" />
-                  </div>
-                </div>
-              ) : null}
-              {payTab === "Netbanking" ? (
-                <select className="field" defaultValue="State Bank of India">
-                  <option>State Bank of India</option>
-                  <option>HDFC Bank</option>
-                  <option>ICICI Bank</option>
-                </select>
-              ) : null}
-              {payTab === "Wallet" ? (
-                <select className="field" defaultValue="Seravia sandbox wallet">
-                  <option>Seravia sandbox wallet</option>
-                </select>
-              ) : null}
-            </div>
-            <button type="button" className="btn mt-5 w-full" disabled={pending} onClick={() => void confirmDemo()}>
-              {pending ? "Confirming…" : `Pay ${inr(demo.total)}`}
-            </button>
-            <button
-              type="button"
-              className="mt-3 w-full font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
+      {demo && typeof document !== "undefined"
+        ? createPortal(
+            <div
+              className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto bg-on-surface/50 px-4 py-4 backdrop-blur-[1px]"
               onClick={() => {
                 idempotencyKey.current = null;
                 setDemo(null);
               }}
             >
-              Close and pay later from the order page
-            </button>
-          </div>
-        </div>
-      ) : null}
+              <div
+                role="dialog"
+                aria-modal="true"
+                aria-labelledby="seravia-pay-modal-title"
+                className="relative my-auto max-h-[calc(100dvh-2rem)] w-full max-w-md overflow-y-auto rounded-xl border border-outline-variant bg-surface-lowest p-5 shadow-sheet sm:p-6"
+                onClick={(event) => event.stopPropagation()}
+              >
+                <button
+                  type="button"
+                  aria-label="Close payment dialog"
+                  className="absolute right-3.5 top-3.5 grid h-8 w-8 place-items-center rounded-full border border-outline-variant bg-surface-lowest text-on-surface-variant hover:text-on-surface"
+                  onClick={() => {
+                    idempotencyKey.current = null;
+                    setDemo(null);
+                  }}
+                >
+                  <span className="material-symbols-outlined !text-[18px]" aria-hidden="true">close</span>
+                </button>
+                <p className="pr-8 font-mono text-mono-sm text-secondary">Seravia Pay · Review Only</p>
+                <h3 id="seravia-pay-modal-title" className="mt-1.5 font-headline text-headline-md text-on-surface">
+                  Pay {inr(demo.total)}
+                </h3>
+                <p className="mt-2 font-body text-body-md text-on-surface-variant">
+                  This is a review confirmation step. No real bank charge or commercial payment is processed.
+                </p>
+                <div className="mt-4 grid grid-cols-2 gap-2 sm:flex sm:flex-wrap">
+                  {(["UPI", "Card", "Netbanking", "Wallet"] as const).map((tab) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      onClick={() => setPayTab(tab)}
+                      className={`rounded-md border px-3 py-1.5 font-label text-label-sm transition-colors duration-state-change ${
+                        payTab === tab
+                          ? "border-primary bg-primary text-primary-on"
+                          : "border-outline-variant bg-surface-low text-on-surface hover:border-primary"
+                      }`}
+                    >
+                      {tab}
+                    </button>
+                  ))}
+                </div>
+                <div className="mt-4">
+                  {payTab === "UPI" ? <input className="field" defaultValue="success@upi" aria-label="UPI id" /> : null}
+                  {payTab === "Card" ? (
+                    <div className="space-y-2">
+                      <input className="field" defaultValue="4111 1111 1111 1111" aria-label="Card number" />
+                      <div className="grid grid-cols-2 gap-2">
+                        <input className="field" defaultValue="12 / 30" aria-label="Expiry" />
+                        <input className="field" defaultValue="123" aria-label="CVV" />
+                      </div>
+                    </div>
+                  ) : null}
+                  {payTab === "Netbanking" ? (
+                    <select className="field" defaultValue="State Bank of India">
+                      <option>State Bank of India</option>
+                      <option>HDFC Bank</option>
+                      <option>ICICI Bank</option>
+                    </select>
+                  ) : null}
+                  {payTab === "Wallet" ? (
+                    <select className="field" defaultValue="Seravia review wallet">
+                      <option>Seravia review wallet</option>
+                    </select>
+                  ) : null}
+                </div>
+                <button type="button" className="btn mt-5 w-full" disabled={pending} onClick={() => void confirmDemo()}>
+                  {pending ? "Confirming…" : `Pay ${inr(demo.total)}`}
+                </button>
+                <button
+                  type="button"
+                  className="mt-3 w-full font-label text-label-sm text-on-surface-variant transition-colors duration-state-change hover:text-on-surface"
+                  onClick={() => {
+                    idempotencyKey.current = null;
+                    setDemo(null);
+                  }}
+                >
+                  Close and pay later from the order page
+                </button>
+              </div>
+            </div>,
+            document.body,
+          )
+        : null}
     </>
   );
 }

@@ -22,9 +22,10 @@ export function AddressBook({ initial }: { initial: Address[] }) {
 
   async function onSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    const formElement = event.currentTarget;
     setPending(true);
     setError("");
-    const form = new FormData(event.currentTarget);
+    const form = new FormData(formElement);
     const line2 = String(form.get("line2") ?? "").trim();
     const response = await fetch("/api/account/addresses", {
       method: "POST",
@@ -46,7 +47,7 @@ export function AddressBook({ initial }: { initial: Address[] }) {
       setError(data.error ?? "Could not save the address.");
       return;
     }
-    event.currentTarget.reset();
+    formElement.reset();
     setOpen(false);
     await reload();
   }

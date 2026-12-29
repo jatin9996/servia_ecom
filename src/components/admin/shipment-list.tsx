@@ -69,7 +69,7 @@ export async function ShipmentList({
                   {" · "}
                   {shipment.courierName ?? "Courier pending"} · {shipment.status}
                   {shipment.syncStatus ? ` · ${shipment.syncStatus}` : ""}
-                  {shipment.simulated || shipment.provider === "SHIPROCKET_SIM" ? " · Simulated" : ""}
+                  {shipment.simulated || shipment.provider === "SHIPROCKET_SIM" ? " · Preview" : ""}
                 </p>
                 {shipment.lastError || shipment.syncError ? (
                   <p className="mt-1 font-label text-label-sm text-error">

@@ -26,8 +26,8 @@ export default async function AdminShippingReadinessPage() {
           Shipping readiness
         </h1>
         <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Live Shiprocket shipment creation stays blocked until every physical SKU has verified
-          measurements. Simulated shipping continues with the current catalog values.
+          Carrier bookings stay blocked until every physical SKU has verified
+          measurements. Preview fulfilment continues with the current catalog values.
         </p>
         <p className="mt-2 rounded-lg border border-outline-variant bg-surface-low px-3 py-2 font-body text-body-md text-on-surface">
           Imported measurements require administrator verification before live shipping is enabled.

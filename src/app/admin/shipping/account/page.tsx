@@ -1,6 +1,8 @@
+import Link from "next/link";
 import { ShippingNav } from "@/components/admin/shipping-nav";
 import { ShiprocketAccountVerification } from "@/components/admin/shiprocket-account-verification";
 import { nestFetch } from "@/lib/nest";
+import { formatUserError } from "@/lib/format-error";
 
 export default async function Page() {
   const result = await nestFetch<{
@@ -26,19 +28,30 @@ export default async function Page() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <ShippingNav />
-      <div>
-        <h1 className="font-headline text-headline-md text-on-surface">
-          Shiprocket account verification
-        </h1>
-        <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Authenticate the Shiprocket API user and run read-only checks without creating a shipment.
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="font-mono text-mono-sm text-secondary">SHIPPING &amp; LOGISTICS</span>
+          <h1 className="mt-1 font-headline text-headline-md text-on-surface">
+            Shipping account
+          </h1>
+          <p className="mt-1 max-w-2xl font-body text-body-md text-on-surface-variant">
+            Verify carrier connectivity, confirm your registered warehouse and PIN code, check wallet balance, and validate delivery routes without creating shipments.
+          </p>
+        </div>
+        <Link href="/admin/shipping/settings" className="btn-line shrink-0">
+          Manage Shipping Settings
+        </Link>
       </div>
+      <ShippingNav />
       {result.ok ? (
         <ShiprocketAccountVerification overview={result.data} />
       ) : (
-        <p className="font-body text-body-md text-error">{result.error}</p>
+        <div className="rounded-xl border border-error/30 bg-error/5 p-4">
+          <p className="font-title text-title-md text-error">Unable to load shipping account</p>
+          <p className="mt-1 font-body text-body-md text-on-surface-variant">
+            {formatUserError(result.error, "Shipping account details are temporarily unavailable. Please try again.")}
+          </p>
+        </div>
       )}
     </div>
   );

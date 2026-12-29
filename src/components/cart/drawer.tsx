@@ -3,10 +3,11 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { inr, shippingFor, FREE_SHIPPING_AT, SHIPPING_FEE } from "@/lib/pricing";
-import { useCart, bagLineKey } from "@/components/cart/cart-context";
+import { useCart } from "@/components/cart/cart-context";
 import { useStoreSettings } from "@/components/site/store-settings-context";
 import { useToast } from "@/components/site/toast-context";
 import { ProductMedia } from "@/components/product/product-media";
+import { cartLineKey } from "@/lib/variant-utils";
 import type { CardProduct } from "@/components/product/card";
 
 export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
@@ -130,7 +131,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
           ) : (
             <div className="flex flex-col gap-gutter-md">
               {items.map((item, index) => {
-                const lineKey = bagLineKey(item);
+                const lineKey = cartLineKey(item);
                 return (
                 <div
                   key={lineKey}
@@ -175,7 +176,7 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                         </button>
                       </div>
                       <p className="mt-0.5 font-mono text-mono-sm text-on-surface-variant">
-                        {item.variantName ? `${item.variantName} · ${item.size}` : item.size}
+                        {item.variantName ? `${item.variantName} · ` : ""}{item.size}
                       </p>
                     </div>
 
@@ -266,26 +267,16 @@ export function CartDrawer({ upsells = [] }: { upsells?: CardProduct[] }) {
                       {item.size} · {inr(item.price)}
                     </p>
                   </div>
-                  {item.hasVariants ? (
-                    <Link
-                      href={`/shop/${item.slug}`}
-                      onClick={() => setOpen(false)}
-                      className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
-                    >
-                      Select options
-                    </Link>
-                  ) : (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        add(item, 1);
-                        show(`Added ${item.name} to bag`);
-                      }}
-                      className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
-                    >
-                      + Add
-                    </button>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => {
+                      add(item, 1);
+                      show(`Added ${item.name} to bag`);
+                    }}
+                    className="inline-flex w-full items-center justify-center rounded border border-outline-variant bg-surface-lowest px-gutter-md py-2 font-label text-label-sm text-primary transition-colors duration-state-change hover:border-primary sm:w-auto sm:text-label-lg"
+                  >
+                    + Add
+                  </button>
                 </div>
               ))}
             </div>

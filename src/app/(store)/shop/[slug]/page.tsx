@@ -4,11 +4,10 @@ import { notFound } from "next/navigation";
 import { categoryName, concernBySlug } from "@/lib/catalog";
 import { CATEGORY_FORM } from "@/lib/brand";
 import { getProductBySlug, getStoreSettings, listActiveOffers, listProducts, listReviewsForSlug } from "@/server/data";
-import { PdpPurchase } from "@/components/product/pdp-purchase";
-import { inr } from "@/lib/pricing";
 import { toCard } from "@/lib/dto";
 import { ProductGallery } from "@/components/product/gallery";
 import { Stars } from "@/components/product/stars";
+import { PdpVariantPurchase } from "@/components/product/pdp-variant-purchase";
 import { ProductCard } from "@/components/product/card";
 import { ReviewForm } from "@/components/product/review-form";
 import { ReviewsList } from "@/components/product/reviews-list";
@@ -18,6 +17,7 @@ import { ClinicalDossier } from "@/components/product/clinical-dossier";
 import { ProductMedia } from "@/components/product/product-media";
 import { PairAddButton } from "@/components/product/pair-add-button";
 import { mediaOrigin } from "@/lib/media";
+import { inr } from "@/lib/pricing";
 import { resolveSeoImageUrl } from "@/lib/seo-media";
 
 export const dynamic = "force-dynamic";
@@ -83,11 +83,22 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
   const pairs = catalog.filter((item) => related.includes(item.slug));
   const allActiveCards = catalog.map(toCard);
 
-  const activeLabel = product.ingredients
-    .slice(0, 3)
-    .map((item) => `${item.concentration} ${item.name}`)
-    .join(" + ")
-    .toUpperCase();
+  const topIngredients = product.ingredients.slice(0, 3);
+  const allSameHighlight =
+    topIngredients.length > 0 &&
+    topIngredients.every(
+      (item) =>
+        (item.concentration || "").trim().toLowerCase() ===
+        (topIngredients[0].concentration || "").trim().toLowerCase(),
+    );
+  const activeLabel = topIngredients.length
+    ? allSameHighlight && topIngredients[0].concentration?.trim()
+      ? `${topIngredients[0].concentration.trim()} · ${topIngredients.map((item) => item.name).join(" + ")}`.toUpperCase()
+      : topIngredients
+          .map((item) => [item.concentration?.trim(), item.name].filter(Boolean).join(" "))
+          .join(" + ")
+          .toUpperCase()
+    : "";
 
   const primaryConcern = product.concerns[0]
     ? concernBySlug(product.concerns[0])
@@ -226,11 +237,11 @@ export default async function ProductPage({ params }: { params: Promise<{ slug: 
             )}
           </div>
 
-          {/* Mobile order 3 / Desktop col 6-12 bottom: Single Price, Purchase Box, Details */}
+          {/* Mobile order 3 / Desktop col 6-12 bottom: Dynamic Price, Variant Selector, Purchase Box, Details */}
           <div className="order-3 flex flex-col gap-gutter-md lg:order-3 lg:col-span-7 lg:pl-4">
-            <PdpPurchase
-              baseItem={toCard(product)}
-              variants={product.variants ?? []}
+            <PdpVariantPurchase
+              baseProduct={toCard(product)}
+              variants={product.variants}
               freeShippingThreshold={freeShippingThreshold}
               codEligible={product.codEligible !== false}
               offerTitle={offers[0]?.title}

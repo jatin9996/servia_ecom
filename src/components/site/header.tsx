@@ -1,8 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
-import { useRouter } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import { CATEGORIES, CONCERNS } from "@/lib/catalog";
 import { inr } from "@/lib/pricing";
 import { Logo } from "@/components/site/logo";
@@ -26,7 +26,33 @@ export function Header({ showAnnouncement = true }: { showAnnouncement?: boolean
   const [results, setResults] = useState<CardProduct[]>([]);
   const [searchFocused, setSearchFocused] = useState(false);
   const [bagPulse, setBagPulse] = useState(false);
+  const shopMenuRef = useRef<HTMLDivElement>(null);
   const router = useRouter();
+  const pathname = usePathname();
+
+  useEffect(() => {
+    setShopOpen(false);
+    setMenu(false);
+    setSearchFocused(false);
+  }, [pathname]);
+
+  useEffect(() => {
+    if (!shopOpen) return;
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setShopOpen(false);
+    };
+    const onPointerDown = (event: MouseEvent) => {
+      if (shopMenuRef.current && !shopMenuRef.current.contains(event.target as Node)) {
+        setShopOpen(false);
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    document.addEventListener("mousedown", onPointerDown);
+    return () => {
+      window.removeEventListener("keydown", onKeyDown);
+      document.removeEventListener("mousedown", onPointerDown);
+    };
+  }, [shopOpen]);
 
   useEffect(() => {
     if (count < 1) return;
@@ -96,12 +122,19 @@ export function Header({ showAnnouncement = true }: { showAnnouncement?: boolean
             className="hidden items-center gap-7 lg:flex"
           >
             <div
+              ref={shopMenuRef}
               className="relative"
               onMouseEnter={() => setShopOpen(true)}
               onMouseLeave={() => setShopOpen(false)}
+              onBlur={(event) => {
+                if (!event.currentTarget.contains(event.relatedTarget as Node | null)) {
+                  setShopOpen(false);
+                }
+              }}
             >
               <Link
                 href="/shop"
+                onClick={() => setShopOpen(false)}
                 className="inline-flex items-center gap-1 font-label text-label-sm uppercase tracking-[0.14em] text-on-surface transition-colors duration-state-change hover:text-on-surface-variant"
                 aria-expanded={shopOpen}
                 aria-haspopup="true"
@@ -115,7 +148,7 @@ export function Header({ showAnnouncement = true }: { showAnnouncement?: boolean
                 className={`absolute left-0 top-full z-40 w-[min(42rem,70vw)] pt-3 transition duration-state-change ${
                   shopOpen
                     ? "visible translate-y-0 opacity-100"
-                    : "invisible -translate-y-1 opacity-0"
+                    : "pointer-events-none invisible -translate-y-1 opacity-0"
                 }`}
               >
                 <div className="grid grid-cols-2 gap-6 rounded-md border border-outline-variant bg-surface-lowest p-5 shadow-sheet">

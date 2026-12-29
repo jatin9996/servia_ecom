@@ -100,7 +100,7 @@ export function ShipmentActions({
       ) : null}
       <div className="flex flex-wrap gap-2">
         <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`orders/${orderId}/sync`, override())}>
-          {pending.includes("/sync") ? "Syncing…" : simulated ? "Create simulated shipment" : "Sync with Shiprocket"}
+          {pending.includes("/sync") ? "Syncing…" : simulated ? "Prepare internal shipment" : "Sync with Shiprocket"}
         </button>
         {failed && shipmentId ? (
           <button className="btn-line" disabled={Boolean(pending)} onClick={() => void call(`shipments/${shipmentId}/retry`)}>
@@ -132,7 +132,7 @@ export function ShipmentActions({
             </button>
             {simulated ? (
               <button className="btn-line" disabled={Boolean(pending) || closed} onClick={() => void call(`shipments/${shipmentId}/advance`)}>
-                Advance simulated tracking
+                Advance tracking step
               </button>
             ) : null}
           </>
@@ -226,7 +226,7 @@ export function ShipmentActions({
       </div>
       {simulated ? (
         <p className="font-label text-label-sm text-on-surface-variant">
-          Simulated mode: courier, AWB, labels, invoices, and tracking are local test operations, not live Shiprocket bookings.
+          Preview fulfilment record — courier, AWB, labels, invoices, and tracking are internal only and not commercial carrier bookings.
         </p>
       ) : null}
       {error ? <p className="font-body text-body-md text-error">{error}</p> : null}

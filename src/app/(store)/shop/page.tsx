@@ -179,7 +179,7 @@ export default async function ShopPage({
       ) : (
         <div
           id="shop-product-grid"
-          className="seravia-stagger grid grid-cols-2 items-stretch gap-x-3 gap-y-4 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4"
+          className="seravia-stagger grid min-w-0 grid-cols-1 items-stretch gap-x-3 gap-y-4 min-[360px]:grid-cols-2 sm:gap-x-4 sm:gap-y-5 md:grid-cols-3 lg:grid-cols-4"
         >
           {sorted.map((product) => (
             <ProductCard key={product.id} product={toCard(product)} />

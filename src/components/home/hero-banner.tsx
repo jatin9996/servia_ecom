@@ -204,7 +204,7 @@ export function HeroBanner({
       }}
       tabIndex={0}
     >
-      <div className="hero-banner-frame relative w-full">
+      <div className="hero-banner-frame relative w-full overflow-hidden">
         <div
           className="hero-banner-track flex h-full"
           style={{
@@ -226,12 +226,14 @@ export function HeroBanner({
             return (
               <article
                 key={slide.loopKey}
-                className={`hero-banner-slide relative h-full w-full shrink-0 overflow-hidden ${
+                className={`hero-banner-slide relative flex h-full w-full shrink-0 flex-col overflow-hidden bg-surface-lowest sm:block ${
                   active ? "is-active" : ""
                 }`}
                 aria-hidden={!active}
                 inert={!active}
               >
+                {/* Mobile: uncropped image stacked above text/CTA so bottles are never covered */}
+                <div className="relative aspect-[4/3] w-full shrink-0 overflow-hidden bg-surface-low sm:absolute sm:inset-0 sm:aspect-auto">
                 {mobileSrc !== slide.image ? (
                   <>
                     <Image
@@ -254,7 +256,7 @@ export function HeroBanner({
                       fill
                       priority={isFirstReal}
                       sizes="100vw"
-                      className="hero-banner-media object-cover sm:hidden"
+                      className="hero-banner-media object-cover object-bottom sm:hidden"
                       style={
                         {
                           "--hero-pos-desktop": slide.desktopPosition,
@@ -281,18 +283,19 @@ export function HeroBanner({
                     }
                   />
                 )}
+                </div>
                 {hasOverlayText ? (
                   <>
                     <div
-                      className={`hero-banner-scrim absolute inset-0 ${
+                      className={`hero-banner-scrim absolute inset-0 hidden sm:block ${
                         slide.tone === "portrait"
                           ? "hero-banner-scrim-portrait"
                           : "hero-banner-scrim-light"
                       }`}
                     />
-                    <div className="page relative z-10 flex h-full items-start pb-20 pt-10 sm:items-center sm:pb-20 sm:pt-8 lg:pb-12">
+                    <div className="page relative z-10 flex flex-1 items-center pb-12 pt-5 sm:h-full sm:pb-20 sm:pt-8 lg:pb-12">
                       <div
-                        className={`hero-banner-copy max-w-[22rem] sm:max-w-sm lg:max-w-lg ${
+                        className={`hero-banner-copy max-w-full sm:max-w-sm lg:max-w-lg ${
                           active ? "is-active" : ""
                         }`}
                       >
@@ -303,22 +306,22 @@ export function HeroBanner({
                         ) : null}
                         {slide.title ? (
                           slide.realIndex === 0 && !slide.loopKey.includes("clone") ? (
-                            <h1 className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
+                            <h1 className="mt-1 font-headline text-[1.55rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
                               {slide.title}
                             </h1>
                           ) : (
-                            <p className="mt-3 font-headline text-[1.85rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
+                            <p className="mt-1 font-headline text-[1.55rem] leading-[1.15] tracking-[-0.03em] text-balance text-on-surface sm:mt-4 sm:text-[2.35rem] lg:text-[3rem] lg:leading-[1.08]">
                               {slide.title}
                             </p>
                           )
                         ) : null}
                         {slide.copy ? (
-                          <p className="mt-3 max-w-md font-body text-sm text-pretty text-on-surface-variant sm:mt-4 sm:text-body-md lg:text-body-lg">
+                          <p className="mt-2 max-w-md font-body text-sm text-pretty text-on-surface-variant sm:mt-4 sm:text-body-md lg:text-body-lg">
                             {slide.copy}
                           </p>
                         ) : null}
                         {slide.couponCode ? (
-                          <div className="mt-4 flex flex-wrap items-center gap-2">
+                          <div className="mt-3 flex flex-wrap items-center gap-2 sm:mt-4">
                             <span className="font-label text-[11px] uppercase tracking-[0.14em] text-on-surface-variant">
                               Use code
                             </span>
@@ -326,7 +329,7 @@ export function HeroBanner({
                           </div>
                         ) : null}
                         {slide.cta ? (
-                          <div className="mt-6 flex flex-col gap-3 sm:mt-8 sm:flex-row sm:items-center">
+                          <div className="mt-4 flex flex-col gap-2.5 sm:mt-8 sm:flex-row sm:items-center sm:gap-3">
                             <Link href={slide.cta.href} className="btn w-full sm:w-auto">
                               {slide.cta.label}
                             </Link>

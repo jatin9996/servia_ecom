@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { nestFetch } from "@/lib/nest";
+import { StatusBadge } from "@/components/ui/status-badge";
+import { formatUserError } from "@/lib/format-error";
 
 type Summary = {
   enabled: boolean;
@@ -40,26 +42,34 @@ export default async function Page() {
 
   return (
     <div className="flex flex-col gap-gutter-lg">
-      <div>
-        <h1 className="font-headline text-headline-md text-on-surface">GoKwik RTO assessments</h1>
-        <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Observation-only risk intelligence. COD and Razorpay checkout behaviour stay unchanged.
-        </p>
+      <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
+        <div>
+          <span className="font-mono text-mono-sm text-secondary">RISK INTELLIGENCE</span>
+          <h1 className="mt-1 font-headline text-headline-md text-on-surface">GoKwik RTO assessments</h1>
+          <p className="mt-1 font-body text-body-md text-on-surface-variant">
+            Observation-only return-to-origin risk insights. Unavailable assessments are never treated as low risk.
+          </p>
+        </div>
+        {data ? (
+          <StatusBadge
+            status={data.enabled && data.configured ? "ACTIVE" : "CONFIGURATION REQUIRED"}
+            label={data.enabled && data.configured ? "Connected" : data.enabled ? "Configuration required" : "Disabled"}
+          />
+        ) : null}
       </div>
       {data ? (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           {[
             ["Integration", data.enabled ? "Enabled" : "Disabled"],
-            ["Environment", data.environment],
-            ["Latest API status", data.latestApiStatus ?? "—"],
+            ["Configuration", data.configured ? "Complete" : "Required"],
             ["Total assessments", data.totalAssessments],
             ["Low risk", data.lowRisk],
             ["Medium risk", data.mediumRisk],
             ["High risk", data.highRisk],
-            ["Unknown / unavailable", data.unknownOrUnavailable],
+            ["Unavailable / unassessed", data.unknownOrUnavailable],
             ["Average response", data.averageResponseMs != null ? `${data.averageResponseMs} ms` : "—"],
             ["Timeouts", data.timeoutCount],
-            ["Last success", data.lastSuccessfulAssessmentAt ?? "—"],
+            ["Last success", data.lastSuccessfulAssessmentAt ? new Date(data.lastSuccessfulAssessmentAt).toLocaleString("en-IN") : "Not yet"],
             ["COD policy", data.policyMode],
           ].map(([label, value]) => (
             <div key={String(label)} className="rounded-xl border border-outline-variant bg-surface-lowest p-4">
@@ -69,7 +79,9 @@ export default async function Page() {
           ))}
         </div>
       ) : (
-        <p className="font-body text-body-md text-error">{summary.ok ? "No summary." : summary.error}</p>
+        <div className="rounded-xl border border-error/30 bg-error/5 p-4 font-body text-body-md text-error">
+          {summary.ok ? "No assessment summary available yet." : formatUserError(summary.error, "Unable to load risk assessment summary.")}
+        </div>
       )}
       <div className="overflow-x-auto rounded-xl border border-outline-variant bg-surface-lowest">
         <table className="min-w-full text-left">

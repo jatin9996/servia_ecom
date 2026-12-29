@@ -48,7 +48,7 @@ export function PhoneVerify({
       <p className="mt-1.5 font-body text-body-md text-on-surface-variant">
         {done
           ? `${verifiedPhone ?? "Your mobile"} is verified with Firebase Authentication.`
-          : "Confirm a 10-digit Indian mobile with a Firebase OTP. This stays in test mode until you add live Firebase credentials."}
+          : "Confirm a 10-digit Indian mobile number using a one-time verification code."}
       </p>
       {done ? null : <PhoneAuthPanel submitLabel="Verify phone →" onVerified={onVerified} />}
       {error ? (
