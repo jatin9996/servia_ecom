@@ -9,6 +9,7 @@ export function InvoiceActions({ invoiceId }: { invoiceId: string }) {
   const [message, setMessage] = useState("");
 
   async function resend() {
+    if (!window.confirm("This will resend the invoice email. Continue?")) return;
     setPending(true);
     setMessage("");
     const response = await fetch(`/api/admin/invoices/${invoiceId}/resend`, {
