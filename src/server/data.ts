@@ -805,17 +805,76 @@ export type NotificationRow = {
   body: string;
   status: string;
   createdAt: Date;
+  attemptCount?: number;
+  lastAttemptAt?: string | null;
+  nextRetryAt?: string | null;
+  lastErrorSafe?: string | null;
+  smtpMessageId?: string | null;
+  order?: { orderNumber: string } | null;
+  invoice?: { invoiceNumber: string } | null;
+  attempts?: Array<{ id: string; attemptNumber: number; status: string; errorSafe?: string | null }>;
 };
 
-export async function listNotifications() {
+export async function listNotifications(params: Record<string, string | undefined> = {}) {
+  const search = new URLSearchParams();
+  search.set("limit", params.limit ?? "20");
+  for (const [key, value] of Object.entries(params)) {
+    if (value) search.set(key, value);
+  }
   const result = await nestFetch<
     (Omit<NotificationRow, "createdAt"> & { createdAt: string })[]
-  >("/admin/notifications?limit=50", { auth: true });
-  if (!result.ok) return [] as NotificationRow[];
-  return result.data.map((row) => ({
-    ...row,
-    createdAt: new Date(row.createdAt),
-  }));
+  >(`/admin/notifications?${search.toString()}`, { auth: true });
+  if (!result.ok) {
+    return {
+      notifications: [] as NotificationRow[],
+      meta: undefined,
+      error: result.error ?? "Notifications could not be loaded.",
+    };
+  }
+  return {
+    notifications: result.data.map((row) => ({
+      ...row,
+      createdAt: new Date(row.createdAt),
+    })),
+    meta: result.meta,
+    error: null as string | null,
+  };
+}
+
+export async function notificationDashboard() {
+  const result = await nestFetch<{
+    total: number;
+    pending: number;
+    smtpAccepted: number;
+    failed: number;
+    scheduledRetries: number;
+    simulated: number;
+    reviewRequired: number;
+    recentFailures: Array<{ id: string; template: string; status: string; lastErrorSafe?: string | null }>;
+  }>("/admin/notifications/dashboard", { auth: true });
+  if (!result.ok) {
+    return {
+      total: 0,
+      pending: 0,
+      smtpAccepted: 0,
+      failed: 0,
+      scheduledRetries: 0,
+      simulated: 0,
+      reviewRequired: 0,
+      recentFailures: [],
+      error: result.error ?? "The notification dashboard could not be loaded.",
+    };
+  }
+  return { ...result.data, error: null as string | null };
+}
+
+export async function notificationDetail(id: string) {
+  const result = await nestFetch<NotificationRow & { createdAt: string }>(
+    `/admin/notifications/${encodeURIComponent(id)}`,
+    { auth: true },
+  );
+  if (!result.ok) return null;
+  return { ...result.data, createdAt: new Date(result.data.createdAt) };
 }
 
 export type LedgerView = {
