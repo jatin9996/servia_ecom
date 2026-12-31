@@ -25,6 +25,9 @@ describe("admin notification management", () => {
     assert.equal(page.includes("Reset filters"), true);
     assert.equal(page.includes("Page "), true);
     assert.equal(page.includes("dashboard.error || list.error"), true);
+    assert.equal(page.includes("Processing"), true);
+    assert.equal(page.includes("Queue backlog"), true);
+    assert.equal(page.includes("Worker last successful execution"), true);
     assert.equal(detail.includes("Attempt history"), true);
     assert.equal(actions.includes("window.confirm"), true);
     assert.equal(actions.includes("disabled={pending || !canRetry}"), true);

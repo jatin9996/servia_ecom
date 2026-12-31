@@ -1,29 +1,8 @@
 import Link from "next/link";
-import { notificationDashboard, listNotifications } from "@/server/data";
+import { notificationDashboard, listNotifications, emailTemplateRegistry } from "@/server/data";
 import { NotificationActions } from "@/components/admin/notification-actions";
 import { EmailTestPanel } from "@/components/admin/email-test-panel";
 import { formatIstDateTime } from "@/lib/format-datetime";
-
-const TEMPLATES = [
-  "welcome",
-  "register_existing",
-  "password_reset",
-  "password_changed",
-  "login_otp",
-  "order_confirmed",
-  "cod_order_confirmed",
-  "payment_received",
-  "payment_failed",
-  "invoice_issued",
-  "order_cancelled",
-  "order_shipped",
-  "order_tracking",
-  "order_out_for_delivery",
-  "order_delivered",
-  "order_ndr",
-  "contact_acknowledgement",
-  "contact_form",
-];
 
 function statusLabel(status: string) {
   if (status === "SENT" || status === "SMTP_ACCEPTED") return "Provider accepted";
@@ -51,10 +30,12 @@ export default async function AdminNotificationsPage({
 }) {
   const raw = await searchParams;
   const params = { ...raw, channel: raw.channel || "EMAIL" };
-  const [dashboard, list] = await Promise.all([
+  const [dashboard, list, registry] = await Promise.all([
     notificationDashboard(),
     listNotifications(params),
+    emailTemplateRegistry(),
   ]);
+  const templates = registry.templates;
   const page = Number(params.page ?? "1");
 
   return (
@@ -77,17 +58,29 @@ export default async function AdminNotificationsPage({
         {[
           ["Total", dashboard.total],
           ["Pending", dashboard.pending],
+          ["Processing", dashboard.processing ?? 0],
           ["Provider accepted", dashboard.smtpAccepted],
           ["Failed", dashboard.failed],
           ["Scheduled retries", dashboard.scheduledRetries],
           ["Simulated", dashboard.simulated],
           ["Review required", dashboard.reviewRequired],
+          ["Queue backlog", dashboard.queueBacklog ?? dashboard.pending],
         ].map(([label, value]) => (
           <div key={String(label)} className="rounded-xl border border-outline-variant bg-surface-lowest p-4">
             <p className="font-mono text-mono-sm text-on-surface-variant">{label}</p>
             <p className="mt-1 font-headline text-headline-md text-on-surface">{value ?? 0}</p>
           </div>
         ))}
+      </div>
+
+      <div className="rounded-xl border border-outline-variant bg-surface-lowest p-4 font-body text-body-md text-on-surface-variant">
+        <p>Transport ready: {dashboard.smtp?.transportReady ? "Yes" : "No"}</p>
+        <p>Worker last successful execution: {dashboard.lastWorkerSuccessAt ? formatIstDateTime(dashboard.lastWorkerSuccessAt) : "Not recorded in this process"}</p>
+        <p>Oldest pending notification: {dashboard.oldestPendingAt ? formatIstDateTime(dashboard.oldestPendingAt) : "None"}</p>
+        {dashboard.oauthReauthorizationRequired ? (
+          <p className="text-error">{dashboard.oauthDiagnostic || "Gmail OAuth reauthorization is required."}</p>
+        ) : null}
+        {dashboard.lastOutboxFailureSafe ? <p className="text-error">{dashboard.lastOutboxFailureSafe}</p> : null}
       </div>
 
       {dashboard.recentFailures?.length ? (
@@ -111,9 +104,9 @@ export default async function AdminNotificationsPage({
         <input className="field" name="invoiceNumber" defaultValue={params.invoiceNumber ?? ""} placeholder="Invoice number" />
         <select className="field" name="template" defaultValue={params.template ?? ""}>
           <option value="">All templates</option>
-          {TEMPLATES.map((template) => (
-            <option key={template} value={template}>
-              {template}
+          {templates.map((template) => (
+            <option key={template.id} value={template.id}>
+              {template.displayName} ({template.id})
             </option>
           ))}
         </select>
