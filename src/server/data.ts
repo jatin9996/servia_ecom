@@ -852,6 +852,21 @@ export async function listNotifications(params: Record<string, string | undefine
   };
 }
 
+export async function emailTemplateRegistry() {
+  const result = await nestFetch<{
+    categories?: string[];
+    total?: number;
+    templates?: Array<{ id: string; displayName: string }>;
+  }>("/admin/notifications/email-test/templates", { auth: true });
+  if (!result.ok) {
+    return { templates: [] as Array<{ id: string; displayName: string }>, error: result.error };
+  }
+  return {
+    templates: Array.isArray(result.data.templates) ? result.data.templates : [],
+    error: null as string | null,
+  };
+}
+
 export async function notificationDashboard() {
   const result = await nestFetch<{
     total: number;

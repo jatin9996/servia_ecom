@@ -3,7 +3,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { previewSrcDoc } from "@/lib/email-preview-sanitize";
 
-type PreviewTab = "html" | "text";
+type PreviewTab = "html" | "text" | "pdf";
 type PreviewViewport = "desktop" | "mobile";
 
 export function EmailPreviewModal({
@@ -11,6 +11,7 @@ export function EmailPreviewModal({
   template,
   html,
   text,
+  pdfUrl,
   loading,
   error,
   onClose,
@@ -19,6 +20,7 @@ export function EmailPreviewModal({
   template?: string;
   html: string;
   text: string;
+  pdfUrl?: string;
   loading: boolean;
   error: string;
   onClose: () => void;
@@ -93,6 +95,11 @@ export function EmailPreviewModal({
           <button className={tab === "text" ? "btn" : "btn-line"} type="button" onClick={() => setTab("text")}>
             Plain text
           </button>
+          {pdfUrl ? (
+            <button className={tab === "pdf" ? "btn" : "btn-line"} type="button" onClick={() => setTab("pdf")}>
+              PDF attachment
+            </button>
+          ) : null}
           <button
             className={viewport === "desktop" ? "btn" : "btn-line"}
             type="button"
@@ -132,6 +139,13 @@ export function EmailPreviewModal({
             <pre className="whitespace-pre-wrap rounded-xl border border-outline-variant bg-surface-low p-4 font-body text-body-md">
               {text || "No plain-text preview is available."}
             </pre>
+          ) : null}
+          {!loading && !error && tab === "pdf" && pdfUrl ? (
+            <iframe
+              title="Synthetic invoice PDF preview"
+              src={pdfUrl}
+              className="h-[60vh] w-full rounded-lg border border-outline-variant bg-white"
+            />
           ) : null}
         </div>
       </div>

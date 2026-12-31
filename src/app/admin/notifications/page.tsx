@@ -1,29 +1,8 @@
 import Link from "next/link";
-import { notificationDashboard, listNotifications } from "@/server/data";
+import { notificationDashboard, listNotifications, emailTemplateRegistry } from "@/server/data";
 import { NotificationActions } from "@/components/admin/notification-actions";
 import { EmailTestPanel } from "@/components/admin/email-test-panel";
 import { formatIstDateTime } from "@/lib/format-datetime";
-
-const TEMPLATES = [
-  "welcome",
-  "register_existing",
-  "password_reset",
-  "password_changed",
-  "login_otp",
-  "order_confirmed",
-  "cod_order_confirmed",
-  "payment_received",
-  "payment_failed",
-  "invoice_issued",
-  "order_cancelled",
-  "order_shipped",
-  "order_tracking",
-  "order_out_for_delivery",
-  "order_delivered",
-  "order_ndr",
-  "contact_acknowledgement",
-  "contact_form",
-];
 
 function statusLabel(status: string) {
   if (status === "SENT" || status === "SMTP_ACCEPTED") return "Provider accepted";
@@ -51,10 +30,12 @@ export default async function AdminNotificationsPage({
 }) {
   const raw = await searchParams;
   const params = { ...raw, channel: raw.channel || "EMAIL" };
-  const [dashboard, list] = await Promise.all([
+  const [dashboard, list, registry] = await Promise.all([
     notificationDashboard(),
     listNotifications(params),
+    emailTemplateRegistry(),
   ]);
+  const templates = registry.templates;
   const page = Number(params.page ?? "1");
 
   return (
@@ -111,9 +92,9 @@ export default async function AdminNotificationsPage({
         <input className="field" name="invoiceNumber" defaultValue={params.invoiceNumber ?? ""} placeholder="Invoice number" />
         <select className="field" name="template" defaultValue={params.template ?? ""}>
           <option value="">All templates</option>
-          {TEMPLATES.map((template) => (
-            <option key={template} value={template}>
-              {template}
+          {templates.map((template) => (
+            <option key={template.id} value={template.id}>
+              {template.displayName} ({template.id})
             </option>
           ))}
         </select>

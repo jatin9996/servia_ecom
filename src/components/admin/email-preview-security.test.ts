@@ -17,6 +17,14 @@ describe("admin email preview and testing UI", () => {
     assert.equal(modal.includes("Mobile"), true);
     assert.equal(panel.includes("status?.sendEnabled"), true);
     assert.equal(panel.includes("Send remains disabled"), true);
+    assert.equal(panel.includes("/api/admin/notifications/email-test/templates"), true);
+    assert.equal(panel.includes("Search templates"), true);
+    assert.equal(panel.includes("Templates available"), true);
+    assert.equal(panel.includes("window.confirm"), true);
+    assert.equal(panel.includes("Send controlled test email"), true);
+    assert.equal(panel.includes("DELIVERY UNVERIFIED"), true);
+    assert.equal(panel.includes("bulk"), false);
+    assert.equal(page.includes("emailTemplateRegistry"), true);
     assert.equal(page.includes('raw.channel || "EMAIL"'), true);
     assert.equal(page.includes("Historical SMS"), true);
     assert.equal(page.includes("md:hidden"), true);
