@@ -871,24 +871,39 @@ export async function notificationDashboard() {
   const result = await nestFetch<{
     total: number;
     pending: number;
+    processing?: number;
     smtpAccepted: number;
     failed: number;
     scheduledRetries: number;
     simulated: number;
     reviewRequired: number;
+    queueBacklog?: number;
+    oldestPendingAt?: string | null;
+    oauthReauthorizationRequired?: boolean;
+    oauthDiagnostic?: string;
+    lastWorkerSuccessAt?: string | null;
+    lastOutboxFailureSafe?: string | null;
     recentFailures: Array<{ id: string; template: string; status: string; lastErrorSafe?: string | null }>;
     canProcess?: boolean;
     processDisabledReason?: string;
+    smtp?: { transport?: string; transportReady?: boolean };
   }>("/admin/notifications/dashboard", { auth: true });
   if (!result.ok) {
     return {
       total: 0,
       pending: 0,
+      processing: 0,
       smtpAccepted: 0,
       failed: 0,
       scheduledRetries: 0,
       simulated: 0,
       reviewRequired: 0,
+      queueBacklog: 0,
+      oldestPendingAt: null,
+      oauthReauthorizationRequired: false,
+      oauthDiagnostic: "",
+      lastWorkerSuccessAt: null,
+      lastOutboxFailureSafe: null,
       recentFailures: [],
       canProcess: false,
       processDisabledReason: "Due processing is skipped while live email delivery is closed.",
