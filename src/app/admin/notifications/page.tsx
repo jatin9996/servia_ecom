@@ -1,6 +1,35 @@
 import Link from "next/link";
 import { notificationDashboard, listNotifications } from "@/server/data";
 import { NotificationActions } from "@/components/admin/notification-actions";
+import { EmailTestPanel } from "@/components/admin/email-test-panel";
+import { formatIstDateTime } from "@/lib/format-datetime";
+
+const TEMPLATES = [
+  "welcome",
+  "register_existing",
+  "password_reset",
+  "password_changed",
+  "login_otp",
+  "order_confirmed",
+  "cod_order_confirmed",
+  "payment_received",
+  "payment_failed",
+  "invoice_issued",
+  "order_cancelled",
+  "order_shipped",
+  "order_tracking",
+  "order_out_for_delivery",
+  "order_delivered",
+  "order_ndr",
+  "contact_acknowledgement",
+  "contact_form",
+];
+
+function statusLabel(status: string) {
+  if (status === "SENT" || status === "SMTP_ACCEPTED") return "Provider accepted";
+  if (status === "SIMULATED") return "Simulated";
+  return status.replace(/_/g, " ");
+}
 
 export default async function AdminNotificationsPage({
   searchParams,
@@ -20,11 +49,13 @@ export default async function AdminNotificationsPage({
     order?: string;
   }>;
 }) {
-  const params = await searchParams;
+  const raw = await searchParams;
+  const params = { ...raw, channel: raw.channel || "EMAIL" };
   const [dashboard, list] = await Promise.all([
     notificationDashboard(),
     listNotifications(params),
   ]);
+  const page = Number(params.page ?? "1");
 
   return (
     <div className="flex flex-col gap-gutter-lg">
@@ -32,7 +63,7 @@ export default async function AdminNotificationsPage({
         <span className="font-mono text-mono-sm text-secondary">ACTIVITY LOG</span>
         <h1 className="mt-1 font-headline text-headline-md text-on-surface">Notifications</h1>
         <p className="mt-1 font-body text-body-md text-on-surface-variant">
-          Email is the active customer channel. SMS and WhatsApp remain disabled for this release.
+          Email is the active customer channel. Historical SMS and WhatsApp records remain available through the channel filter.
         </p>
       </div>
 
@@ -46,7 +77,7 @@ export default async function AdminNotificationsPage({
         {[
           ["Total", dashboard.total],
           ["Pending", dashboard.pending],
-          ["SMTP accepted", dashboard.smtpAccepted],
+          ["Provider accepted", dashboard.smtpAccepted],
           ["Failed", dashboard.failed],
           ["Scheduled retries", dashboard.scheduledRetries],
           ["Simulated", dashboard.simulated],
@@ -78,22 +109,31 @@ export default async function AdminNotificationsPage({
         <input className="field" name="email" defaultValue={params.email ?? ""} placeholder="Customer email" />
         <input className="field" name="orderNumber" defaultValue={params.orderNumber ?? ""} placeholder="Order number" />
         <input className="field" name="invoiceNumber" defaultValue={params.invoiceNumber ?? ""} placeholder="Invoice number" />
-        <input className="field" name="template" defaultValue={params.template ?? ""} placeholder="Notification type" />
+        <select className="field" name="template" defaultValue={params.template ?? ""}>
+          <option value="">All templates</option>
+          {TEMPLATES.map((template) => (
+            <option key={template} value={template}>
+              {template}
+            </option>
+          ))}
+        </select>
         <select className="field" name="status" defaultValue={params.status ?? ""}>
           <option value="">All statuses</option>
           <option value="PENDING">Pending</option>
-          <option value="SENT">SMTP accepted</option>
+          <option value="PROCESSING">Processing</option>
+          <option value="SENT">Provider accepted</option>
+          <option value="SMTP_ACCEPTED">SMTP accepted</option>
           <option value="FAILED">Failed</option>
           <option value="RETRY_PENDING">Retry pending</option>
           <option value="REVIEW_REQUIRED">Review required</option>
           <option value="SIMULATED">Simulated</option>
+          <option value="CANCELLED">Cancelled</option>
         </select>
-        <select className="field" name="channel" defaultValue={params.channel ?? ""}>
-          <option value="">All channels</option>
+        <select className="field" name="channel" defaultValue={params.channel}>
           <option value="EMAIL">Email</option>
           <option value="OTP">OTP</option>
-          <option value="SMS">SMS</option>
-          <option value="WHATSAPP">WhatsApp</option>
+          <option value="SMS">Historical SMS</option>
+          <option value="WHATSAPP">Historical WhatsApp</option>
         </select>
         <input className="field" type="date" name="from" defaultValue={params.from ?? ""} />
         <input className="field" type="date" name="to" defaultValue={params.to ?? ""} />
@@ -103,9 +143,14 @@ export default async function AdminNotificationsPage({
           <option value="template">Template</option>
           <option value="attemptCount">Attempts</option>
         </select>
-        <button className="btn" type="submit">
-          Filter
-        </button>
+        <div className="flex flex-wrap gap-3">
+          <button className="btn" type="submit">
+            Filter
+          </button>
+          <Link className="btn-line" href="/admin/notifications">
+            Reset filters
+          </Link>
+        </div>
       </form>
 
       {list.notifications.length === 0 ? (
@@ -113,68 +158,93 @@ export default async function AdminNotificationsPage({
           No messages match these filters.
         </p>
       ) : (
-        <div className="overflow-auto rounded-xl border border-outline-variant bg-surface-lowest">
-          <table className="w-full min-w-[860px] text-left">
-            <thead className="border-b border-outline-variant bg-surface-low font-mono text-mono-sm uppercase text-on-surface-variant">
-              <tr>
-                <th className="px-4 py-3.5 font-medium">Template</th>
-                <th className="px-4 py-3.5 font-medium">Recipient</th>
-                <th className="px-4 py-3.5 font-medium">Status</th>
-                <th className="px-4 py-3.5 font-medium">Failure reason</th>
-                <th className="px-4 py-3.5 font-medium">Created</th>
-              </tr>
-            </thead>
-            <tbody>
-              {list.notifications.map((note) => (
-                <tr key={note.id} className="border-t border-outline-variant">
-                  <td className="px-4 py-3.5">
-                    <Link href={`/admin/notifications/${note.id}`} className="font-title text-title-md text-primary underline">
-                      {note.subject ?? note.template}
-                    </Link>
-                    <p className="font-mono text-mono-sm text-on-surface-variant">{note.template}</p>
-                  </td>
-                  <td className="px-4 py-3.5 font-body text-body-md">{note.to}</td>
-                  <td className="px-4 py-3.5 font-label text-label-sm">
-                    {note.status === "SENT" ? "SMTP accepted" : note.status}
-                  </td>
-                  <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">
-                    {note.lastErrorSafe || "—"}
-                  </td>
-                  <td className="px-4 py-3.5 font-label text-label-sm text-on-surface-variant">
-                    {note.createdAt.toLocaleString("en-IN")}
-                  </td>
+        <>
+          <div className="hidden overflow-auto rounded-xl border border-outline-variant bg-surface-lowest md:block">
+            <table className="w-full text-left">
+              <thead className="border-b border-outline-variant bg-surface-low font-mono text-mono-sm uppercase text-on-surface-variant">
+                <tr>
+                  <th className="px-4 py-3.5 font-medium">Template</th>
+                  <th className="px-4 py-3.5 font-medium">Recipient</th>
+                  <th className="px-4 py-3.5 font-medium">Status</th>
+                  <th className="px-4 py-3.5 font-medium">Failure reason</th>
+                  <th className="px-4 py-3.5 font-medium">Created</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
+              </thead>
+              <tbody>
+                {list.notifications.map((note) => (
+                  <tr key={note.id} className="border-t border-outline-variant">
+                    <td className="px-4 py-3.5">
+                      <Link href={`/admin/notifications/${note.id}`} className="font-title text-title-md text-primary underline">
+                        {note.subject ?? note.template}
+                      </Link>
+                      <p className="font-mono text-mono-sm text-on-surface-variant">{note.template}</p>
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-body-md">{note.to}</td>
+                    <td className="px-4 py-3.5">
+                      <span className="inline-flex rounded-full border border-outline-variant px-2 py-1 font-label text-label-sm">
+                        {statusLabel(note.status)}
+                      </span>
+                    </td>
+                    <td className="px-4 py-3.5 font-body text-body-md text-on-surface-variant">
+                      {note.lastErrorSafe || "—"}
+                    </td>
+                    <td className="px-4 py-3.5 font-label text-label-sm text-on-surface-variant">
+                      {formatIstDateTime(note.createdAt)}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </div>
+          <div className="grid gap-3 md:hidden">
+            {list.notifications.map((note) => (
+              <article key={note.id} className="rounded-xl border border-outline-variant bg-surface-lowest p-4">
+                <Link href={`/admin/notifications/${note.id}`} className="font-title text-title-md text-primary underline">
+                  {note.subject ?? note.template}
+                </Link>
+                <p className="mt-1 font-mono text-mono-sm text-on-surface-variant">{note.template}</p>
+                <p className="mt-2 font-body text-body-md">{note.to}</p>
+                <p className="mt-2 font-label text-label-sm">{statusLabel(note.status)}</p>
+                <p className="mt-1 font-body text-body-md text-on-surface-variant">{note.lastErrorSafe || "No failure recorded"}</p>
+                <p className="mt-1 font-label text-label-sm text-on-surface-variant">{formatIstDateTime(note.createdAt)}</p>
+              </article>
+            ))}
+          </div>
+        </>
       )}
 
       {Number(list.meta?.totalPages ?? 1) > 1 ? (
         <div className="flex flex-wrap items-center gap-3 font-body text-body-md">
-          {Number(params.page ?? "1") > 1 ? (
+          {page > 1 ? (
             <Link
               className="text-primary underline"
-              href={`/admin/notifications?${new URLSearchParams({ ...params, page: String(Number(params.page ?? "1") - 1) } as Record<string, string>).toString()}`}
+              href={`/admin/notifications?${new URLSearchParams({ ...params, page: String(page - 1) } as Record<string, string>).toString()}`}
             >
               Previous
             </Link>
           ) : null}
           <span>
-            Page {params.page ?? "1"} of {String(list.meta?.totalPages ?? 1)}
+            Page {page} of {String(list.meta?.totalPages ?? 1)}
           </span>
-          {Number(params.page ?? "1") < Number(list.meta?.totalPages ?? 1) ? (
+          {page < Number(list.meta?.totalPages ?? 1) ? (
             <Link
               className="text-primary underline"
-              href={`/admin/notifications?${new URLSearchParams({ ...params, page: String(Number(params.page ?? "1") + 1) } as Record<string, string>).toString()}`}
+              href={`/admin/notifications?${new URLSearchParams({ ...params, page: String(page + 1) } as Record<string, string>).toString()}`}
             >
               Next
             </Link>
           ) : null}
         </div>
-      ) : null}
+      ) : (
+        <p className="font-body text-body-md text-on-surface-variant">Page {page} of {String(list.meta?.totalPages ?? 1)}</p>
+      )}
 
-      <NotificationActions mode="process" />
+      <NotificationActions
+        mode="process"
+        canProcess={dashboard.canProcess}
+        processDisabledReason={dashboard.processDisabledReason}
+      />
+      <EmailTestPanel />
     </div>
   );
 }

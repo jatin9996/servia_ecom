@@ -806,12 +806,23 @@ export type NotificationRow = {
   status: string;
   createdAt: Date;
   attemptCount?: number;
+  transportAttemptCount?: number;
   lastAttemptAt?: string | null;
   nextRetryAt?: string | null;
   lastErrorSafe?: string | null;
   smtpMessageId?: string | null;
-  order?: { orderNumber: string } | null;
-  invoice?: { invoiceNumber: string } | null;
+  deliveryMode?: string | null;
+  canPreview?: boolean;
+  canRetry?: boolean;
+  canResend?: boolean;
+  canProcess?: boolean;
+  retryDisabledReason?: string;
+  resendDisabledReason?: string;
+  previewDisabledReason?: string;
+  processDisabledReason?: string;
+  providerResponse?: { pdfAttached?: boolean; simulated?: boolean; provider?: string } | null;
+  order?: { id?: string; orderNumber: string } | null;
+  invoice?: { id?: string; invoiceNumber: string; pdfAttached?: boolean; emailAttempts?: number; emailStatus?: string } | null;
   attempts?: Array<{ id: string; attemptNumber: number; status: string; errorSafe?: string | null }>;
 };
 
@@ -851,6 +862,8 @@ export async function notificationDashboard() {
     simulated: number;
     reviewRequired: number;
     recentFailures: Array<{ id: string; template: string; status: string; lastErrorSafe?: string | null }>;
+    canProcess?: boolean;
+    processDisabledReason?: string;
   }>("/admin/notifications/dashboard", { auth: true });
   if (!result.ok) {
     return {
@@ -862,6 +875,8 @@ export async function notificationDashboard() {
       simulated: 0,
       reviewRequired: 0,
       recentFailures: [],
+      canProcess: false,
+      processDisabledReason: "Due processing is skipped while live email delivery is closed.",
       error: result.error ?? "The notification dashboard could not be loaded.",
     };
   }
