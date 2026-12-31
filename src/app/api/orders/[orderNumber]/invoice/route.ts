@@ -23,6 +23,8 @@ async function nestPdf(path: string, optionalAuth = true) {
     headers: {
       "Content-Type": "application/pdf",
       "Content-Disposition": disposition,
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }
