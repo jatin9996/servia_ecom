@@ -27,6 +27,8 @@ export async function GET(
       "Content-Disposition":
         response.headers.get("Content-Disposition") ??
         'attachment; filename="invoice.pdf"',
+      "Cache-Control": "private, no-store",
+      "X-Content-Type-Options": "nosniff",
     },
   });
 }

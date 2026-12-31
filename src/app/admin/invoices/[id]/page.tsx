@@ -38,6 +38,12 @@ export default async function AdminInvoicePage({
           </div>
           <div className="sm:col-span-2">Last email error: {invoice.emailLastError || "None"}</div>
           <div>PDF: Use Download Invoice to open the stored PDF if it exists.</div>
+          <div>Storage provider: {invoice.pdfStorageProvider ?? "legacy local"}</div>
+          <div>PDF available: {invoice.pdfAvailable ? "Yes" : "No"}</div>
+          <div>Upload status: {invoice.pdfStorageStatus ?? "—"}</div>
+          <div>Last upload: {invoice.pdfUploadedAt ? new Date(invoice.pdfUploadedAt).toLocaleString("en-IN") : "—"}</div>
+          <div className="sm:col-span-2">Upload failure: {invoice.pdfStorageError || "None"}</div>
+          <div>Email retry eligible: {invoice.emailRetryEligible ? "Yes" : "No"}</div>
           <div>Total: {inr(invoice.total)}</div>
         </dl>
         <div className="mt-4">

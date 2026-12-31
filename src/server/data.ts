@@ -319,6 +319,13 @@ export type AdminInvoiceRow = {
   emailStatus: string;
   emailAttempts: number;
   emailLastError: string | null;
+  pdfStorageProvider?: string | null;
+  pdfAvailable?: boolean;
+  pdfStorageStatus?: string | null;
+  pdfUploadedAt?: string | null;
+  pdfStorageError?: string | null;
+  pdfStorageAttempts?: number;
+  emailRetryEligible?: boolean;
 };
 
 export async function adminInvoices(query: { q?: string; emailStatus?: string } = {}) {
